@@ -1,0 +1,29 @@
+{
+  "name": "Crab MIDI",
+  "version": "0.1 (pré-lançamento)",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "cyd-bootloader.bin",
+          "offset": 4096
+        },
+        {
+          "path": "cyd-partitions.bin",
+          "offset": 32768
+        },
+        {
+          "path": "cyd-boot_app0.bin",
+          "offset": 57344
+        },
+        {
+          "path": "cyd-firmware.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ],
+  "new_install_improv_wait_time": 0
+}

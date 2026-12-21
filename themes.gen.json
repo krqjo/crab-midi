@@ -1,0 +1,1254 @@
+[
+ {
+  "id": "grafite",
+  "name": "Grafite",
+  "desc": "Escuro e discreto, com laranja ao tocar. Inspirado nos controles do iOS.",
+  "bg": [
+   "#0B0B0C",
+   "#0B0B0C"
+  ],
+  "track": [
+   "#202023",
+   "#1A1A1D"
+  ],
+  "trackText": "#F2F2F2",
+  "borderW": 0,
+  "radius": 10,
+  "gap": 3,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#FFA51F",
+    "pad": [
+     "#202023",
+     "#1A1A1D"
+    ],
+    "padGloss": null,
+    "padText": "#F2F2F2",
+    "active": [
+     "#FFA51F",
+     "#FF9500"
+    ],
+    "activeGloss": null,
+    "activeText": "#1A1A1A",
+    "fill": [
+     "#F2F2F2",
+     "#E2E2E2"
+    ],
+    "fillGloss": null,
+    "fillText": "#111111",
+    "border": null,
+    "glow": null
+   },
+   {
+    "name": "Laranja",
+    "swatch": "#FF9F0A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#63461C",
+     "#513A18"
+    ],
+    "padText": "#FFC160",
+    "active": [
+     "#FFAB27",
+     "#FF9F0A"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#FFAB27",
+     "#FF9F0A"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Vermelho",
+    "swatch": "#FF453A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#632B2A",
+     "#512424"
+    ],
+    "padText": "#FF867F",
+    "active": [
+     "#FF5B52",
+     "#FF453A"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#FF5B52",
+     "#FF453A"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Verde",
+    "swatch": "#30D158",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#255533",
+     "#1F462B"
+    ],
+    "padText": "#78E192",
+    "active": [
+     "#49D76C",
+     "#30D158"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#49D76C",
+     "#30D158"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Azul",
+    "swatch": "#0A84FF",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#193E65",
+     "#163353"
+    ],
+    "padText": "#60AFFF",
+    "active": [
+     "#2793FF",
+     "#0A84FF"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#2793FF",
+     "#0A84FF"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Roxo",
+    "swatch": "#BF5AF2",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#503161",
+     "#422950"
+    ],
+    "padText": "#D594F7",
+    "active": [
+     "#C76EF4",
+     "#BF5AF2"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#C76EF4",
+     "#BF5AF2"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Amarelo",
+    "swatch": "#FFD60A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#63571C",
+     "#514718"
+    ],
+    "padText": "#FFE460",
+    "active": [
+     "#FFDB27",
+     "#FFD60A"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#FFDB27",
+     "#FFD60A"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Ciano",
+    "swatch": "#64D2FF",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#345565",
+     "#2C4653"
+    ],
+    "padText": "#9AE2FF",
+    "active": [
+     "#77D7FF",
+     "#64D2FF"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#77D7FF",
+     "#64D2FF"
+    ],
+    "fillText": "#111111"
+   }
+  ]
+ },
+ {
+  "id": "pb",
+  "name": "Preto e branco",
+  "desc": "Só contorno, sem cor. Alto contraste e nada de distração.",
+  "bg": [
+   "#000000",
+   "#000000"
+  ],
+  "track": [
+   "#000000",
+   "#000000"
+  ],
+  "trackText": "#FFFFFF",
+  "borderW": 1,
+  "radius": 0,
+  "gap": 3,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#FFFFFF",
+    "pad": [
+     "#000000",
+     "#000000"
+    ],
+    "padGloss": null,
+    "padText": "#FFFFFF",
+    "active": [
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    "activeGloss": null,
+    "activeText": "#000000",
+    "fill": [
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    "fillGloss": null,
+    "fillText": "#000000",
+    "border": "#FFFFFF",
+    "glow": null
+   },
+   {
+    "name": "Cinza claro",
+    "swatch": "#CCCCCC",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#CCCCCC",
+    "glow": null,
+    "pad": [
+     "#000000",
+     "#000000"
+    ],
+    "padText": "#CCCCCC",
+    "active": [
+     "#CCCCCC",
+     "#CCCCCC"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#CCCCCC",
+     "#CCCCCC"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Cinza",
+    "swatch": "#A0A0A0",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#A0A0A0",
+    "glow": null,
+    "pad": [
+     "#000000",
+     "#000000"
+    ],
+    "padText": "#A0A0A0",
+    "active": [
+     "#A0A0A0",
+     "#A0A0A0"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#A0A0A0",
+     "#A0A0A0"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Cinza escuro",
+    "swatch": "#7A7A7A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#7A7A7A",
+    "glow": null,
+    "pad": [
+     "#000000",
+     "#000000"
+    ],
+    "padText": "#7A7A7A",
+    "active": [
+     "#7A7A7A",
+     "#7A7A7A"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#7A7A7A",
+     "#7A7A7A"
+    ],
+    "fillText": "#FFFFFF"
+   }
+  ]
+ },
+ {
+  "id": "aero",
+  "name": "Frutiger Aero",
+  "desc": "Céu, água e brilho de vidro, como os sistemas dos anos 2000.",
+  "bg": [
+   "#8FD3F7",
+   "#EAF8FF"
+  ],
+  "track": [
+   "#DDF1FB",
+   "#FFFFFF"
+  ],
+  "trackText": "#06345A",
+  "borderW": 1,
+  "radius": 12,
+  "gap": 4,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#3CA827",
+    "pad": [
+     "#2B95D6",
+     "#86D8F7"
+    ],
+    "padGloss": [
+     "#F4FCFF",
+     "#A8E0F8"
+    ],
+    "padText": "#06345A",
+    "active": [
+     "#3CA827",
+     "#A6E66F"
+    ],
+    "activeGloss": [
+     "#F4FFEA",
+     "#B9EE92"
+    ],
+    "activeText": "#0E3A06",
+    "fill": [
+     "#2B95D6",
+     "#86D8F7"
+    ],
+    "fillGloss": [
+     "#EAF8FF",
+     "#9ADBF6"
+    ],
+    "fillText": "#06345A",
+    "border": "#1B6CA6",
+    "glow": null
+   },
+   {
+    "name": "Azul",
+    "swatch": "#2B95D6",
+    "padGloss": [
+     "#F0F8FC",
+     "#AAD5EF"
+    ],
+    "activeGloss": [
+     "#DFEFF9",
+     "#80BFE6"
+    ],
+    "fillGloss": [
+     "#F0F8FC",
+     "#AAD5EF"
+    ],
+    "border": "#1C618B",
+    "glow": null,
+    "pad": [
+     "#2889C5",
+     "#8AC5E8"
+    ],
+    "padText": "#0C2A3C",
+    "active": [
+     "#1E6896",
+     "#55AADE"
+    ],
+    "activeText": "#091E2B",
+    "fill": [
+     "#2889C5",
+     "#8AC5E8"
+    ],
+    "fillText": "#0C2A3C"
+   },
+   {
+    "name": "Verde",
+    "swatch": "#3CA827",
+    "padGloss": [
+     "#F1F9F0",
+     "#B1DCA9"
+    ],
+    "activeGloss": [
+     "#E2F2DF",
+     "#8ACB7D"
+    ],
+    "fillGloss": [
+     "#F1F9F0",
+     "#B1DCA9"
+    ],
+    "border": "#276D19",
+    "glow": null,
+    "pad": [
+     "#379B24",
+     "#94CF88"
+    ],
+    "padText": "#112F0B",
+    "active": [
+     "#2A761B",
+     "#63B952"
+    ],
+    "activeText": "#0C2208",
+    "fill": [
+     "#379B24",
+     "#94CF88"
+    ],
+    "fillText": "#112F0B"
+   },
+   {
+    "name": "Laranja",
+    "swatch": "#F28C28",
+    "padGloss": [
+     "#FEF7F0",
+     "#FAD1A9"
+    ],
+    "activeGloss": [
+     "#FDEEDF",
+     "#F7BA7E"
+    ],
+    "fillGloss": [
+     "#FEF7F0",
+     "#FAD1A9"
+    ],
+    "border": "#9D5B1A",
+    "glow": null,
+    "pad": [
+     "#DF8125",
+     "#F8C089"
+    ],
+    "padText": "#44270B",
+    "active": [
+     "#A9621C",
+     "#F5A353"
+    ],
+    "activeText": "#301C08",
+    "fill": [
+     "#DF8125",
+     "#F8C089"
+    ],
+    "fillText": "#44270B"
+   },
+   {
+    "name": "Rosa",
+    "swatch": "#E0559A",
+    "padGloss": [
+     "#FDF3F8",
+     "#F3BBD7"
+    ],
+    "activeGloss": [
+     "#FAE6F0",
+     "#EC99C2"
+    ],
+    "fillGloss": [
+     "#FDF3F8",
+     "#F3BBD7"
+    ],
+    "border": "#923764",
+    "glow": null,
+    "pad": [
+     "#CE4E8E",
+     "#EEA2C7"
+    ],
+    "padText": "#3F182B",
+    "active": [
+     "#9D3B6C",
+     "#E677AE"
+    ],
+    "activeText": "#2D111F",
+    "fill": [
+     "#CE4E8E",
+     "#EEA2C7"
+    ],
+    "fillText": "#3F182B"
+   },
+   {
+    "name": "Roxo",
+    "swatch": "#8A5CD6",
+    "padGloss": [
+     "#F7F4FC",
+     "#D0BEEF"
+    ],
+    "activeGloss": [
+     "#EDE7F9",
+     "#B99DE6"
+    ],
+    "fillGloss": [
+     "#F7F4FC",
+     "#D0BEEF"
+    ],
+    "border": "#5A3C8B",
+    "glow": null,
+    "pad": [
+     "#7F55C5",
+     "#BFA5E8"
+    ],
+    "padText": "#271A3C",
+    "active": [
+     "#614096",
+     "#A17DDE"
+    ],
+    "activeText": "#1C122B",
+    "fill": [
+     "#7F55C5",
+     "#BFA5E8"
+    ],
+    "fillText": "#271A3C"
+   },
+   {
+    "name": "Prata",
+    "swatch": "#9AA6B2",
+    "padGloss": [
+     "#F8F9FA",
+     "#D7DBE0"
+    ],
+    "activeGloss": [
+     "#F0F2F3",
+     "#C2CAD1"
+    ],
+    "fillGloss": [
+     "#F8F9FA",
+     "#D7DBE0"
+    ],
+    "border": "#646C74",
+    "glow": null,
+    "pad": [
+     "#8E99A4",
+     "#C7CED5"
+    ],
+    "padText": "#2B2E32",
+    "active": [
+     "#6C747D",
+     "#AEB8C1"
+    ],
+    "activeText": "#1F2124",
+    "fill": [
+     "#8E99A4",
+     "#C7CED5"
+    ],
+    "fillText": "#2B2E32"
+   }
+  ]
+ },
+ {
+  "id": "suico",
+  "name": "Suíço",
+  "desc": "Papel, preto e um vermelho de sinal. Tipografia e grade do design suíço.",
+  "bg": [
+   "#F1EEE7",
+   "#F1EEE7"
+  ],
+  "track": [
+   "#F1EEE7",
+   "#F1EEE7"
+  ],
+  "trackText": "#111111",
+  "borderW": 2,
+  "radius": 0,
+  "gap": 3,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#E2261C",
+    "pad": [
+     "#F1EEE7",
+     "#F1EEE7"
+    ],
+    "padGloss": null,
+    "padText": "#111111",
+    "active": [
+     "#E2261C",
+     "#E2261C"
+    ],
+    "activeGloss": null,
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#111111",
+     "#111111"
+    ],
+    "fillGloss": null,
+    "fillText": "#F1EEE7",
+    "border": "#111111",
+    "glow": null
+   },
+   {
+    "name": "Vermelho",
+    "swatch": "#E2261C",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#111111",
+    "glow": null,
+    "pad": [
+     "#E2261C",
+     "#E2261C"
+    ],
+    "padText": "#FFFFFF",
+    "active": [
+     "#7C150F",
+     "#7C150F"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#E2261C",
+     "#E2261C"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Azul",
+    "swatch": "#1F4FA3",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#111111",
+    "glow": null,
+    "pad": [
+     "#1F4FA3",
+     "#1F4FA3"
+    ],
+    "padText": "#FFFFFF",
+    "active": [
+     "#112B5A",
+     "#112B5A"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#1F4FA3",
+     "#1F4FA3"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Amarelo",
+    "swatch": "#F2C200",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#111111",
+    "glow": null,
+    "pad": [
+     "#F2C200",
+     "#F2C200"
+    ],
+    "padText": "#111111",
+    "active": [
+     "#856B00",
+     "#856B00"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#F2C200",
+     "#F2C200"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Preto",
+    "swatch": "#111111",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#111111",
+    "glow": null,
+    "pad": [
+     "#111111",
+     "#111111"
+    ],
+    "padText": "#FFFFFF",
+    "active": [
+     "#646464",
+     "#646464"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#111111",
+     "#111111"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Cinza",
+    "swatch": "#8C8C8C",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#111111",
+    "glow": null,
+    "pad": [
+     "#8C8C8C",
+     "#8C8C8C"
+    ],
+    "padText": "#FFFFFF",
+    "active": [
+     "#4D4D4D",
+     "#4D4D4D"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#8C8C8C",
+     "#8C8C8C"
+    ],
+    "fillText": "#FFFFFF"
+   }
+  ]
+ },
+ {
+  "id": "pastel",
+  "name": "Pastel",
+  "desc": "Tons suaves e cantos bem redondos, no espírito do Material You.",
+  "bg": [
+   "#FFFBFE",
+   "#F7F2FA"
+  ],
+  "track": [
+   "#E7E0EC",
+   "#E7E0EC"
+  ],
+  "trackText": "#1D1B20",
+  "borderW": 0,
+  "radius": 16,
+  "gap": 4,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#6750A4",
+    "pad": [
+     "#EADDFF",
+     "#E2D3FB"
+    ],
+    "padGloss": null,
+    "padText": "#21005D",
+    "active": [
+     "#6750A4",
+     "#5B4597"
+    ],
+    "activeGloss": null,
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#6750A4",
+     "#6750A4"
+    ],
+    "fillGloss": null,
+    "fillText": "#FFFFFF",
+    "border": null,
+    "glow": null
+   },
+   {
+    "name": "Roxo",
+    "swatch": "#6750A4",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#E1DCED",
+     "#D7D2E7"
+    ],
+    "padText": "#2E244A",
+    "active": [
+     "#6750A4",
+     "#5D4894"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#6750A4",
+     "#6750A4"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Azul",
+    "swatch": "#2F6FB5",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#D5E2F0",
+     "#C9DAEC"
+    ],
+    "padText": "#153251",
+    "active": [
+     "#2F6FB5",
+     "#2A64A3"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#2F6FB5",
+     "#2F6FB5"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Verde",
+    "swatch": "#3B7D4F",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#D8E5DC",
+     "#CCDDD1"
+    ],
+    "padText": "#1B3824",
+    "active": [
+     "#3B7D4F",
+     "#357047"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#3B7D4F",
+     "#3B7D4F"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Rosa",
+    "swatch": "#B4457A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#F0DAE4",
+     "#ECCFDC"
+    ],
+    "padText": "#511F37",
+    "active": [
+     "#B4457A",
+     "#A23E6E"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#B4457A",
+     "#B4457A"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Laranja",
+    "swatch": "#B4652A",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#F0E0D4",
+     "#ECD7C8"
+    ],
+    "padText": "#512D13",
+    "active": [
+     "#B4652A",
+     "#A25B26"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#B4652A",
+     "#B4652A"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Petróleo",
+    "swatch": "#00696E",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": null,
+    "glow": null,
+    "pad": [
+     "#CCE1E2",
+     "#BDD8D9"
+    ],
+    "padText": "#002F31",
+    "active": [
+     "#00696E",
+     "#005E63"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#00696E",
+     "#00696E"
+    ],
+    "fillText": "#FFFFFF"
+   }
+  ]
+ },
+ {
+  "id": "synth",
+  "name": "Synthwave",
+  "desc": "Noite roxa, neon rosa e ciano. Feito para palco escuro.",
+  "bg": [
+   "#12002B",
+   "#2A0045"
+  ],
+  "track": [
+   "#1C0739",
+   "#26094B"
+  ],
+  "trackText": "#FFC9EC",
+  "borderW": 1,
+  "radius": 6,
+  "gap": 4,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#FF2E97",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padGloss": null,
+    "padText": "#FFC9EC",
+    "active": [
+     "#FF2E97",
+     "#FF7A3D"
+    ],
+    "activeGloss": null,
+    "activeText": "#14002E",
+    "fill": [
+     "#00E5FF",
+     "#7A5CFF"
+    ],
+    "fillGloss": null,
+    "fillText": "#14002E",
+    "border": "#FF2E97",
+    "glow": "#6B1050"
+   },
+   {
+    "name": "Rosa",
+    "swatch": "#FF2E97",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#FF2E97",
+    "glow": "#66123C",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#FF2E97",
+    "active": [
+     "#FF2E97",
+     "#FF2E97"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#FF2E97",
+     "#FF2E97"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Ciano",
+    "swatch": "#00E5FF",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#00E5FF",
+    "glow": "#005C66",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#00E5FF",
+    "active": [
+     "#00E5FF",
+     "#00E5FF"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#00E5FF",
+     "#00E5FF"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Laranja",
+    "swatch": "#FF7A3D",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#FF7A3D",
+    "glow": "#663118",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#FF7A3D",
+    "active": [
+     "#FF7A3D",
+     "#FF7A3D"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#FF7A3D",
+     "#FF7A3D"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Roxo",
+    "swatch": "#A86BFF",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#A86BFF",
+    "glow": "#432B66",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#A86BFF",
+    "active": [
+     "#A86BFF",
+     "#A86BFF"
+    ],
+    "activeText": "#FFFFFF",
+    "fill": [
+     "#A86BFF",
+     "#A86BFF"
+    ],
+    "fillText": "#FFFFFF"
+   },
+   {
+    "name": "Amarelo",
+    "swatch": "#FFE14D",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#FFE14D",
+    "glow": "#665A1F",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#FFE14D",
+    "active": [
+     "#FFE14D",
+     "#FFE14D"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#FFE14D",
+     "#FFE14D"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Verde",
+    "swatch": "#3DFFB0",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#3DFFB0",
+    "glow": "#186646",
+    "pad": [
+     "#1C0739",
+     "#26094B"
+    ],
+    "padText": "#3DFFB0",
+    "active": [
+     "#3DFFB0",
+     "#3DFFB0"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#3DFFB0",
+     "#3DFFB0"
+    ],
+    "fillText": "#111111"
+   }
+  ]
+ },
+ {
+  "id": "fosforo",
+  "name": "Fósforo",
+  "desc": "Monitor verde de terminal antigo. Retrô e muito legível.",
+  "bg": [
+   "#000400",
+   "#000400"
+  ],
+  "track": [
+   "#001A08",
+   "#001A08"
+  ],
+  "trackText": "#3DFF6E",
+  "borderW": 1,
+  "radius": 2,
+  "gap": 4,
+  "styles": [
+   {
+    "name": "Padrão",
+    "swatch": "#3DFF6E",
+    "pad": [
+     "#001A08",
+     "#001A08"
+    ],
+    "padGloss": null,
+    "padText": "#3DFF6E",
+    "active": [
+     "#3DFF6E",
+     "#3DFF6E"
+    ],
+    "activeGloss": null,
+    "activeText": "#001A08",
+    "fill": [
+     "#3DFF6E",
+     "#3DFF6E"
+    ],
+    "fillGloss": null,
+    "fillText": "#001A08",
+    "border": "#3DFF6E",
+    "glow": "#0B4A1C"
+   },
+   {
+    "name": "Verde",
+    "swatch": "#3DFF6E",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#3DFF6E",
+    "glow": "#18662C",
+    "pad": [
+     "#001A08",
+     "#001A08"
+    ],
+    "padText": "#3DFF6E",
+    "active": [
+     "#3DFF6E",
+     "#3DFF6E"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#3DFF6E",
+     "#3DFF6E"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Âmbar",
+    "swatch": "#FFB000",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#FFB000",
+    "glow": "#664600",
+    "pad": [
+     "#001A08",
+     "#001A08"
+    ],
+    "padText": "#FFB000",
+    "active": [
+     "#FFB000",
+     "#FFB000"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#FFB000",
+     "#FFB000"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Branco",
+    "swatch": "#E6E6E6",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#E6E6E6",
+    "glow": "#5C5C5C",
+    "pad": [
+     "#001A08",
+     "#001A08"
+    ],
+    "padText": "#E6E6E6",
+    "active": [
+     "#E6E6E6",
+     "#E6E6E6"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#E6E6E6",
+     "#E6E6E6"
+    ],
+    "fillText": "#111111"
+   },
+   {
+    "name": "Ciano",
+    "swatch": "#4DE8FF",
+    "padGloss": null,
+    "activeGloss": null,
+    "fillGloss": null,
+    "border": "#4DE8FF",
+    "glow": "#1F5D66",
+    "pad": [
+     "#001A08",
+     "#001A08"
+    ],
+    "padText": "#4DE8FF",
+    "active": [
+     "#4DE8FF",
+     "#4DE8FF"
+    ],
+    "activeText": "#111111",
+    "fill": [
+     "#4DE8FF",
+     "#4DE8FF"
+    ],
+    "fillText": "#111111"
+   }
+  ]
+ }
+]

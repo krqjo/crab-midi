@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Crab MIDI: criador de tela</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Monte a tela do seu Crab MIDI: arraste pads e controles deslizantes e envie para a placa pelo cabo USB.">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:1040px}
+header{max-width:1040px}
+header .back{margin-left:auto;font-size:14px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+header .back:hover{color:var(--fg)}
+h1{margin-top:18px}
+.lead{margin-bottom:16px}
+
+.presets{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px 8px;scroll-snap-type:x mandatory}
+.preset{all:unset;cursor:pointer;flex:0 0 150px;scroll-snap-align:start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;transition:border-color .2s,transform .2s}
+.preset:hover{transform:translateY(-2px)}
+.preset:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.preset[aria-pressed=true]{border-color:var(--ac)}
+.preset svg{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
+.preset b{display:block;font-size:14px;margin:6px 2px 0}
+.preset small{display:block;font-size:12px;color:var(--mute);margin:0 2px}
+.label-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.label-row h2{font-size:15px;margin:0 0 8px}
+.label-row small{color:var(--mute)}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:820px){.work{grid-template-columns:1fr}}
+
+.screen-wrap{background:#15161c;border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+#s{position:relative;width:100%;margin:auto;aspect-ratio:4/3;background:#000;touch-action:none;container-type:inline-size;border-radius:4px;overflow:hidden}
+#s.portrait{aspect-ratio:3/4;height:auto;width:min(100%,calc(min(72vh,620px)*.75))}
+#art,#art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.w{position:absolute;box-sizing:border-box;cursor:grab;user-select:none;border-radius:4px}
+.w:hover{outline:1px dashed rgba(255,255,255,.5);outline-offset:-1px}
+.w.sel{outline:2px solid var(--ac2);outline-offset:-1px;box-shadow:0 0 0 4px rgba(255,138,92,.25);z-index:2;cursor:move}
+.w:focus-visible{outline:2px solid var(--ac2)}
+.grip{position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;border-bottom-right-radius:4px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--ac2) 50%);display:none}
+.w.sel .grip{display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button{font:inherit;font-size:14px;font-weight:600;color:#fff;background:#2a2c36;border:1px solid #3a3d4a;border-radius:10px;padding:8px 12px;cursor:pointer}
+.tools button:hover{background:#343745}
+.tools .del{margin-left:auto;color:#ffb4a6}
+.tip{color:#a7a9b4;font-size:13px;margin:10px 2px 0}
+
+.side{display:grid;gap:14px}
+.side .panel{padding:18px}
+.side h2{font-size:16px;margin:0 0 12px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600;color:var(--mute)}
+.field input,.field select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--ac);border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field[hidden]{display:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 10px;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac);flex:none}
+.slots{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.slots li{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.slots li b{flex:1}
+.slots li .cur{font-size:12px;color:var(--ac);font-weight:700}
+.slots button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;color:var(--mute)}
+.slots button:hover{background:var(--bg2);color:var(--fg)}
+.slots button:focus-visible{outline:2px solid var(--ac)}
+.dawhelp{background:var(--bg2);border-radius:14px;padding:14px 16px;margin:0 0 4px;font-size:14px}
+.dawhelp h3{margin:0 0 6px;font-size:15px}
+.dawhelp ol{margin:6px 0 10px;padding-left:20px}
+.dawhelp li{margin:3px 0}
+.dawhelp p{margin:6px 0}
+.note{font-size:12px;color:var(--mute)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;box-sizing:border-box;border:2px solid var(--line);position:relative;transition:transform .15s}
+.sw:hover{transform:scale(1.1)}
+.sw:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--fg)}
+.sw.def::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(135deg,transparent 46%,var(--card) 46%,var(--card) 54%,transparent 54%)}
+.swname{font-size:12px;color:var(--mute);margin-top:6px;min-height:1.2em}
+.linkbtn{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--ac);margin-top:6px}
+.linkbtn:focus-visible{outline:2px solid var(--ac)}
+.iconpick{display:flex;align-items:center;gap:10px}
+.iconpick .cur{width:44px;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--fg);flex:none}
+.iconpick .cur svg{width:30px;height:30px}
+.iconpick .btn{width:auto;margin:0;padding:9px 14px;font-size:14px}
+dialog#icons{border:0;border-radius:18px;padding:0;width:min(720px,94vw);height:min(640px,86vh);background:var(--card);color:var(--fg);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+dialog#icons::backdrop{background:rgba(20,10,8,.55)}
+.dlg-head{display:flex;gap:10px;align-items:center;padding:18px 18px 10px;position:sticky;top:0;background:var(--card);z-index:1;flex-wrap:wrap}
+.dlg-head h2{margin:0;font-size:18px;flex:1 0 auto}
+.dlg-head input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;flex:1 1 240px}
+.dlg-head input:focus{outline:2px solid var(--ac);border-color:transparent}
+.close{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--mute)}
+.close:hover{background:var(--bg2)}
+.cats{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 12px}
+.cats button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;background:var(--bg2);color:var(--mute)}
+.cats button[aria-pressed=true]{background:var(--ac);color:var(--acfg)}
+.cats button:focus-visible{outline:2px solid var(--ac)}
+.igrid{padding:0 18px 18px;overflow:auto;max-height:calc(86vh - 150px)}
+.igrid h3{font-size:13px;color:var(--mute);margin:12px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.igrid .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.ic{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;color:var(--mute)}
+.ic svg{width:30px;height:30px;color:var(--fg)}
+.ic:hover{border-color:var(--ac);color:var(--fg)}
+.ic:focus-visible{outline:2px solid var(--ac)}
+.ic[aria-pressed=true]{background:var(--bg2);border-color:var(--ac);color:var(--fg)}
+.empty{color:var(--mute);padding:20px 0}
+.kind{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--bg2);color:var(--ac);margin-bottom:10px}
+.status{font-size:14px;margin:10px 0 0;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.err{color:var(--ac)}
+.side .btn{width:100%;margin-top:4px}
+.side .btn.ghost{margin-top:8px}
+.dev textarea{width:100%;height:220px;font:12px ui-monospace,monospace;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.setup-banner{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.setup-banner.show{display:flex}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48">
+    <g id="crab-half" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 27.5L5 25.5M11.5 30.5L3.5 31.5M12.5 33.5L5.5 37.5M15.5 35.5L10.5 41.5"/>
+      <path d="M15 21.5Q11 20 9.5 14.5"/>
+      <path d="M8 10.5L6.4 4.8A5.6 5.6 0 1 1 2.6 8.8Z" fill="var(--ac)" stroke="none"/>
+    </g>
+    <use href="#crab-half" transform="translate(48 0) scale(-1 1)"/>
+    <path d="M24 19C32 19 38.5 21.5 38.5 27.5C38.5 33 32 36.5 24 36.5S9.5 33 9.5 27.5C9.5 21.5 16 19 24 19Z" fill="var(--ac)"/>
+    <path d="M21 19.5L20 14.5M27 19.5L28 14.5" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="20" cy="13.5" r="2.5" fill="#fff"/><circle cx="28" cy="13.5" r="2.5" fill="#fff"/>
+    <circle cx="20" cy="13.5" r="1.2" fill="#2b1b17"/><circle cx="28" cy="13.5" r="1.2" fill="#2b1b17"/>
+  </symbol>
+</svg>
+
+<header>
+  <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+  <div><b>Crab MIDI</b><br><span>Criador de tela</span></div>
+  <a class="back" href="index.html">Setup da placa</a>
+</header>
+
+<main>
+  <div class="setup-banner" id="setupBanner">
+    <span>Você está no meio do setup. Quando a tela estiver na placa, volte para conectar o Bluetooth.</span>
+    <a class="btn ghost" href="index.html#5">Voltar ao setup</a>
+  </div>
+
+  <h1>Monte a sua tela</h1>
+  <p class="lead">Comece de um preset, arraste os controles e mude nomes e notas. Depois envie para a placa pelo cabo USB.</p>
+
+  <div class="label-row"><h2>Presets</h2><small>Escolher um preset substitui a tela atual</small></div>
+  <div class="presets" id="presets" aria-label="Presets de tela"></div>
+
+  <div class="label-row"><h2>Tema</h2><small>As cores e o formato dos botões na placa</small></div>
+  <div class="presets" id="themes" aria-label="Temas"></div>
+
+  <div class="work">
+    <div>
+      <div class="screen-wrap">
+        <div id="s" aria-label="Tela da placa"><div id="art"></div></div>
+        <div class="tools">
+          <button id="rot" title="Alterna entre a tela deitada e em pé">↻ Girar tela</button><button id="ap">+ Pad</button><button id="as">+ Slider</button><button id="av" title="Mostra o compasso da DAW ou o nome de uma faixa">+ Visor</button><button id="dup">Duplicar</button>
+          <button id="del" class="del">Apagar</button>
+        </div>
+        <p class="tip">Arraste para mover, puxe o canto laranja para mudar o tamanho. Slider mais alto que largo vira fader vertical. Com o controle selecionado, as setas do teclado movem 5 pixels.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <section class="panel" aria-labelledby="hSel">
+        <h2 id="hSel">Controle selecionado</h2>
+        <div id="f">
+          <span class="kind" id="kind"></span>
+          <div class="field" id="msgField"><label for="msg">O que envia</label><select id="msg"></select><span class="note" id="msgNote"></span></div>
+          <div class="field" id="visField"><label for="vis">Mostra</label><select id="vis"></select><span class="note">Chega da DAW pelo Mackie Control (Logic ou Ableton). Até a DAW mandar, aparece um tracinho.</span></div>
+          <div class="field"><label for="label">Nome</label><input id="label" maxlength="12" autocomplete="off"><span class="note">Até 12 letras, sem acento. Com ícone, pode ficar vazio.</span></div>
+          <div class="field" id="numField"><label for="num" id="numLabel">Nota</label><input id="num" type="number" min="0" max="127"><span class="note" id="numNote"></span></div>
+          <div class="field" id="icField"><label id="icLabel">Ícone</label>
+            <div class="iconpick"><span class="cur" id="icCur" aria-hidden="true"></span>
+              <div><b id="icName" style="display:block;font-size:14px"></b>
+              <button class="btn ghost" id="icOpen" aria-labelledby="icLabel icName">Escolher ícone</button></div></div>
+          </div>
+          <div class="field"><label id="swLabel">Cor</label>
+            <div class="swatches" id="sw" role="group" aria-labelledby="swLabel"></div>
+            <div class="swname" id="swName"></div>
+            <button class="linkbtn" id="swAll">Usar esta cor em todos os controles</button>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="w">Largura</label><input id="w" type="number" step="5" min="30" max="320"></div>
+            <div class="field"><label for="h">Altura</label><input id="h" type="number" step="5" min="25" max="240"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="hScreen">
+        <h2 id="hScreen">Tela</h2>
+        <div class="field"><label for="sname">Nome da tela</label><input id="sname" maxlength="12" autocomplete="off"><span class="note">Aparece no menu de telas da placa.</span></div>
+        <div class="field"><label for="ch">Canal MIDI da tela</label><input id="ch" type="number" min="1" max="16"><span class="note">Vale para notas e CCs. O Mackie Control usa sempre o canal 1.</span></div>
+        <div class="field"><label for="encM">Encoder (botão giratório, se houver)</label>
+          <select id="encM"><option value="0">CC absoluto (0 a 127)</option><option value="1">CC relativo (mais e menos)</option><option value="2">Navegar na música (jog do Mackie)</option></select></div>
+        <div class="row2">
+          <div class="field" id="encNField"><label for="encN">CC do giro</label><input id="encN" type="number" min="0" max="127"></div>
+          <div class="field"><label for="encK">Nota do clique</label><input id="encK" type="number" min="0" max="127" placeholder="nenhuma"></div>
+        </div>
+        <span class="note" id="encNote"></span>
+      </section>
+
+      <section class="panel" id="dawPanel" aria-labelledby="hDaw" hidden>
+        <h2 id="hDaw">Ligar no Logic ou no Ableton</h2>
+        <p class="note" style="margin:0 0 12px">Esta tela usa o <b>Mackie Control</b>, o padrão de superfície de controle que os dois programas já conhecem. Configure uma vez, com a placa conectada pelo Bluetooth (passo Bluetooth do setup):</p>
+        <div class="dawhelp">
+          <h3>Logic Pro</h3>
+          <ol>
+            <li>Menu <b>Logic Pro › Superfícies de Controle › Configuração…</b> (em inglês: <i>Control Surfaces › Setup…</i>).</li>
+            <li>No menu <b>Novo</b>, escolha <b>Instalar…</b>, selecione <b>Mackie Control</b> (fabricante Mackie Designs) e clique em <b>Adicionar</b>.</li>
+            <li>Com o ícone novo selecionado, escolha <b>Bluetooth</b> em <b>Porta de saída</b> e em <b>Porta de entrada</b>, na coluna da esquerda (é o nome da porta da placa no Logic).</li>
+          </ol>
+          <h3>Ableton Live</h3>
+          <ol>
+            <li>Abra <b>Live › Settings…</b> (no Live 11, <b>Preferences</b>; no Windows, <b>Options</b>) e a aba <b>Link, Tempo &amp; MIDI</b>.</li>
+            <li>Numa linha de <b>Control Surface</b>, escolha <b>MackieControl</b>.</li>
+            <li>Em <b>Input</b> e <b>Output</b> da mesma linha, escolha <b>Crab MIDI</b> (ou <b>Bluetooth</b>).</li>
+          </ol>
+          <p class="note">Os botões que acendem (tocar, gravar, loop, mudo), os faders e o visor acompanham a DAW sozinhos. O visor mostra compasso e tempo. Para trocar o grupo de 8 faixas dos faders, use os botões de banco. <a href="index.html#6">Passo a passo com mais detalhes</a>.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="hBoard">
+        <h2 id="hBoard">Placa</h2>
+        <div id="boardOk">
+          <p class="note" style="margin:0 0 12px">Ligue a placa com o cabo USB. Ela precisa estar com o Crab MIDI instalado.</p>
+          <div class="field"><label for="slot">Guardar no slot</label><select id="slot"></select>
+            <span class="note">A placa guarda até 8 telas. Para trocar de tela na placa, deslize o dedo de cima para baixo, a partir da borda de cima.</span></div>
+          <button class="btn" id="send">Enviar para a placa</button>
+          <button class="btn ghost" id="load">Carregar a tela deste slot</button>
+          <button class="btn ghost" id="list">Ver as telas da placa</button>
+          <ul class="slots" id="slots" aria-label="Telas guardadas na placa" hidden></ul>
+          <details style="margin-top:10px">
+            <summary class="note" style="cursor:pointer">Encoder ligado na placa</summary>
+            <p class="note">Um encoder comum (tipo KY-040) nos pinos laterais: giro nos GPIO 22 e 27, clique no GPIO 35, além de 3,3 V e GND. Marque só se ele estiver ligado: com o pino 35 solto, a placa poderia ler cliques falsos.</p>
+            <label class="check"><input type="checkbox" id="encOn"> Tenho um encoder ligado</label>
+            <label class="check"><input type="checkbox" id="encInv"> Inverter o sentido do giro</label>
+            <button class="btn ghost" id="encSave">Salvar na placa</button>
+          </details>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <p class="warn" id="boardNo" hidden>Para enviar a tela, abra esta página no <b>Chrome</b> ou no <b>Edge</b>, num computador. Você ainda pode montar a tela aqui.</p>
+      </section>
+
+      <details class="panel dev">
+        <summary>Para desenvolvedores: layout.h</summary>
+        <p class="note">Tela padrão do firmware, para quem compila o projeto. O tema e a orientação não entram aqui: a placa começa deitada, no Grafite.</p>
+        <textarea id="out" readonly aria-label="layout.h"></textarea>
+        <button class="btn ghost" id="cp">Copiar</button>
+      </details>
+    </div>
+  </div>
+</main>
+
+<dialog id="icons" aria-labelledby="icTitle">
+  <div class="dlg-head">
+    <h2 id="icTitle">Escolha um ícone</h2>
+    <input id="icSearch" type="search" placeholder="Buscar: play, gravar, volume, bateria..." aria-label="Buscar ícone" autocomplete="off">
+    <button class="close" id="icClose" aria-label="Fechar">×</button>
+  </div>
+  <div class="cats" id="icCats" role="group" aria-label="Categorias"></div>
+  <div class="igrid" id="icGrid"></div>
+</dialog>
+
+<script type="module">
+import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, ENC_DEFAULT, NO_CLICK} from './crab.js';
+const $ = i => document.getElementById(i);
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const params = new URLSearchParams(location.search);
+
+let d, sel = 0, presetId = null;
+try { const v = JSON.parse(localStorage.getItem('crab')); if (v && v.a && v.a.length) d = v; } catch (e) {}
+const fromQuery = PRESETS.find(p => p.id === params.get('preset'));
+const savedTheme = d && d.t;
+if (fromQuery) { d = clone(fromQuery, params.get('tema') || savedTheme); presetId = fromQuery.id; }
+if (!d) { d = clone(PRESETS[0]); presetId = PRESETS[0].id; }
+if (!THEMES.some(t => t.id === d.t)) d.t = THEMES[0].id;
+if (d.o !== 'P') d.o = 'L';
+if (!d.enc) d.enc = {...ENC_DEFAULT};
+if (d.name === undefined) d.name = 'Minha tela';
+d.a.forEach(o => { o.m = o.m || 0; });
+if (params.get('girar') === '1') d = rotate(d);
+if (params.get('from') === 'setup') $('setupBanner').classList.add('show');
+
+const snap = v => Math.round(v / 5) * 5;
+function fit(o) {
+  const [W, H] = dims(d);
+  o.w = Math.max(25, Math.min(W, snap(o.w))); o.h = Math.max(25, Math.min(H, snap(o.h)));
+  o.x = Math.max(0, Math.min(W - o.w, snap(o.x))); o.y = Math.max(0, Math.min(H - o.h, snap(o.y)));
+}
+const place = (e, o) => { const [W, H] = dims(d); Object.assign(e.style, {left: o.x / W * 100 + '%', top: o.y / H * 100 + '%', width: o.w / W * 100 + '%', height: o.h / H * 100 + '%'}); };
+
+function save() {
+  try { localStorage.setItem('crab', JSON.stringify(d)); } catch (e) {}
+  $('out').value = '// Gerado pelo criador de tela. Tela: 320 x 240.\n#pragma once\nenum Kind { PAD, SLIDER };\n' +
+    'struct Widget { Kind kind; int x, y, w, h, num; const char* label; };\nconst int MIDI_CHANNEL = ' + d.ch + ';\nconst Widget WIDGETS[] = {\n' +
+    d.a.filter(o => o.k !== 'VISOR').map(o => `  {${o.k}, ${o.x}, ${o.y}, ${o.w}, ${o.h}, ${o.n}, ${JSON.stringify(ascii(o.l))}},`).join('\n') + '\n};\n';
+}
+const drawArt = () => { $('art').innerHTML = previewSVG(d, 'Desenho da tela'); };
+function changed() { presetId = null; markPreset(); save(); drawArt(); thumbs(); }
+
+function fields() {
+  const o = d.a[sel];
+  $('f').hidden = !o;
+  if (!o) return;
+  const pad = o.k === 'PAD', vis = o.k === 'VISOR';
+  $('kind').textContent = vis ? 'Visor' : pad ? 'Pad (botão)' : 'Slider';
+  $('msgField').hidden = vis; $('visField').hidden = !vis; $('numField').hidden = vis; $('icField').hidden = vis;
+  $('msg').innerHTML = pad
+    ? '<option value="0">Nota (padrão)</option><option value="1">CC (127 ao apertar, 0 ao soltar)</option><option value="2">Botão Mackie (Logic e Ableton)</option>'
+    : '<option value="0">CC (padrão)</option><option value="2">Fader Mackie (Logic e Ableton)</option>';
+  $('msg').value = o.m || 0;
+  $('vis').innerHTML = '<option value="0">Relógio da DAW (compasso ou tempo)</option>' +
+    Array.from({length: 8}, (_, i) => `<option value="${i + 1}">Nome da faixa ${i + 1}</option>`).join('');
+  if (vis) $('vis').value = Math.min(8, o.n);
+  const mk = o.m === 2;
+  $('numLabel').textContent = mk ? (pad ? 'Botão Mackie (nota)' : 'Fader (1 a 8; 9 = master)') : pad && !o.m ? 'Nota MIDI' : 'Número do CC';
+  $('num').max = mk && !pad ? 9 : 127; $('num').min = mk && !pad ? 1 : 0;
+  $('label').value = o.l; $('num').value = o.n; $('w').value = o.w; $('h').value = o.h;
+  noteHint();
+  swatches();
+  iconField();
+}
+// cores do tema atual para o controle selecionado
+function swatches() {
+  const o = d.a[sel]; if (!o) return;
+  const t = THEMES.find(x => x.id === d.t) || THEMES[0];
+  const cur = styleOf(t, o.c || 0);
+  $('sw').textContent = '';
+  t.styles.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (i ? '' : ' def');
+    b.style.background = i ? st.swatch : `linear-gradient(135deg, ${st.pad[0]} 50%, ${st.active[0]} 50%)`;
+    b.title = st.name; b.setAttribute('aria-label', 'Cor ' + st.name);
+    b.setAttribute('aria-pressed', st === cur);
+    b.onclick = () => { o.c = i; swatches(); changed(); };
+    $('sw').append(b);
+  });
+  $('swName').textContent = cur.name === 'Padrão' ? 'Padrão do tema' : cur.name;
+}
+// ícone do controle selecionado
+const iconImg = id => `<svg viewBox="0 0 32 32" aria-hidden="true">${iconSVG(id, 16, 16, 26, 'currentColor')}</svg>`;
+function iconField() {
+  const o = d.a[sel]; if (!o) return;
+  const ic = ICONS.icons.find(x => x.id === o.i);
+  $('icCur').innerHTML = ic ? iconImg(ic.id) : '<span style="color:var(--mute);font-size:12px">—</span>';
+  $('icName').textContent = ic ? ic.name : 'Sem ícone';
+}
+let icCat = 'todos';
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function iconGrid() {
+  const q = norm($('icSearch').value.trim()), cur = d.a[sel]?.i || '';
+  const match = ic => (icCat === 'todos' || ic.cat === icCat) && (!q || norm(ic.name + ' ' + ic.tags + ' ' + ic.id).includes(q));
+  const btn = (id, name, svg) => `<button class="ic" data-id="${id}" aria-pressed="${id === cur}">${svg}${name}</button>`;
+  let html = q || icCat !== 'todos' ? '' : `<div class="g">${btn('', 'Sem ícone', '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="24" x2="24" y2="8" stroke="currentColor" stroke-width="2"/></svg>')}</div>`;
+  for (const c of ICONS.categories) {
+    const list = ICONS.icons.filter(ic => ic.cat === c.id && match(ic));
+    if (list.length) html += `<h3>${c.name}</h3><div class="g">${list.map(ic => btn(ic.id, ic.name, iconImg(ic.id))).join('')}</div>`;
+  }
+  $('icGrid').innerHTML = html || '<p class="empty">Nenhum ícone com esse nome. Tente outra palavra, como "tocar" ou "bateria".</p>';
+  for (const b of $('icGrid').querySelectorAll('.ic')) b.onclick = () => {
+    const o = d.a[sel]; if (!o) return;
+    o.i = b.dataset.id; iconField(); changed(); $('icons').close();
+  };
+}
+$('icCats').innerHTML = [{id: 'todos', name: 'Todos'}, ...ICONS.categories].map(c => `<button data-cat="${c.id}" aria-pressed="${c.id === 'todos'}">${c.name}</button>`).join('');
+for (const b of $('icCats').children) b.onclick = () => { icCat = b.dataset.cat; for (const x of $('icCats').children) x.setAttribute('aria-pressed', x === b); iconGrid(); };
+$('icSearch').oninput = iconGrid;
+$('icOpen').onclick = () => { $('icSearch').value = ''; iconGrid(); $('icons').showModal(); $('icSearch').focus(); };
+$('icClose').onclick = () => $('icons').close();
+$('icons').onclick = e => { if (e.target === $('icons')) $('icons').close(); };
+
+$('swAll').onclick = () => { const c = d.a[sel]?.c || 0; d.a.forEach(o => o.c = c); changed(); };
+
+function noteHint() {
+  const o = d.a[sel]; if (!o) return;
+  const pad = o.k === 'PAD';
+  $('numNote').textContent = o.m === 2
+    ? (pad ? mackieName(o.n) + ' · 94 tocar, 93 parar, 95 gravar, 86 loop, 16 a 23 mudo' : o.n === 9 ? 'Volume master' : `Volume da faixa ${o.n} do banco atual`)
+    : pad && !o.m ? `${NOTES[o.n % 12]}${Math.floor(o.n / 12) - 2} · 36 é o bumbo na maioria dos apps` : 'Ex.: 7 volume, 1 modulação, 74 filtro';
+  $('msgNote').textContent = o.m === 2 ? 'Funciona sem mapear nada, depois de ligar o Mackie Control na DAW (veja abaixo).'
+    : o.m === 1 ? 'Bom para ligar e desligar efeitos com o "MIDI learn".' : '';
+}
+$('msg').onchange = e => {
+  const o = d.a[sel]; o.m = +e.target.value;
+  if (o.m === 2 && o.k === 'SLIDER') o.n = Math.max(1, Math.min(9, o.n));
+  fields(); changed(); dawPanel();
+};
+$('vis').onchange = e => { d.a[sel].n = +e.target.value; changed(); };
+function dawPanel() { $('dawPanel').hidden = !usesMackie(d); }
+
+// tela: nome e encoder
+function screenFields() {
+  $('sname').value = d.name || ''; $('ch').value = d.ch;
+  $('encM').value = d.enc.m; $('encN').value = d.enc.n; $('encK').value = d.enc.k >= NO_CLICK ? '' : d.enc.k;
+  $('encNField').hidden = d.enc.m === 2;
+  $('encNote').textContent = d.enc.m === 2 ? 'Gira para andar na música no Logic e no Ableton. O clique manda a nota como botão Mackie (ex.: 94 tocar).'
+    : d.enc.m === 1 ? 'Manda 1 a 63 para um lado e 65 a 127 para o outro (no "MIDI learn", escolha Relative / Signed Bit).' : 'Cada passo soma ou tira 2 do valor.';
+  dawPanel();
+}
+$('sname').oninput = e => { d.name = ascii(e.target.value); save(); };
+$('sname').onchange = e => { e.target.value = d.name; };
+$('encM').onchange = e => { d.enc.m = +e.target.value; screenFields(); save(); };
+$('encN').onchange = e => { d.enc.n = Math.max(0, Math.min(127, Math.round(+e.target.value || 0))); e.target.value = d.enc.n; save(); };
+$('encK').onchange = e => { const v = e.target.value.trim(); d.enc.k = v === '' ? NO_CLICK : Math.max(0, Math.min(127, Math.round(+v || 0))); e.target.value = d.enc.k >= NO_CLICK ? '' : d.enc.k; save(); };
+
+function render() {
+  const s = $('s'); for (const c of [...s.children]) if (c.id !== 'art') c.remove();
+  s.classList.toggle('portrait', d.o === 'P');
+  const [W, H] = dims(d);
+  s.setAttribute('aria-label', `Tela da placa, ${W} por ${H}, ${d.o === 'P' ? 'em pé' : 'deitada'}`);
+  $('rot').textContent = d.o === 'P' ? '↻ Deitar tela' : '↻ Pôr em pé';
+  drawArt();
+  d.a.forEach((o, i) => {
+    const e = document.createElement('div');
+    e.className = 'w ' + o.k + (i === sel ? ' sel' : '');
+    e.tabIndex = 0; e.setAttribute('role', 'button');
+    e.setAttribute('aria-label', `${{PAD: 'Pad', SLIDER: 'Slider', VISOR: 'Visor'}[o.k]} ${o.l}`);
+    const g = document.createElement('span'); g.className = 'grip'; e.append(g);
+    place(e, o);
+    const select = () => { sel = i; fields(); for (const c of s.querySelectorAll('.w')) c.classList.toggle('sel', c === e); };
+    e.onfocus = select;
+    e.onpointerdown = v => {
+      select(); e.setPointerCapture(v.pointerId);
+      const k = dims(d)[0] / s.clientWidth, x = o.x, y = o.y, w = o.w, h = o.h, resize = v.target === g;
+      e.onpointermove = m => {
+        const dx = (m.clientX - v.clientX) * k, dy = (m.clientY - v.clientY) * k;
+        if (resize) { o.w = w + dx; o.h = h + dy; } else { o.x = x + dx; o.y = y + dy; }
+        fit(o); place(e, o); drawArt(); $('w').value = o.w; $('h').value = o.h;
+      };
+      e.onpointerup = e.onpointercancel = () => { e.onpointermove = null; changed(); };
+    };
+    e.onkeydown = v => {
+      const m = {ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5]}[v.key];
+      if (m) { v.preventDefault(); o.x += m[0]; o.y += m[1]; fit(o); place(e, o); changed(); }
+      if (v.key === 'Delete' || v.key === 'Backspace') { v.preventDefault(); remove(); }
+    };
+    s.append(e);
+  });
+  save();
+}
+
+function markPreset() {
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', b.dataset.id === presetId);
+  for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.id === d.t);
+}
+// miniaturas: presets no tema atual; temas com a tela atual (um pad aceso, para mostrar a cor do toque)
+function thumbs() {
+  for (const b of $('presets').children) {
+    const p = PRESETS.find(x => x.id === b.dataset.id);
+    b.querySelector('svg').outerHTML = previewSVG({...p, t: d.t}, 'Prévia do preset ' + p.name);
+  }
+  const firstPad = d.a.findIndex(o => o.k === 'PAD');
+  for (const b of $('themes').children) {
+    b.querySelector('svg').outerHTML = previewSVG({...d, t: b.dataset.id}, 'Prévia do tema', {active: firstPad});
+  }
+}
+PRESETS.forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'preset'; b.dataset.id = p.id; b.title = p.desc;
+  b.innerHTML = '<svg></svg>' + `<b>${p.name}</b>`;
+  b.onclick = () => { d = clone(p, d.t); presetId = p.id; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields(); };
+  $('presets').append(b);
+});
+THEMES.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'preset'; b.dataset.id = t.id; b.title = t.desc;
+  b.innerHTML = '<svg></svg>' + `<b>${t.name}</b>`;
+  b.onclick = () => { d.t = t.id; save(); drawArt(); thumbs(); markPreset(); swatches(); };
+  $('themes').append(b);
+});
+
+const add = o => { fit(o); d.a.push(o); sel = d.a.length - 1; fields(); render(); changed(); };
+$('ap').onclick = () => { const [W, H] = dims(d); add({k: 'PAD', x: W / 2 - 40, y: H / 2 - 35, w: 80, h: 70, n: 60, l: 'Pad', i: '', c: 0, m: 0}); };
+$('as').onclick = () => add(d.o === 'P'
+  ? {k: 'SLIDER', x: 96, y: 40, w: 48, h: 240, n: 1, l: 'CC', i: '', c: 0, m: 0}
+  : {k: 'SLIDER', x: 0, y: 100, w: 320, h: 45, n: 1, l: 'CC', i: '', c: 0, m: 0});
+$('av').onclick = () => add(d.o === 'P' ? {k: 'VISOR', x: 0, y: 0, w: 240, h: 50, n: 0, l: '', i: '', c: 0, m: 0} : {k: 'VISOR', x: 0, y: 0, w: 320, h: 50, n: 0, l: '', i: '', c: 0, m: 0});
+$('rot').onclick = () => { d = rotate(d); d.a.forEach(fit); fields(); render(); changed(); };
+$('dup').onclick = () => { const o = d.a[sel]; if (o) add({...o, x: o.x + 10, y: o.y + 10}); };
+function remove() { if (d.a.length > 1) { d.a.splice(sel, 1); sel = Math.min(sel, d.a.length - 1); fields(); render(); changed(); } }
+$('del').onclick = remove;
+
+$('ch').onchange = e => { d.ch = Math.max(1, Math.min(16, +e.target.value || 1)); e.target.value = d.ch; changed(); };
+$('label').oninput = e => { const o = d.a[sel]; o.l = ascii(e.target.value); render(); changed(); };
+$('label').onchange = e => { e.target.value = d.a[sel].l; };
+$('num').onchange = e => { const o = d.a[sel]; o.n = Math.max(+$('num').min, Math.min(+$('num').max, Math.round(+e.target.value || 0))); e.target.value = o.n; noteHint(); changed(); };
+for (const k of ['w', 'h']) $(k).onchange = e => { const o = d.a[sel]; o[k] = +e.target.value || 0; fit(o); fields(); render(); changed(); };
+
+$('cp').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); $('cp').textContent = 'Copiado'; } catch (e) { $('out').select(); } };
+
+// placa
+const status = (t, cls = '') => { $('status').textContent = t; $('status').className = 'status ' + cls; };
+if (!Board.supported()) { $('boardOk').hidden = true; $('boardNo').hidden = false; }
+async function busy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { if (e.name !== 'NotFoundError') status(e.message, 'err'); else status(''); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+// slots: nomes conhecidos da última leitura da placa
+let boardSlots = null;
+function slotOptions() {
+  const cur = $('slot').value;
+  $('slot').innerHTML = Array.from({length: 8}, (_, i) => {
+    const s = boardSlots?.slots.find(x => x.slot === i);
+    return `<option value="${i}">${i + 1}${s ? ' · ' + s.name.replace(/[<&]/g, '') : boardSlots ? ' · vazio' : ''}</option>`;
+  }).join('');
+  $('slot').value = cur || (boardSlots ? boardSlots.cur : 0);
+}
+function slotList() {
+  const ul = $('slots'); ul.hidden = !boardSlots; if (!boardSlots) return;
+  ul.innerHTML = boardSlots.slots.map(s => `<li><span>${s.slot + 1}</span><b>${s.name.replace(/[<&]/g, '')}</b>${s.slot === boardSlots.cur ? '<span class="cur">na tela</span>' : `<button data-use="${s.slot}">Mostrar</button>`}<button data-del="${s.slot}" aria-label="Apagar a tela ${s.slot + 1}">Apagar</button></li>`).join('');
+  for (const b of ul.querySelectorAll('[data-use]')) b.onclick = () => busy(b, '...', async () => {
+    boardSlots = await withBoard(async x => { await x.useSlot(+b.dataset.use); return x.list(); });
+    slotOptions(); slotList(); status('Pronto, a placa está mostrando essa tela.', 'ok');
+  });
+  for (const b of ul.querySelectorAll('[data-del]')) b.onclick = () => {
+    if (!confirm(`Apagar a tela ${+b.dataset.del + 1} da placa? Isso não pode ser desfeito.`)) return;
+    busy(b, '...', async () => {
+      boardSlots = await withBoard(async x => { await x.deleteSlot(+b.dataset.del); return x.list(); });
+      slotOptions(); slotList(); status('Tela apagada.', 'ok');
+    });
+  };
+}
+slotOptions();
+$('list').onclick = () => busy($('list'), 'Lendo...', async () => {
+  status('');
+  const enc = await withBoard(async b => { boardSlots = await b.list(); return b.getEncoder(); });
+  $('encOn').checked = enc.on; $('encInv').checked = enc.inv;
+  slotOptions(); slotList();
+});
+$('send').onclick = () => busy($('send'), 'Enviando...', async () => {
+  status('');
+  const slot = +$('slot').value;
+  const n = await withBoard(async b => { const n = await b.sendLayout(d, slot); boardSlots = await b.list(); return n; });
+  slotOptions(); slotList();
+  status(`Pronto! A tela "${d.name || 'Minha tela'}", com ${n} controles, está no slot ${slot + 1} e já aparece na placa.`, 'ok');
+});
+$('load').onclick = () => busy($('load'), 'Lendo...', async () => {
+  status('');
+  const l = await withBoard(b => b.getLayout(+$('slot').value));
+  d = l; presetId = null; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields();
+  status(`Tela do slot ${+$('slot').value + 1} carregada.`, 'ok');
+});
+$('encSave').onclick = () => busy($('encSave'), 'Salvando...', async () => {
+  await withBoard(b => b.setEncoder($('encOn').checked, $('encInv').checked));
+  status($('encOn').checked ? 'Encoder ligado. O que ele faz é escolhido em cada tela, no painel Tela.' : 'Encoder desligado.', 'ok');
+});
+
+fields(); render(); thumbs(); markPreset(); screenFields();
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+// Partes comuns do setup (index.html) e do criador de tela (editor.html):
+// presets de tela, desenho da prévia e conexão USB com a placa.
+// Tela da placa: 320 x 240 deitada (o: 'L') ou 240 x 320 em pé (o: 'P').
+// Controle: {k:'PAD'|'SLIDER'|'VISOR', x, y, w, h, n, l: rótulo, i: ícone, c: cor, m: mensagem}
+//   c = cor (0 é o padrão do tema; 1 em diante, a paleta do tema); i = id do ícone ('' = sem ícone)
+//   m = o que envia: 0 padrão (pad = nota, slider = CC), 1 CC (pad manda CC 127/0), 2 Mackie Control
+//   n = nota ou CC; no Mackie, a nota do botão (pad) ou o fader 1 a 8, 9 = master (slider);
+//   no visor, o que mostra: 0 relógio da DAW (compasso ou tempo), 1 a 8 nome da faixa
+// Tela: {ch, t: tema, o: 'L'|'P', a: controles, name, enc: {m: 0 CC absoluto | 1 CC relativo | 2 jog Mackie, n: CC, k: nota do clique ou 128}}
+
+const pad = (x, y, w, h, n, l, i = '', c = 0, m = 0) => ({k: 'PAD', x, y, w, h, n, l, i, c, m});
+const slider = (x, y, w, h, n, l, i = '', c = 0, m = 0) => ({k: 'SLIDER', x, y, w, h, n, l, i, c, m});
+const visor = (x, y, w, h, n, l = '', c = 0) => ({k: 'VISOR', x, y, w, h, n, l, i: '', c, m: 0});
+export const NO_CLICK = 128;
+export const ENC_DEFAULT = {m: 0, n: 1, k: NO_CLICK};
+const JOG = {m: 2, n: 0, k: NO_CLICK};
+
+// Botões do Mackie Control (notas no canal 1). O Logic e o Ableton concordam no transporte, no loop,
+// nos botões de cada faixa e no banco; em outros botões cada um faz uma coisa.
+const MK_BOTH = {91: 'Voltar', 92: 'Avançar', 93: 'Parar', 94: 'Tocar', 95: 'Gravar', 86: 'Loop (ciclo)',
+  46: 'Banco anterior (8 faixas)', 47: 'Próximo banco (8 faixas)', 48: 'Faixas uma para a esquerda', 49: 'Faixas uma para a direita',
+  96: 'Seta para cima', 97: 'Seta para baixo', 98: 'Seta para a esquerda', 99: 'Seta para a direita', 100: 'Zoom', 101: 'Scrub'};
+const MK_LOGIC = {80: 'Salvar', 81: 'Desfazer', 82: 'Cancelar', 83: 'Enter', 84: 'Marcador', 85: 'Nudge', 87: 'Drop', 88: 'Replace',
+  89: 'Click (metrônomo)', 90: 'Solo', 74: 'Automação: Read', 75: 'Automação: Write', 76: 'Automação: Trim', 77: 'Automação: Touch', 78: 'Automação: Latch', 79: 'Grupo'};
+const MK_ABLETON = {76: 'Desfazer', 79: 'Refazer', 82: 'Criar/apagar marcador', 84: 'Marcador anterior', 85: 'Próximo marcador',
+  87: 'Punch in', 88: 'Punch out', 89: 'Ir ao início', 90: 'Ir ao fim', 80: 'Voltar ao arranjo', 81: 'Modo desenho'};
+// Descrição do que um botão Mackie faz em cada DAW
+export function mackieName(n) {
+  const strip = ['Armar gravação', 'Solo', 'Mudo', 'Selecionar'];
+  if (n < 32) return `${strip[n >> 3]} da faixa ${(n & 7) + 1}`;
+  if (MK_BOTH[n]) return MK_BOTH[n];
+  const l = MK_LOGIC[n], a = MK_ABLETON[n];
+  if (l || a) return `Logic: ${l || 'nada'} · Ableton: ${a || 'nada'}`;
+  return 'Sem função conhecida no Logic e no Ableton';
+}
+
+export const PRESETS = [
+  {
+    id: 'bateria', name: 'Bateria', desc: '8 pads de bateria e 2 controles deslizantes. É a tela que vem instalada.', ch: 1,
+    a: [['Kick', 36], ['Snare', 38], ['HH', 42], ['Open HH', 46], ['Tom 1', 41], ['Tom 2', 45], ['Crash', 49], ['Ride', 51]]
+      .map(([l, n], i) => pad(i % 4 * 80, i < 4 ? 0 : 70, 80, 70, n, l))
+      .concat(slider(0, 145, 320, 45, 74, 'Cutoff'), slider(0, 195, 320, 45, 7, 'Volume')),
+  },
+  {
+    id: 'pads16', name: '16 pads', desc: 'Grade 4 x 4 para samples e bateria, notas 36 a 51.', ch: 1,
+    a: Array.from({length: 16}, (_, i) => pad(i % 4 * 80, (3 - Math.floor(i / 4)) * 60, 80, 60, 36 + i, 'Pad ' + (i + 1))),
+  },
+  {
+    id: 'teclado', name: 'Teclado', desc: 'Uma escala de Dó maior, com modulação e volume.', ch: 1,
+    a: [['Do', 60], ['Re', 62], ['Mi', 64], ['Fa', 65], ['Sol', 67], ['La', 69], ['Si', 71], ['Do', 72]]
+      .map(([l, n], i) => pad(i % 4 * 80, i < 4 ? 75 : 0, 80, 75, n, l))
+      .concat(slider(0, 155, 320, 40, 1, 'Modulacao'), slider(0, 200, 320, 40, 7, 'Volume')),
+  },
+  {
+    id: 'mixer', name: 'Mixer', desc: '5 faders em pé para o volume das faixas (CC 20 a 24). Mais curso, mais precisão.', ch: 1, o: 'P',
+    a: Array.from({length: 5}, (_, i) => slider(i * 48, 0, 48, 320, 20 + i, 'F' + (i + 1))),
+  },
+  {
+    id: 'aovivo', name: 'Ao vivo', desc: '4 botões de cena e 3 controles de efeito.', ch: 1,
+    a: [['Cena 1', 60, 'cena'], ['Cena 2', 61, 'cena'], ['Cena 3', 62, 'cena'], ['Parar', 63, 'stop']]
+      .map(([l, n, ic], i) => pad(i * 80, 0, 80, 90, n, l, ic))
+      .concat(slider(0, 95, 320, 48, 74, 'Filtro', 'filtro'), slider(0, 143, 320, 48, 91, 'Reverb', 'reverb'), slider(0, 191, 320, 49, 94, 'Delay', 'delay')),
+  },
+  {
+    id: 'logic', name: 'Logic Pro', daw: 'logic', enc: JOG,
+    desc: 'Transporte, ciclo, click, desfazer e salvar, com o compasso na tela e o fader master. Usa o Mackie Control: funciona sem mapear nada.', ch: 1,
+    a: [['voltar', 91], ['play', 94], ['stop', 93], ['rec', 95, 2]]
+      .map(([ic, n, c], i) => pad(i * 80, 0, 80, 50, n, '', ic, c || 0, 2))
+      .concat([['Ciclo', 86, 'loop'], ['Click', 89, 'metronomo'], ['Desfazer', 81, 'desfazer'], ['Salvar', 80, 'salvar']]
+        .map(([l, n, ic], i) => pad(i * 80, 50, 80, 66, n, l, ic, 0, 2)))
+      .concat(visor(0, 116, 320, 56, 0, 'Compasso'), slider(0, 172, 320, 68, 9, 'Master', 'volume', 0, 2)),
+  },
+  {
+    id: 'ableton', name: 'Ableton Live', daw: 'ableton', enc: JOG,
+    desc: 'Transporte, loop, voltar ao início, desfazer e refazer, com o compasso na tela e o fader master. Usa o Mackie Control: funciona sem mapear nada.', ch: 1,
+    a: [['voltar', 91], ['play', 94], ['stop', 93], ['rec', 95, 2]]
+      .map(([ic, n, c], i) => pad(i * 80, 0, 80, 50, n, '', ic, c || 0, 2))
+      .concat([['Loop', 86, 'loop'], ['Inicio', 89, 'inicio'], ['Desfazer', 76, 'desfazer'], ['Refazer', 79, 'refazer']]
+        .map(([l, n, ic], i) => pad(i * 80, 50, 80, 66, n, l, ic, 0, 2)))
+      .concat(visor(0, 116, 320, 56, 0, 'Compasso'), slider(0, 172, 320, 68, 9, 'Master', 'volume', 0, 2)),
+  },
+  {
+    id: 'mixermk', name: 'Mixer da DAW', daw: 'both', enc: JOG, o: 'P',
+    desc: '8 faders em pé que seguem as faixas do Logic ou do Ableton, com o nome de cada faixa, botão de mudo e troca de banco. Usa o Mackie Control.', ch: 1,
+    a: Array.from({length: 8}, (_, i) => [visor(i * 30, 0, 30, 26, i + 1),
+        slider(i * 30, 26, 30, 236, i + 1, '', '', 0, 2), pad(i * 30, 262, 30, 28, 16 + i, 'M', '', 2, 2)]).flat()
+      .concat(pad(0, 290, 120, 30, 46, '', 'esquerda', 0, 2), pad(120, 290, 120, 30, 47, '', 'direita', 0, 2)),
+  },
+  {
+    id: 'daw', name: 'Outros apps', desc: 'Transporte com ícones para qualquer app de música: associe cada botão com o "MIDI learn" do app.', ch: 1,
+    a: [['', 100, 'voltar'], ['', 101, 'play'], ['', 102, 'stop'], ['', 103, 'rec', 2]]
+      .map(([l, n, ic, c], i) => pad(i * 80, 0, 80, 80, n, l, ic, c || 0))
+      .concat([['Loop', 104, 'loop'], ['Click', 105, 'metronomo'], ['Desfazer', 106, 'desfazer'], ['Refazer', 107, 'refazer']]
+        .map(([l, n, ic], i) => pad(i * 80, 80, 80, 80, n, l, ic)))
+      .concat(slider(0, 160, 320, 80, 7, 'Volume', 'volume')),
+  },
+];
+
+export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, a: p.a.map(o => ({...o}))});
+export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || layout.enc?.m === 2;
+
+// Tamanho da tela conforme a orientação.
+export const dims = layout => layout.o === 'P' ? [240, 320] : [320, 240];
+// Gira a tela 90 graus: o que estava embaixo vai para a direita, e os sliders deitados ficam em pé
+// (esquerda→direita vira baixo→cima, então o valor continua crescendo no mesmo sentido).
+export function rotate(layout) {
+  const toP = layout.o !== 'P';
+  return {...layout, o: toP ? 'P' : 'L', a: layout.a.map(c => toP
+    ? {...c, x: c.y, y: 320 - c.x - c.w, w: c.h, h: c.w}
+    : {...c, x: 320 - c.y - c.h, y: c.x, w: c.h, h: c.w})};
+}
+
+// Rótulos só com letras sem acento: a fonte da placa não tem acentos.
+export const ascii = s => s.normalize('NFD').replace(/[^ -~]/g, '').slice(0, 12);
+
+// Temas: gerados de themes.json por tools/gen_themes.py, junto com as tabelas do firmware.
+// Cada tema tem styles: o 0 é o padrão e os outros são as cores da paleta. A placa guarda os números.
+export const THEMES = await (await fetch(new URL('./themes.gen.json', import.meta.url))).json();
+export const styleOf = (t, c) => t.styles[c > 0 && c < t.styles.length ? c : 0];
+
+// Ícones: gerados de icons.json por tools/gen_icons.py, junto com as tabelas do firmware.
+// O controle guarda o id (i); a placa recebe a posição + 1 (0 = sem ícone).
+export const ICONS = await (await fetch(new URL('./icons.gen.json', import.meta.url))).json();
+const iconIndex = id => id ? ICONS.icons.findIndex(x => x.id === id) + 1 : 0;
+
+// Desenha um ícone centrado em (cx, cy) com o lado size, como drawIcon() do firmware.
+export function iconSVG(id, cx, cy, size, color) {
+  const ic = ICONS.icons.find(x => x.id === id);
+  if (!ic) return '';
+  const k = size / 96, wd = Math.max(1.5, size / 12) / k;
+  const parts = ic.p.map(([op, a, b, c, d, e, f]) => {
+    if (op === 'L') return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+    if (op === 'D') return `<circle cx="${a}" cy="${b}" r="${c}" stroke="none"/>`;
+    if (op === 'T') return `<polygon points="${a},${b} ${c},${d} ${e},${f}" stroke="none"/>`;
+    return `<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="${Math.min(e, c / 2, d / 2)}" stroke="none"/>`;
+  }).join('');
+  return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${k})" fill="${color}" stroke="${color}" stroke-width="${wd}" stroke-linecap="round">${parts}</g>`;
+}
+
+// Onde vão o ícone e o nome dentro do botão: mesma regra de layoutContent() no firmware.
+export function layoutContent(pad, vert, px, py, pw, ph, hasIcon, hasLabel) {
+  const cx = px + Math.floor(pw / 2), cy = py + Math.floor(ph / 2);
+  const c = {showIcon: false, showLabel: hasLabel, ix: 0, iy: 0, is: 0, lx: cx, ly: cy};
+  if (!hasIcon) return c;
+  c.showIcon = true; c.ix = cx; c.iy = cy;
+  const h2 = v => Math.floor(v / 2);
+  if (!pad) {
+    if (vert) { c.is = Math.min(20, pw - 12); c.iy = py + ph - 8 - h2(c.is); }
+    else { c.is = Math.min(20, ph - 10); c.ix = px + 8 + h2(c.is); }
+  } else if (!hasLabel) c.is = Math.min(36, Math.min(pw, ph) - 12);
+  else if (ph >= 56) { c.is = Math.min(24, pw - 12); c.iy = cy - 9; c.ly = cy + 13; }
+  else if (pw >= 76) { c.is = Math.min(20, ph - 10); c.ix = px + 8 + h2(c.is); c.lx = h2(px + 10 + c.is + px + pw); }
+  else { c.is = Math.min(24, Math.min(pw, ph) - 12); c.showLabel = false; }
+  if (c.is < 8) c.showIcon = false;
+  return c;
+}
+export const themeOf = layout => THEMES.find(t => t.id === layout.t) || THEMES[0];
+
+// Prévia em SVG, desenhada como a placa desenha (ver draw() em src/main.cpp).
+let uid = 0;
+export function previewSVG(layout, label = 'Prévia da tela', {active = -1} = {}) {
+  const t = themeOf(layout), p = 'p' + (++uid) + '_', [W, H] = dims(layout);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const defs = [], body = [];
+  const grads = {};
+  const grad = g => {                      // degradê vertical, reaproveitado
+    const k = g.join();
+    if (!grads[k]) {
+      grads[k] = p + 'g' + Object.keys(grads).length;
+      defs.push(`<linearGradient id="${grads[k]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>`);
+    }
+    return `url(#${grads[k]})`;
+  };
+  // bloco com degradê; com brilho, a metade de cima usa o degradê do brilho
+  const block = (x, y, w, h, g, gloss) => {
+    if (w <= 0) return '';
+    if (!gloss) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${grad(g)}"/>`;
+    const half = Math.floor(h / 2);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${half}" fill="${grad(gloss)}"/>` +
+      `<rect x="${x}" y="${y + half}" width="${w}" height="${h - half}" fill="${grad(g)}"/>`;
+  };
+  // slider em pé: o preenchimento usa o degradê da altura toda, recortado a partir de fillTop
+  const clipRows = (x, y, w, h, top, g, gloss) => {
+    const id = p + 'r' + (++uid);
+    defs.push(`<clipPath id="${id}"><rect x="${x}" y="${top}" width="${w}" height="${y + h - top}"/></clipPath>`);
+    return `<g clip-path="url(#${id})">${block(x, y, w, h, g, gloss)}</g>`;
+  };
+  body.push(`<rect width="${W}" height="${H}" fill="${grad(t.bg)}"/>`);
+  const SAMPLE_NAMES = ['Kick', 'Snare', 'Bass', 'Synth', 'Vocal', 'Pad', 'FX', 'Bus'];
+  layout.a.forEach((o, i) => {
+    if (o.k === 'VISOR') {   // como drawVisor() no firmware
+      const st = styleOf(t, o.c || 0);
+      const px = o.x + t.gap, py = o.y + t.gap, pw = o.w - 2 * t.gap, ph = o.h - 2 * t.gap;
+      const r = Math.min(t.radius, Math.floor(Math.min(pw, ph) / 2));
+      body.push(`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${r}" fill="${grad(t.track)}"/>`);
+      for (let k = 0; k < t.borderW; k++)
+        body.push(`<rect x="${px + k + 0.5}" y="${py + k + 0.5}" width="${pw - 2 * k - 1}" height="${ph - 2 * k - 1}" rx="${Math.max(0, r - k)}" fill="none" stroke="${st.border}"/>`);
+      let text = o.n >= 1 && o.n <= 8 ? SAMPLE_NAMES[o.n - 1] : '12.3';
+      const caption = o.l && ph >= 50, cy = py + ph / 2 + (caption ? 7 : 0);
+      const big = ph >= 30 && text.length * 14 <= pw - 8, mid = !big && text.length * 7 <= pw - 4, size = big ? 22 : mid ? 13 : 9;
+      if (!big && !mid) text = text.slice(0, Math.max(1, Math.floor((pw - 2) / 6)));   // a fonte pequena da placa tem 6 px por letra
+      if (caption) body.push(`<text x="${px + pw / 2}" y="${py + 4}" fill="${t.trackText}" opacity=".65" font-size="12" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="hanging">${esc(o.l)}</text>`);
+      body.push(`<text x="${px + pw / 2}" y="${cy}" fill="${o.c ? st.fill[0] : t.trackText}" font-size="${size}" font-weight="600" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`);
+      return;
+    }
+    const pad = o.k === 'PAD', on = pad && i === active, st = styleOf(t, o.c || 0);
+    const px = o.x + t.gap, py = o.y + t.gap, pw = o.w - 2 * t.gap, ph = o.h - 2 * t.gap;
+    const r = Math.min(t.radius, Math.floor(Math.min(pw, ph) / 2));
+    const vert = !pad && o.h > o.w;
+    const fillEnd = pad ? px + pw : px + Math.floor(pw * 0.45);
+    const fillTop = py + ph - Math.floor(ph * 0.45);
+    const c = p + 'c' + i;
+    defs.push(`<clipPath id="${c}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${r}"/></clipPath>`);
+    let inner;
+    if (pad) inner = block(px, py, pw, ph, on ? st.active : st.pad, on ? st.activeGloss : st.padGloss);
+    else if (vert) inner = block(px, py, pw, ph, t.track, null) + clipRows(px, py, pw, ph, fillTop, st.fill, st.fillGloss);
+    else inner = block(px, py, fillEnd - px, ph, st.fill, st.fillGloss) + block(fillEnd, py, px + pw - fillEnd, ph, t.track, null);
+    body.push(`<g clip-path="url(#${c})">${inner}</g>`);
+    if (st.glow) body.push(`<rect x="${px - 0.5}" y="${py - 0.5}" width="${pw + 1}" height="${ph + 1}" rx="${r ? r + 1 : 0}" fill="none" stroke="${st.glow}"/>`);
+    for (let k = 0; k < t.borderW; k++)
+      body.push(`<rect x="${px + k + 0.5}" y="${py + k + 0.5}" width="${pw - 2 * k - 1}" height="${ph - 2 * k - 1}" rx="${Math.max(0, r - k)}" fill="none" stroke="${st.border}"/>`);
+    const lay = layoutContent(pad, vert, px, py, pw, ph, !!(o.i && ICONS.icons.some(x => x.id === o.i)), !!o.l);
+    const txt = color => (lay.showIcon ? iconSVG(o.i, lay.ix, lay.iy, lay.is, color) : '') + (lay.showLabel
+      ? `<text x="${lay.lx}" y="${lay.ly}" fill="${color}" font-size="13" font-weight="500" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="central">${esc(o.l)}</text>` : '');
+    if (pad) body.push(txt(on ? st.activeText : st.padText));
+    else {
+      defs.push(vert
+        ? `<clipPath id="${c}f"><rect x="${px}" y="${fillTop}" width="${pw}" height="${py + ph - fillTop}"/></clipPath>` +
+          `<clipPath id="${c}t"><rect x="${px}" y="${py}" width="${pw}" height="${fillTop - py}"/></clipPath>`
+        : `<clipPath id="${c}f"><rect x="${px}" y="${py}" width="${fillEnd - px}" height="${ph}"/></clipPath>` +
+          `<clipPath id="${c}t"><rect x="${fillEnd}" y="${py}" width="${px + pw - fillEnd}" height="${ph}"/></clipPath>`);
+      body.push(`<g clip-path="url(#${c}f)">${txt(st.fillText)}</g><g clip-path="url(#${c}t)">${txt(t.trackText)}</g>`);
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs>${defs.join('')}</defs>${body.join('')}</svg>`;
+}
+
+// ---------- Conexão USB com a placa (Web Serial) ----------
+// Protocolo de texto do firmware (ver handleLine em src/main.cpp): PING -> CRAB 2; GET [slot] -> TELA ... FIM;
+// SET, N slot, NOME, C canal, T tema, O L|P, E encoder, P|S|V controles..., END -> OK n; LISTA; USAR n; APAGA n; ENC liga inverte
+const USB_IDS = [{usbVendorId: 0x1a86}, {usbVendorId: 0x10c4}];   // CH340 e CP210x
+
+export class Board {
+  static supported() { return 'serial' in navigator; }
+
+  async open() {
+    const known = (await navigator.serial.getPorts()).filter(p => {
+      const v = p.getInfo().usbVendorId;
+      return USB_IDS.some(f => f.usbVendorId === v);
+    });
+    this.port = known.length === 1 ? known[0] : await navigator.serial.requestPort({filters: USB_IDS});
+    try {
+      await this.port.open({baudRate: 115200});
+    } catch (e) {
+      throw new Error('A porta da placa está ocupada. Feche a janela de instalação ou outro programa que esteja usando a placa e tente de novo.');
+    }
+    await this.port.setSignals({dataTerminalReady: false, requestToSend: false}).catch(() => {});
+    this.lines = [];
+    this.buf = '';
+    this.reader = this.port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    this.reading = this.readLoop();
+    // a placa pode reiniciar ao abrir a porta: insiste no PING por alguns segundos
+    for (let i = 0; i < 12; i++) {
+      await this.send('PING');
+      const r = await this.waitLine(l => /^CRAB \d+$/.test(l), 500);
+      if (r) { this.version = +r.slice(5); return this; }
+    }
+    await this.close();
+    throw new Error('A placa não respondeu. Ela precisa estar com o Crab MIDI instalado (passo Instalar do setup).');
+  }
+
+  async readLoop() {
+    try {
+      for (;;) {
+        const {value, done} = await this.reader.read();
+        if (done) break;
+        this.buf += value;
+        let i;
+        while ((i = this.buf.indexOf('\n')) >= 0) {
+          this.lines.push(this.buf.slice(0, i).replace(/\r$/, ''));
+          this.buf = this.buf.slice(i + 1);
+        }
+      }
+    } catch (e) { /* porta fechada */ }
+  }
+
+  async waitLine(test, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const i = this.lines.findIndex(test);
+      if (i >= 0) return this.lines.splice(0, i + 1).pop();
+      await new Promise(r => setTimeout(r, 20));
+    }
+    return null;
+  }
+
+  async send(text) {
+    const w = this.port.writable.getWriter();
+    await w.write(new TextEncoder().encode(text + '\n'));
+    w.releaseLock();
+  }
+
+  // placa com firmware antigo (uma tela só, sem Mackie): pede para atualizar
+  needNew() {
+    if (this.version < 2) throw new Error('A placa está com uma versão antiga do Crab MIDI. Atualize no passo Instalar do setup (a tela salva continua na placa).');
+  }
+
+  async getLayout(slot) {
+    this.needNew();
+    this.lines = [];
+    await this.send(slot === undefined ? 'GET' : 'GET ' + slot);
+    const first = await this.waitLine(l => l === 'TELA' || l.startsWith('ERRO'), 2000);
+    if (!first) throw new Error('A placa não enviou a tela.');
+    if (first.startsWith('ERRO')) throw new Error('Esse slot está vazio.');
+    const layout = {ch: 1, t: THEMES[0].id, o: 'L', a: [], name: '', enc: {...ENC_DEFAULT}};
+    for (;;) {
+      const l = await this.waitLine(() => true, 2000);
+      if (l === null) throw new Error('A leitura da tela foi interrompida.');
+      if (l === 'FIM') return layout;
+      if (l.startsWith('NOME ')) { layout.name = l.slice(5); continue; }
+      const m = l.match(/^([CTOPSVNE]) (.*)$/);
+      if (!m) continue;
+      if (m[1] === 'N') { layout.slot = +m[2]; continue; }
+      if (m[1] === 'E') { const [em, en, ek] = m[2].split(' ').map(Number); layout.enc = {m: em, n: en, k: ek}; continue; }
+      if (m[1] === 'C') { layout.ch = +m[2]; continue; }
+      if (m[1] === 'O') { layout.o = m[2] === 'P' ? 'P' : 'L'; continue; }
+      if (m[1] === 'T') { layout.t = (THEMES[+m[2]] || THEMES[0]).id; continue; }
+      const [x, y, w, h, n, c, ic, msg, ...rest] = m[2].split(' ');
+      const icon = ICONS.icons[(+ic || 0) - 1];
+      layout.a.push({k: {P: 'PAD', S: 'SLIDER', V: 'VISOR'}[m[1]], x: +x, y: +y, w: +w, h: +h, n: +n, c: +c || 0, i: icon ? icon.id : '', m: +msg || 0, l: rest.join(' ')});
+    }
+  }
+
+  // slot: 0 a 7, ou undefined para a tela em uso
+  async sendLayout(layout, slot) {
+    this.needNew();
+    this.lines = [];
+    const e = layout.enc || ENC_DEFAULT;
+    const out = ['SET', ...(slot === undefined ? [] : ['N ' + slot]), 'NOME ' + (ascii(layout.name || '') || 'Minha tela'),
+      'C ' + layout.ch, 'T ' + Math.max(0, THEMES.indexOf(themeOf(layout))), 'O ' + (layout.o === 'P' ? 'P' : 'L'), `E ${e.m} ${e.n} ${e.k}`,
+      ...layout.a.map(o =>
+      `${{PAD: 'P', SLIDER: 'S', VISOR: 'V'}[o.k]} ${Math.round(o.x)} ${Math.round(o.y)} ${Math.round(o.w)} ${Math.round(o.h)} ${o.n} ${o.c || 0} ${iconIndex(o.i)} ${o.m || 0} ${ascii(o.l)}`), 'END'];
+    for (const l of out) {                 // linha a linha, para não encher o buffer da placa
+      await this.send(l);
+      await new Promise(r => setTimeout(r, 15));
+    }
+    const r = await this.waitLine(l => l.startsWith('OK') || l.startsWith('ERRO'), 3000);
+    if (!r) throw new Error('A placa não confirmou o recebimento.');
+    if (r.startsWith('ERRO')) throw new Error('A placa recusou a tela: ' + r.slice(5));
+    return +r.slice(3);
+  }
+
+  // telas guardadas: [{slot, name}] e o slot em uso
+  async list() {
+    this.needNew();
+    this.lines = [];
+    await this.send('LISTA');
+    const head = await this.waitLine(l => l.startsWith('SLOTS '), 2000);
+    if (!head) throw new Error('A placa não enviou a lista de telas.');
+    const [cur, total] = head.slice(6).split(' ').map(Number);
+    const slots = [];
+    for (;;) {
+      const l = await this.waitLine(() => true, 2000);
+      if (l === null || l === 'FIM') break;
+      const m = l.match(/^L (\d+) ?(.*)$/);
+      if (m) slots.push({slot: +m[1], name: m[2]});
+    }
+    return {cur, total, slots};
+  }
+
+  async command(text) {
+    this.needNew();
+    this.lines = [];
+    await this.send(text);
+    const r = await this.waitLine(l => l.startsWith('OK') || l.startsWith('ERRO') || l.startsWith('ENC '), 2000);
+    if (!r) throw new Error('A placa não respondeu.');
+    if (r.startsWith('ERRO')) throw new Error(r.slice(5));
+    return r;
+  }
+  useSlot(n) { return this.command('USAR ' + n); }
+  deleteSlot(n) { return this.command('APAGA ' + n); }
+  async getEncoder() { const [on, inv] = (await this.command('ENC?')).slice(4).split(' ').map(Number); return {on: !!on, inv: !!inv}; }
+  setEncoder(on, inv) { return this.command(`ENC ${on ? 1 : 0} ${inv ? 1 : 0}`); }
+
+  async close() {
+    try { await this.reader?.cancel(); } catch (e) {}
+    await this.reading;
+    try { await this.port?.close(); } catch (e) {}
+  }
+}
+
+// Abre, executa e fecha: a porta fica livre para outros programas entre um uso e outro.
+export async function withBoard(fn) {
+  const b = new Board();
+  await b.open();
+  try { return await fn(b); } finally { await b.close(); }
+}
