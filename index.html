@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Transforme a sua placa num controlador MIDI por Bluetooth, direto pelo navegador.">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -199,7 +201,7 @@
   <p class="kicker">Passo 5 de 6</p>
   <h1 id="h5">Conecte por Bluetooth</h1>
   <p class="lead">A placa se chama <b>Crab MIDI</b>. Atenção: ela <b>não</b> aparece nos ajustes de Bluetooth comuns. A conexão é feita pelo sistema de MIDI.</p>
-  <div class="tabs" role="tablist" aria-label="Sistema">
+  <div class="tabs" role="tablist" aria-label="Sistema" id="osTabs">
     <button role="tab" aria-selected="true" aria-controls="t-mac" id="b-mac">Mac</button>
     <button role="tab" aria-selected="false" aria-controls="t-ios" id="b-ios">iPhone e iPad</button>
     <button role="tab" aria-selected="false" aria-controls="t-win" id="b-win">Windows</button>
@@ -293,10 +295,11 @@
 </section>
 </main>
 
+<script>I18N.apply()</script>
 <script>
 const steps=[...document.querySelectorAll('.step')], bars=[...document.querySelectorAll('#progress li')];
 const installer=document.getElementById('installer'), chip=document.getElementById('boardChip'), next1=document.getElementById('boardNext');
-const names={cyd:'Placa com 1 entrada USB',cyd2usb:'Placa com 2 entradas USB'};
+const names={cyd:t('Placa com 1 entrada USB'),cyd2usb:t('Placa com 2 entradas USB')};
 let cur=0, board=localStorage.getItem('crab-board');
 
 function go(n){
@@ -322,7 +325,7 @@ document.querySelectorAll('.board').forEach(b=>b.onclick=()=>pick(b.dataset.boar
 // cada grupo de abas troca só os seus painéis
 function tab(t){const g=[...t.parentElement.querySelectorAll('[role=tab]')];g.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on})}
 document.querySelectorAll('[role=tablist]').forEach(list=>{const g=[...list.querySelectorAll('[role=tab]')];g.forEach((t,i)=>{t.onclick=()=>tab(t);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=g[(i+d+g.length)%g.length];tab(n);n.focus()}}})});
-const os=[...document.querySelector('[aria-label=Sistema]').children];
+const os=[...document.getElementById('osTabs').children];
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))tab(os[1]);else if(/Windows/.test(navigator.userAgent))tab(os[2]);else tab(os[0]);
 window.dawTab=id=>tab(document.getElementById(id));   // a tela escolhida no passo 4 decide a aba do passo 6
 if(!('serial' in navigator))document.getElementById('browserWarn').hidden=false;
@@ -339,7 +342,7 @@ new MutationObserver(()=>{
     const st=d._installState;
     if(!done&&st&&st.state==='finished'&&d._client!==undefined){
       done=true;clearInterval(t);
-      document.getElementById('installStatus').textContent='Instalado! Indo para o próximo passo…';
+      document.getElementById('installStatus').textContent=t('Instalado! Indo para o próximo passo…');
       setTimeout(()=>d._closeDialog?d._closeDialog():d.remove(),1500);
     }
   },300);
@@ -361,33 +364,33 @@ let pickScreen = function (p) {
   $('screenName').textContent = p.name;
   $('screenDesc').textContent = p.desc;
   $('customize').href = `editor.html?preset=${p.id}&tema=${theme.id}${turned ? '&girar=1' : ''}&from=setup`;
-  $('screenName').textContent = `${p.name} · ${current().o === 'P' ? 'em pé' : 'deitada'} · tema ${theme.name}`;
-  $('turn').textContent = current().o === 'P' ? '↻ Deitar' : '↻ Pôr em pé';
+  $('screenName').textContent = t(current().o === 'P' ? '{0} · em pé · tema {1}' : '{0} · deitada · tema {1}', p.name, theme.name);
+  $('turn').textContent = t(current().o === 'P' ? '↻ Deitar' : '↻ Pôr em pé');
   $('screenStatus').textContent = '';
-  $('screenNext').textContent = sent ? 'Continuar' : p.id === 'bateria' ? 'Manter a tela Bateria' : 'Pular por agora';
+  $('screenNext').textContent = t(sent ? 'Continuar' : p.id === 'bateria' ? 'Manter a tela Bateria' : 'Pular por agora');
   $('screenNext').classList.toggle('ghost', !sent);
   window.dawTab?.(p.daw === 'ableton' ? 'b-live' : p.daw ? 'b-logic' : 'b-other');
 }
 for (const p of PRESETS) {
   const b = document.createElement('button');
   b.className = 'screen'; b.dataset.id = p.id; b.setAttribute('role', 'radio');
-  b.innerHTML = previewSVG(p, 'Prévia da tela ' + p.name) + `<span class="t"><b>${p.name}</b><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></span>`;
+  b.innerHTML = previewSVG(p, t('Prévia da tela {0}', p.name)) + `<span class="t"><b>${p.name}</b><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></span>`;
   b.onclick = () => pickScreen(p);
   $('screens').append(b);
 }
 const own = document.createElement('a');
 own.className = 'screen own'; own.href = 'editor.html?from=setup';
-own.innerHTML = '<span class="plus" aria-hidden="true">+</span><span class="t"><b>Criar a minha</b></span>';
+own.innerHTML = `<span class="plus" aria-hidden="true">+</span><span class="t"><b>${t('Criar a minha')}</b></span>`;
 $('screens').append(own);
 // temas: cada miniatura mostra a tela escolhida, com um pad aceso
 function paintThumbs() {
   for (const b of $('themesPick').children) {
     const pi = chosen.a.findIndex(o => o.k === 'PAD');
-    b.querySelector('svg').outerHTML = previewSVG({...current(), t: b.dataset.id}, 'Prévia do tema', {active: pi});
+    b.querySelector('svg').outerHTML = previewSVG({...current(), t: b.dataset.id}, t('Prévia do tema'), {active: pi});
   }
   for (const b of $('screens').children) if (b.dataset.id) {
     const p = PRESETS.find(x => x.id === b.dataset.id);
-    b.querySelector('svg').outerHTML = previewSVG(p === chosen ? layoutNow() : {...p, t: theme.id}, 'Prévia da tela ' + p.name);
+    b.querySelector('svg').outerHTML = previewSVG(p === chosen ? layoutNow() : {...p, t: theme.id}, t('Prévia da tela {0}', p.name));
   }
 }
 for (const t of THEMES) {
@@ -406,14 +409,14 @@ pickScreen(chosen);
 const st = (t, c = '') => { $('screenStatus').textContent = t; $('screenStatus').className = 'status ' + c; };
 if (!Board.supported()) $('sendScreen').disabled = true;
 $('sendScreen').onclick = async () => {
-  const btn = $('sendScreen'); btn.disabled = true; btn.textContent = 'Enviando...'; st('');
+  const btn = $('sendScreen'); btn.disabled = true; btn.textContent = t('Enviando...'); st('');
   try {
     await withBoard(b => b.sendLayout(layoutNow()));
-    sent = true; st(`Pronto! A tela ${chosen.name}, no tema ${theme.name}, já está na placa.`, 'ok');
-    $('screenNext').textContent = 'Continuar';
+    sent = true; st(t('Pronto! A tela {0}, no tema {1}, já está na placa.', chosen.name, theme.name), 'ok');
+    $('screenNext').textContent = t('Continuar');
     $('screenNext').classList.remove('ghost');
   } catch (e) { if (e.name !== 'NotFoundError') st(e.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = 'Enviar para a placa'; }
+  finally { btn.disabled = false; btn.textContent = t('Enviar para a placa'); }
 };
 </script>
 </body>

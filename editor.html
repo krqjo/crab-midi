@@ -5,6 +5,8 @@
 <title>Crab MIDI: criador de tela</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Monte a tela do seu Crab MIDI: arraste pads e controles deslizantes e envie para a placa pelo cabo USB.">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <link rel="stylesheet" href="style.css">
 <style>
 main{max-width:1040px}
@@ -263,9 +265,11 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
   <div class="igrid" id="icGrid"></div>
 </dialog>
 
+<script>I18N.apply()</script>
 <script type="module">
 import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, ENC_DEFAULT, NO_CLICK} from './crab.js';
 const $ = i => document.getElementById(i);
+const t = window.t;
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const params = new URLSearchParams(location.search);
 
@@ -278,7 +282,7 @@ if (!d) { d = clone(PRESETS[0]); presetId = PRESETS[0].id; }
 if (!THEMES.some(t => t.id === d.t)) d.t = THEMES[0].id;
 if (d.o !== 'P') d.o = 'L';
 if (!d.enc) d.enc = {...ENC_DEFAULT};
-if (d.name === undefined) d.name = 'Minha tela';
+if (d.name === undefined) d.name = ascii(t('Minha tela'));
 d.a.forEach(o => { o.m = o.m || 0; });
 if (params.get('girar') === '1') d = rotate(d);
 if (params.get('from') === 'setup') $('setupBanner').classList.add('show');
@@ -293,11 +297,11 @@ const place = (e, o) => { const [W, H] = dims(d); Object.assign(e.style, {left: 
 
 function save() {
   try { localStorage.setItem('crab', JSON.stringify(d)); } catch (e) {}
-  $('out').value = '// Gerado pelo criador de tela. Tela: 320 x 240.\n#pragma once\nenum Kind { PAD, SLIDER };\n' +
+  $('out').value = '// ' + t('Gerado pelo criador de tela. Tela: 320 x 240.') + '\n#pragma once\nenum Kind { PAD, SLIDER };\n' +
     'struct Widget { Kind kind; int x, y, w, h, num; const char* label; };\nconst int MIDI_CHANNEL = ' + d.ch + ';\nconst Widget WIDGETS[] = {\n' +
     d.a.filter(o => o.k !== 'VISOR').map(o => `  {${o.k}, ${o.x}, ${o.y}, ${o.w}, ${o.h}, ${o.n}, ${JSON.stringify(ascii(o.l))}},`).join('\n') + '\n};\n';
 }
-const drawArt = () => { $('art').innerHTML = previewSVG(d, 'Desenho da tela'); };
+const drawArt = () => { $('art').innerHTML = previewSVG(d, t('Desenho da tela')); };
 function changed() { presetId = null; markPreset(); save(); drawArt(); thumbs(); }
 
 function fields() {
@@ -305,17 +309,17 @@ function fields() {
   $('f').hidden = !o;
   if (!o) return;
   const pad = o.k === 'PAD', vis = o.k === 'VISOR';
-  $('kind').textContent = vis ? 'Visor' : pad ? 'Pad (botão)' : 'Slider';
+  $('kind').textContent = t(vis ? 'Visor' : pad ? 'Pad (botão)' : 'Slider');
   $('msgField').hidden = vis; $('visField').hidden = !vis; $('numField').hidden = vis; $('icField').hidden = vis;
   $('msg').innerHTML = pad
-    ? '<option value="0">Nota (padrão)</option><option value="1">CC (127 ao apertar, 0 ao soltar)</option><option value="2">Botão Mackie (Logic e Ableton)</option>'
-    : '<option value="0">CC (padrão)</option><option value="2">Fader Mackie (Logic e Ableton)</option>';
+    ? `<option value="0">${t('Nota (padrão)')}</option><option value="1">${t('CC (127 ao apertar, 0 ao soltar)')}</option><option value="2">${t('Botão Mackie (Logic e Ableton)')}</option>`
+    : `<option value="0">${t('CC (padrão)')}</option><option value="2">${t('Fader Mackie (Logic e Ableton)')}</option>`;
   $('msg').value = o.m || 0;
-  $('vis').innerHTML = '<option value="0">Relógio da DAW (compasso ou tempo)</option>' +
-    Array.from({length: 8}, (_, i) => `<option value="${i + 1}">Nome da faixa ${i + 1}</option>`).join('');
+  $('vis').innerHTML = `<option value="0">${t('Relógio da DAW (compasso ou tempo)')}</option>` +
+    Array.from({length: 8}, (_, i) => `<option value="${i + 1}">${t('Nome da faixa {0}', i + 1)}</option>`).join('');
   if (vis) $('vis').value = Math.min(8, o.n);
   const mk = o.m === 2;
-  $('numLabel').textContent = mk ? (pad ? 'Botão Mackie (nota)' : 'Fader (1 a 8; 9 = master)') : pad && !o.m ? 'Nota MIDI' : 'Número do CC';
+  $('numLabel').textContent = t(mk ? (pad ? 'Botão Mackie (nota)' : 'Fader (1 a 8; 9 = master)') : pad && !o.m ? 'Nota MIDI' : 'Número do CC');
   $('num').max = mk && !pad ? 9 : 127; $('num').min = mk && !pad ? 1 : 0;
   $('label').value = o.l; $('num').value = o.n; $('w').value = o.w; $('h').value = o.h;
   noteHint();
@@ -332,12 +336,12 @@ function swatches() {
     const b = document.createElement('button');
     b.className = 'sw' + (i ? '' : ' def');
     b.style.background = i ? st.swatch : `linear-gradient(135deg, ${st.pad[0]} 50%, ${st.active[0]} 50%)`;
-    b.title = st.name; b.setAttribute('aria-label', 'Cor ' + st.name);
+    b.title = st.name; b.setAttribute('aria-label', window.t('Cor {0}', st.name));
     b.setAttribute('aria-pressed', st === cur);
     b.onclick = () => { o.c = i; swatches(); changed(); };
     $('sw').append(b);
   });
-  $('swName').textContent = cur.name === 'Padrão' ? 'Padrão do tema' : cur.name;
+  $('swName').textContent = cur === t.styles[0] ? window.t('Padrão do tema') : cur.name;
 }
 // ícone do controle selecionado
 const iconImg = id => `<svg viewBox="0 0 32 32" aria-hidden="true">${iconSVG(id, 16, 16, 26, 'currentColor')}</svg>`;
@@ -345,7 +349,7 @@ function iconField() {
   const o = d.a[sel]; if (!o) return;
   const ic = ICONS.icons.find(x => x.id === o.i);
   $('icCur').innerHTML = ic ? iconImg(ic.id) : '<span style="color:var(--mute);font-size:12px">—</span>';
-  $('icName').textContent = ic ? ic.name : 'Sem ícone';
+  $('icName').textContent = ic ? ic.name : window.t('Sem ícone');
 }
 let icCat = 'todos';
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -353,18 +357,18 @@ function iconGrid() {
   const q = norm($('icSearch').value.trim()), cur = d.a[sel]?.i || '';
   const match = ic => (icCat === 'todos' || ic.cat === icCat) && (!q || norm(ic.name + ' ' + ic.tags + ' ' + ic.id).includes(q));
   const btn = (id, name, svg) => `<button class="ic" data-id="${id}" aria-pressed="${id === cur}">${svg}${name}</button>`;
-  let html = q || icCat !== 'todos' ? '' : `<div class="g">${btn('', 'Sem ícone', '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="24" x2="24" y2="8" stroke="currentColor" stroke-width="2"/></svg>')}</div>`;
+  let html = q || icCat !== 'todos' ? '' : `<div class="g">${btn('', window.t('Sem ícone'), '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="24" x2="24" y2="8" stroke="currentColor" stroke-width="2"/></svg>')}</div>`;
   for (const c of ICONS.categories) {
     const list = ICONS.icons.filter(ic => ic.cat === c.id && match(ic));
     if (list.length) html += `<h3>${c.name}</h3><div class="g">${list.map(ic => btn(ic.id, ic.name, iconImg(ic.id))).join('')}</div>`;
   }
-  $('icGrid').innerHTML = html || '<p class="empty">Nenhum ícone com esse nome. Tente outra palavra, como "tocar" ou "bateria".</p>';
+  $('icGrid').innerHTML = html || `<p class="empty">${window.t('Nenhum ícone com esse nome. Tente outra palavra, como "tocar" ou "bateria".')}</p>`;
   for (const b of $('icGrid').querySelectorAll('.ic')) b.onclick = () => {
     const o = d.a[sel]; if (!o) return;
     o.i = b.dataset.id; iconField(); changed(); $('icons').close();
   };
 }
-$('icCats').innerHTML = [{id: 'todos', name: 'Todos'}, ...ICONS.categories].map(c => `<button data-cat="${c.id}" aria-pressed="${c.id === 'todos'}">${c.name}</button>`).join('');
+$('icCats').innerHTML = [{id: 'todos', name: t('Todos')}, ...ICONS.categories].map(c => `<button data-cat="${c.id}" aria-pressed="${c.id === 'todos'}">${c.name}</button>`).join('');
 for (const b of $('icCats').children) b.onclick = () => { icCat = b.dataset.cat; for (const x of $('icCats').children) x.setAttribute('aria-pressed', x === b); iconGrid(); };
 $('icSearch').oninput = iconGrid;
 $('icOpen').onclick = () => { $('icSearch').value = ''; iconGrid(); $('icons').showModal(); $('icSearch').focus(); };
@@ -377,10 +381,10 @@ function noteHint() {
   const o = d.a[sel]; if (!o) return;
   const pad = o.k === 'PAD';
   $('numNote').textContent = o.m === 2
-    ? (pad ? mackieName(o.n) + ' · 94 tocar, 93 parar, 95 gravar, 86 loop, 16 a 23 mudo' : o.n === 9 ? 'Volume master' : `Volume da faixa ${o.n} do banco atual`)
-    : pad && !o.m ? `${NOTES[o.n % 12]}${Math.floor(o.n / 12) - 2} · 36 é o bumbo na maioria dos apps` : 'Ex.: 7 volume, 1 modulação, 74 filtro';
-  $('msgNote').textContent = o.m === 2 ? 'Funciona sem mapear nada, depois de ligar o Mackie Control na DAW (veja abaixo).'
-    : o.m === 1 ? 'Bom para ligar e desligar efeitos com o "MIDI learn".' : '';
+    ? (pad ? mackieName(o.n) + t(' · 94 tocar, 93 parar, 95 gravar, 86 loop, 16 a 23 mudo') : o.n === 9 ? t('Volume master') : t('Volume da faixa {0} do banco atual', o.n))
+    : pad && !o.m ? `${NOTES[o.n % 12]}${Math.floor(o.n / 12) - 2}` + t(' · 36 é o bumbo na maioria dos apps') : t('Ex.: 7 volume, 1 modulação, 74 filtro');
+  $('msgNote').textContent = o.m === 2 ? t('Funciona sem mapear nada, depois de ligar o Mackie Control na DAW (veja abaixo).')
+    : o.m === 1 ? t('Bom para ligar e desligar efeitos com o "MIDI learn".') : '';
 }
 $('msg').onchange = e => {
   const o = d.a[sel]; o.m = +e.target.value;
@@ -395,8 +399,8 @@ function screenFields() {
   $('sname').value = d.name || ''; $('ch').value = d.ch;
   $('encM').value = d.enc.m; $('encN').value = d.enc.n; $('encK').value = d.enc.k >= NO_CLICK ? '' : d.enc.k;
   $('encNField').hidden = d.enc.m === 2;
-  $('encNote').textContent = d.enc.m === 2 ? 'Gira para andar na música no Logic e no Ableton. O clique manda a nota como botão Mackie (ex.: 94 tocar).'
-    : d.enc.m === 1 ? 'Manda 1 a 63 para um lado e 65 a 127 para o outro (no "MIDI learn", escolha Relative / Signed Bit).' : 'Cada passo soma ou tira 2 do valor.';
+  $('encNote').textContent = t(d.enc.m === 2 ? 'Gira para andar na música no Logic e no Ableton. O clique manda a nota como botão Mackie (ex.: 94 tocar).'
+    : d.enc.m === 1 ? 'Manda 1 a 63 para um lado e 65 a 127 para o outro (no "MIDI learn", escolha Relative / Signed Bit).' : 'Cada passo soma ou tira 2 do valor.');
   dawPanel();
 }
 $('sname').oninput = e => { d.name = ascii(e.target.value); save(); };
@@ -409,8 +413,8 @@ function render() {
   const s = $('s'); for (const c of [...s.children]) if (c.id !== 'art') c.remove();
   s.classList.toggle('portrait', d.o === 'P');
   const [W, H] = dims(d);
-  s.setAttribute('aria-label', `Tela da placa, ${W} por ${H}, ${d.o === 'P' ? 'em pé' : 'deitada'}`);
-  $('rot').textContent = d.o === 'P' ? '↻ Deitar tela' : '↻ Pôr em pé';
+  s.setAttribute('aria-label', t(d.o === 'P' ? 'Tela da placa, {0} por {1}, em pé' : 'Tela da placa, {0} por {1}, deitada', W, H));
+  $('rot').textContent = t(d.o === 'P' ? '↻ Deitar tela' : '↻ Pôr em pé');
   drawArt();
   d.a.forEach((o, i) => {
     const e = document.createElement('div');
@@ -449,11 +453,11 @@ function markPreset() {
 function thumbs() {
   for (const b of $('presets').children) {
     const p = PRESETS.find(x => x.id === b.dataset.id);
-    b.querySelector('svg').outerHTML = previewSVG({...p, t: d.t}, 'Prévia do preset ' + p.name);
+    b.querySelector('svg').outerHTML = previewSVG({...p, t: d.t}, t('Prévia do preset {0}', p.name));
   }
   const firstPad = d.a.findIndex(o => o.k === 'PAD');
   for (const b of $('themes').children) {
-    b.querySelector('svg').outerHTML = previewSVG({...d, t: b.dataset.id}, 'Prévia do tema', {active: firstPad});
+    b.querySelector('svg').outerHTML = previewSVG({...d, t: b.dataset.id}, t('Prévia do tema'), {active: firstPad});
   }
 }
 PRESETS.forEach(p => {
@@ -488,7 +492,7 @@ $('label').onchange = e => { e.target.value = d.a[sel].l; };
 $('num').onchange = e => { const o = d.a[sel]; o.n = Math.max(+$('num').min, Math.min(+$('num').max, Math.round(+e.target.value || 0))); e.target.value = o.n; noteHint(); changed(); };
 for (const k of ['w', 'h']) $(k).onchange = e => { const o = d.a[sel]; o[k] = +e.target.value || 0; fit(o); fields(); render(); changed(); };
 
-$('cp').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); $('cp').textContent = 'Copiado'; } catch (e) { $('out').select(); } };
+$('cp').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); $('cp').textContent = t('Copiado'); } catch (e) { $('out').select(); } };
 
 // placa
 const status = (t, cls = '') => { $('status').textContent = t; $('status').className = 'status ' + cls; };
@@ -504,48 +508,48 @@ function slotOptions() {
   const cur = $('slot').value;
   $('slot').innerHTML = Array.from({length: 8}, (_, i) => {
     const s = boardSlots?.slots.find(x => x.slot === i);
-    return `<option value="${i}">${i + 1}${s ? ' · ' + s.name.replace(/[<&]/g, '') : boardSlots ? ' · vazio' : ''}</option>`;
+    return `<option value="${i}">${i + 1}${s ? ' · ' + s.name.replace(/[<&]/g, '') : boardSlots ? ' · ' + t('vazio') : ''}</option>`;
   }).join('');
   $('slot').value = cur || (boardSlots ? boardSlots.cur : 0);
 }
 function slotList() {
   const ul = $('slots'); ul.hidden = !boardSlots; if (!boardSlots) return;
-  ul.innerHTML = boardSlots.slots.map(s => `<li><span>${s.slot + 1}</span><b>${s.name.replace(/[<&]/g, '')}</b>${s.slot === boardSlots.cur ? '<span class="cur">na tela</span>' : `<button data-use="${s.slot}">Mostrar</button>`}<button data-del="${s.slot}" aria-label="Apagar a tela ${s.slot + 1}">Apagar</button></li>`).join('');
+  ul.innerHTML = boardSlots.slots.map(s => `<li><span>${s.slot + 1}</span><b>${s.name.replace(/[<&]/g, '')}</b>${s.slot === boardSlots.cur ? `<span class="cur">${t('na tela')}</span>` : `<button data-use="${s.slot}">${t('Mostrar')}</button>`}<button data-del="${s.slot}" aria-label="${t('Apagar a tela {0}', s.slot + 1)}">${t('Apagar')}</button></li>`).join('');
   for (const b of ul.querySelectorAll('[data-use]')) b.onclick = () => busy(b, '...', async () => {
     boardSlots = await withBoard(async x => { await x.useSlot(+b.dataset.use); return x.list(); });
-    slotOptions(); slotList(); status('Pronto, a placa está mostrando essa tela.', 'ok');
+    slotOptions(); slotList(); status(t('Pronto, a placa está mostrando essa tela.'), 'ok');
   });
   for (const b of ul.querySelectorAll('[data-del]')) b.onclick = () => {
-    if (!confirm(`Apagar a tela ${+b.dataset.del + 1} da placa? Isso não pode ser desfeito.`)) return;
+    if (!confirm(t('Apagar a tela {0} da placa? Isso não pode ser desfeito.', +b.dataset.del + 1))) return;
     busy(b, '...', async () => {
       boardSlots = await withBoard(async x => { await x.deleteSlot(+b.dataset.del); return x.list(); });
-      slotOptions(); slotList(); status('Tela apagada.', 'ok');
+      slotOptions(); slotList(); status(t('Tela apagada.'), 'ok');
     });
   };
 }
 slotOptions();
-$('list').onclick = () => busy($('list'), 'Lendo...', async () => {
+$('list').onclick = () => busy($('list'), t('Lendo...'), async () => {
   status('');
   const enc = await withBoard(async b => { boardSlots = await b.list(); return b.getEncoder(); });
   $('encOn').checked = enc.on; $('encInv').checked = enc.inv;
   slotOptions(); slotList();
 });
-$('send').onclick = () => busy($('send'), 'Enviando...', async () => {
+$('send').onclick = () => busy($('send'), t('Enviando...'), async () => {
   status('');
   const slot = +$('slot').value;
   const n = await withBoard(async b => { const n = await b.sendLayout(d, slot); boardSlots = await b.list(); return n; });
   slotOptions(); slotList();
-  status(`Pronto! A tela "${d.name || 'Minha tela'}", com ${n} controles, está no slot ${slot + 1} e já aparece na placa.`, 'ok');
+  status(t('Pronto! A tela "{0}", com {1} controles, está no slot {2} e já aparece na placa.', d.name || ascii(t('Minha tela')), n, slot + 1), 'ok');
 });
-$('load').onclick = () => busy($('load'), 'Lendo...', async () => {
+$('load').onclick = () => busy($('load'), t('Lendo...'), async () => {
   status('');
   const l = await withBoard(b => b.getLayout(+$('slot').value));
   d = l; presetId = null; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields();
-  status(`Tela do slot ${+$('slot').value + 1} carregada.`, 'ok');
+  status(t('Tela do slot {0} carregada.', +$('slot').value + 1), 'ok');
 });
-$('encSave').onclick = () => busy($('encSave'), 'Salvando...', async () => {
+$('encSave').onclick = () => busy($('encSave'), t('Salvando...'), async () => {
   await withBoard(b => b.setEncoder($('encOn').checked, $('encInv').checked));
-  status($('encOn').checked ? 'Encoder ligado. O que ele faz é escolhido em cada tela, no painel Tela.' : 'Encoder desligado.', 'ok');
+  status(t($('encOn').checked ? 'Encoder ligado. O que ele faz é escolhido em cada tela, no painel Tela.' : 'Encoder desligado.'), 'ok');
 });
 
 fields(); render(); thumbs(); markPreset(); screenFields();

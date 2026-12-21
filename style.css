@@ -146,3 +146,10 @@ header .toplink:hover{color:var(--fg)}
 .choice .btn{align-self:flex-start}
 .progress[hidden]{display:none}
 .step:first-of-type{padding-top:34px}
+
+/* idioma: PT | EN no topo */
+header .lang{display:flex;gap:2px;margin-left:10px;border:1px solid var(--line);border-radius:10px;padding:2px;flex:none}
+header .lang button{all:unset;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 8px;border-radius:8px;color:var(--mute)}
+header .lang button:hover{color:var(--fg)}
+header .lang button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+header .lang button:focus-visible{outline:2px solid var(--ac)}
