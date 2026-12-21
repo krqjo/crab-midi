@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Crab MIDI: configurar a placa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Transforme a sua placa num controlador MIDI por Bluetooth, direto pelo navegador.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- placa vista de cima: tela, PCB amarela e botões; os conectores ficam em cada símbolo -->
+  <symbol id="pcb" viewBox="0 0 320 200">
+    <rect x="22" y="12" width="286" height="176" rx="10" fill="#f2c230"/>
+    <rect x="22" y="12" width="286" height="176" rx="10" fill="none" stroke="#c99a12" stroke-width="2"/>
+    <circle cx="34" cy="24" r="5" fill="#fff6d6" stroke="#c99a12"/><circle cx="296" cy="24" r="5" fill="#fff6d6" stroke="#c99a12"/>
+    <circle cx="34" cy="176" r="5" fill="#fff6d6" stroke="#c99a12"/><circle cx="296" cy="176" r="5" fill="#fff6d6" stroke="#c99a12"/>
+    <rect x="62" y="26" width="232" height="148" rx="5" fill="#15161c"/>
+    <rect x="70" y="34" width="216" height="132" rx="2" fill="#0B0B0C"/>
+    <g fill="#202023">
+      <rect x="78" y="42" width="46" height="38" rx="3"/><rect x="129" y="42" width="46" height="38" rx="3"/>
+      <rect x="180" y="42" width="46" height="38" rx="3" fill="#FF9F0A"/><rect x="231" y="42" width="46" height="38" rx="3"/>
+      <rect x="78" y="86" width="46" height="38" rx="3"/><rect x="129" y="86" width="46" height="38" rx="3"/>
+      <rect x="180" y="86" width="46" height="38" rx="3"/><rect x="231" y="86" width="46" height="38" rx="3"/>
+      <rect x="78" y="132" width="199" height="26" rx="3" fill="#202023"/>
+    </g>
+    <rect x="80" y="134" width="120" height="22" rx="3" fill="#F2F2F2"/>
+  </symbol>
+  <symbol id="logo" viewBox="0 0 48 48">
+    <g id="crab-half" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 27.5L5 25.5M11.5 30.5L3.5 31.5M12.5 33.5L5.5 37.5M15.5 35.5L10.5 41.5"/>
+      <path d="M15 21.5Q11 20 9.5 14.5"/>
+      <path d="M8 10.5L6.4 4.8A5.6 5.6 0 1 1 2.6 8.8Z" fill="var(--ac)" stroke="none"/>
+    </g>
+    <use href="#crab-half" transform="translate(48 0) scale(-1 1)"/>
+    <path d="M24 19C32 19 38.5 21.5 38.5 27.5C38.5 33 32 36.5 24 36.5S9.5 33 9.5 27.5C9.5 21.5 16 19 24 19Z" fill="var(--ac)"/>
+    <path d="M21 19.5L20 14.5M27 19.5L28 14.5" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="20" cy="13.5" r="2.5" fill="#fff"/><circle cx="28" cy="13.5" r="2.5" fill="#fff"/>
+    <circle cx="20" cy="13.5" r="1.2" fill="#2b1b17"/><circle cx="28" cy="13.5" r="1.2" fill="#2b1b17"/>
+  </symbol>
+  <symbol id="tick" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="site">
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav class="nav" aria-label="Site"><a href="products.html">Produtos</a><a href="owners.html" aria-current="page">Já comprei</a></nav>
+</header>
+
+<main>
+<ol class="progress" id="progress" aria-label="Etapas">
+  <li><span>Início</span></li><li><span>Placa</span></li><li><span>Instalar</span></li>
+  <li><span>Calibrar</span></li><li><span>Tela</span></li><li><span>Bluetooth</span></li><li><span>Programa</span></li><li><span>Pronto</span></li>
+</ol>
+
+<!-- 0. Boas-vindas -->
+<section class="step" aria-labelledby="h0">
+  <p class="kicker">Bem-vindo</p>
+  <h1 id="h0">Vamos transformar a sua placa num controlador MIDI sem fio</h1>
+  <p class="lead">Funciona com Logic Pro, Ableton Live, GarageBand e outros apps de música. Não precisa instalar nenhum programa.</p>
+  <div class="choices">
+    <div class="choice main">
+      <b>Configurar uma placa nova</b>
+      <p>Primeira vez com a placa: instalar, calibrar a tela e conectar por Bluetooth. Leva uns 5 minutos.</p>
+      <button class="btn" data-next>Começar a configuração</button>
+    </div>
+    <div class="choice">
+      <b>Minha placa já está configurada</b>
+      <p>Montar e trocar telas, botões, cores e temas, e enviar para a placa.</p>
+      <a class="btn ghost" href="editor.html">Abrir o criador de tela</a>
+    </div>
+  </div>
+  <h2 class="sub">Você vai precisar de</h2>
+  <div class="need">
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="10" y="13" width="20" height="14" rx="1" fill="currentColor" opacity=".25"/></svg><div><b>A placa</b><small>A tela de 2,8" que você recebeu</small></div></div>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32c0-10 8-10 12-14s4-10 4-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="19" y="3" width="10" height="8" rx="2" fill="currentColor"/><rect x="4" y="30" width="8" height="7" rx="1.5" fill="currentColor"/></svg><div><b>O cabo USB</b><small>O que veio com a placa</small></div></div>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="7" width="28" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M2 31h36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="16.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16.5" r="1.8" fill="currentColor"/></svg><div><b>Chrome ou Edge</b><small>Num computador (Mac, Windows ou Linux)</small></div></div>
+  </div>
+  <p id="browserWarn" class="warn" hidden>Este navegador não consegue gravar na placa. Abra esta página no <b>Google Chrome</b> ou no <b>Microsoft Edge</b>, num computador. Safari, Firefox e celulares não funcionam.</p>
+</section>
+
+<!-- 1. Escolha da placa -->
+<section class="step" aria-labelledby="h1">
+  <p class="kicker">Passo 1 de 6</p>
+  <h1 id="h1">Qual é a sua placa?</h1>
+  <p class="lead">Olhe a lateral da placa, onde o cabo encaixa. Conte quantas entradas USB ela tem.</p>
+  <div class="boards" role="radiogroup" aria-label="Modelo da placa">
+    <button class="board" role="radio" aria-checked="false" data-board="cyd">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Placa com uma entrada micro-USB na lateral">
+        <use href="#pcb"/>
+        <rect x="6" y="82" width="22" height="20" rx="3" fill="#b9bcc4" stroke="#6d717c" stroke-width="2"/>
+        <rect x="10" y="88" width="10" height="8" rx="2" fill="#555a66"/>
+        <circle cx="16" cy="92" r="24" fill="none" stroke="var(--ac)" stroke-width="3" stroke-dasharray="6 5"/>
+      </svg>
+      <div class="t"><div><b>1 entrada USB</b><small>Só micro-USB</small></div><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></div>
+    </button>
+    <button class="board" role="radio" aria-checked="false" data-board="cyd2usb">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Placa com duas entradas na lateral: micro-USB e USB-C">
+        <use href="#pcb"/>
+        <rect x="6" y="58" width="22" height="20" rx="3" fill="#b9bcc4" stroke="#6d717c" stroke-width="2"/>
+        <rect x="10" y="64" width="10" height="8" rx="2" fill="#555a66"/>
+        <rect x="6" y="104" width="22" height="26" rx="9" fill="#b9bcc4" stroke="#6d717c" stroke-width="2"/>
+        <rect x="11" y="110" width="9" height="14" rx="4.5" fill="#555a66"/>
+        <rect x="1" y="44" width="40" height="100" rx="22" fill="none" stroke="var(--ac)" stroke-width="3" stroke-dasharray="6 5"/>
+      </svg>
+      <div class="t"><div><b>2 entradas USB</b><small>Micro-USB e USB-C</small></div><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></div>
+    </button>
+  </div>
+  <p class="hint">Ilustração. A sua placa pode ter outra cor; o que importa é a quantidade de entradas.</p>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next id="boardNext" disabled>Continuar</button></nav>
+</section>
+
+<!-- 2. Instalação -->
+<section class="step" aria-labelledby="h2">
+  <p class="kicker">Passo 2 de 6</p>
+  <h1 id="h2">Instale o Crab MIDI na placa</h1>
+  <p class="lead">O navegador grava o programa direto na placa, pelo cabo.</p>
+  <div class="panel">
+    <ol class="howto">
+      <li><div><b>Ligue a placa no computador com o cabo USB</b><p>A tela pode acender com outra imagem. É normal.</p></div></li>
+      <li><div><b>Clique em “Instalar Crab MIDI”</b><p>Uma janela do navegador vai listar as portas USB.</p></div></li>
+      <li><div><b>Escolha a placa na lista e clique em <span class="menu">Conectar</span></b><p>O nome costuma ter <i>USB</i>, <i>serial</i> ou <i>CH340</i>. Depois confirme a instalação.</p></div></li>
+      <li><div><b>Espere a barra chegar ao fim</b><p>Leva cerca de 1 minuto. Não desligue o cabo nesse meio tempo.</p></div></li>
+    </ol>
+    <div class="install-box">
+      <esp-web-install-button id="installer" manifest="manifest-cyd.json">
+        <button slot="activate">Instalar Crab MIDI</button>
+        <span slot="unsupported" class="warn">Este navegador não consegue gravar na placa. Abra esta página no <b>Chrome</b> ou no <b>Edge</b>, num computador.</span>
+        <span slot="not-allowed" class="warn">Esta página precisa ser aberta por um endereço https.</span>
+      </esp-web-install-button>
+      <span class="chip"><i></i><span id="boardChip"></span> · <a href="#" data-goto="1">trocar</a></span>
+    </div>
+    <p class="status ok" id="installStatus" role="status"></p>
+    <details>
+      <summary>A placa não aparece na lista?</summary>
+      <ul>
+        <li><b>Troque o cabo.</b> Alguns cabos só carregam e não passam dados.</li>
+        <li><b>Teste outra entrada USB</b> do computador, de preferência direto, sem hub.</li>
+        <li><b>No Windows</b>, pode faltar o driver do chip USB da placa (CH340). Instale-o e recarregue esta página.</li>
+        <li><b>Se a gravação não começar</b>, segure o botão <b>BOOT</b> da placa enquanto clica em Instalar e solte quando a barra começar a andar.</li>
+      </ul>
+    </details>
+  </div>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next>Já instalei, continuar</button></nav>
+</section>
+
+<!-- 3. Calibração -->
+<section class="step" aria-labelledby="h3">
+  <p class="kicker">Passo 3 de 6</p>
+  <h1 id="h3">Ensine a tela onde fica o seu toque</h1>
+  <p class="lead">Na primeira vez que liga, a placa pede uma calibração rápida.</p>
+  <div class="panel split">
+    <svg viewBox="0 0 320 220" role="img" aria-label="Tela da placa com uma cruz amarela no canto e um dedo tocando nela">
+      <rect x="10" y="10" width="300" height="200" rx="14" fill="#15161c"/>
+      <rect x="22" y="22" width="276" height="176" rx="4" fill="#000"/>
+      <text x="160" y="116" fill="#fff" font-size="13" text-anchor="middle" font-family="system-ui">Segure no centro da cruz</text>
+      <g stroke="#ffe14d" stroke-width="2.5"><path d="M30 44h28M44 30v28"/></g>
+      <circle cx="44" cy="44" r="16" fill="none" stroke="#ffe14d" stroke-opacity=".5" stroke-width="2"><animate attributeName="r" values="10;20;10" dur="1.8s" repeatCount="indefinite"/></circle>
+      <g opacity=".45" stroke="#888" stroke-width="2"><path d="M262 44h28M276 30v28M30 176h28M44 162v28M262 176h28M276 162v28"/></g>
+      <circle cx="44" cy="44" r="9" fill="#ff8a5c" fill-opacity=".85"/><circle cx="44" cy="44" r="9" fill="none" stroke="#fff" stroke-width="1.5"/>
+    </svg>
+    <ol class="howto">
+      <li><div><b>Toque e segure</b><p>Uma cruz amarela aparece num canto. Segure o dedo no centro dela até a tela ficar verde.</p></div></li>
+      <li><div><b>Repita nos quatro cantos</b><p>A cruz muda de lugar quatro vezes.</p></div></li>
+      <li><div><b>Pronto, os botões aparecem</b><p>Isso só acontece uma vez. Para refazer, aperte o botão <b>BOOT</b> da placa.</p></div></li>
+    </ol>
+  </div>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next>Calibrei, continuar</button></nav>
+</section>
+
+<!-- 4. Tela -->
+<section class="step" aria-labelledby="h4">
+  <p class="kicker">Passo 4 de 6</p>
+  <h1 id="h4">Escolha a tela da sua placa</h1>
+  <p class="lead">A placa vem com a tela Bateria. Escolha outra pronta ou crie a sua. As telas <b>Logic Pro</b>, <b>Ableton Live</b> e <b>Mixer da DAW</b> controlam esses programas sem precisar mapear nada. Depois, pelo criador de tela, dá para guardar até 8 telas na placa.</p>
+  <h2 class="sub">Tema</h2>
+  <div class="screens themes" id="themesPick" role="radiogroup" aria-label="Temas"></div>
+  <h2 class="sub">Botões</h2>
+  <div class="screens" id="screens" role="radiogroup" aria-label="Telas prontas"></div>
+  <div class="panel send-panel">
+    <div class="send-row">
+      <div><b id="screenName"></b><p class="cap" id="screenDesc"></p></div>
+      <div class="send-actions">
+        <button class="btn ghost" id="turn">↻ Pôr em pé</button>
+        <a class="btn ghost" id="customize" href="editor.html?from=setup">Personalizar</a>
+        <button class="btn" id="sendScreen">Enviar para a placa</button>
+      </div>
+    </div>
+    <p class="status" id="screenStatus" role="status"></p>
+    <p class="cap">A placa continua ligada no cabo USB. Se a janela de instalação ainda estiver aberta, feche-a antes de enviar.</p>
+  </div>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next id="screenNext">Manter a tela Bateria</button></nav>
+</section>
+
+<!-- 5. Bluetooth -->
+<section class="step" aria-labelledby="h5">
+  <p class="kicker">Passo 5 de 6</p>
+  <h1 id="h5">Conecte por Bluetooth</h1>
+  <p class="lead">A placa se chama <b>Crab MIDI</b>. Atenção: ela <b>não</b> aparece nos ajustes de Bluetooth comuns. A conexão é feita pelo sistema de MIDI.</p>
+  <div class="tabs" role="tablist" aria-label="Sistema" id="osTabs">
+    <button role="tab" aria-selected="true" aria-controls="t-mac" id="b-mac">Mac</button>
+    <button role="tab" aria-selected="false" aria-controls="t-ios" id="b-ios">iPhone e iPad</button>
+    <button role="tab" aria-selected="false" aria-controls="t-win" id="b-win">Windows</button>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-mac" aria-labelledby="b-mac">
+    <ol class="howto">
+      <li><div><b>Abra o app Configuração de Áudio e MIDI</b><p>Aperte <kbd>⌘</kbd> + <kbd>espaço</kbd> para abrir a busca do Spotlight, digite <b>midi</b> e aperte <kbd>Enter</kbd> quando aparecer <i>Configuração de Áudio e MIDI</i>.</p>
+        <div class="spot" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>midi</span><i></i></div></div></li>
+      <li><div><b>Abra o Estúdio MIDI</b><p>Na barra de menus, clique em <span class="menu">Janela</span> → <span class="menu">Mostrar Estúdio MIDI</span>.</p></div></li>
+      <li><div><b>Clique no ícone de Bluetooth</b><p>Fica na barra de cima da janela do Estúdio MIDI.</p>
+        <div class="shot strip"><img src="img/mac-estudio.png" alt="Barra de ferramentas do Estúdio MIDI, com o ícone de Bluetooth destacado" width="873" height="553"><span class="ring" style="left:80.9%;top:48%;--s:38px"></span></div></div></li>
+      <li><div><b>Clique em <span class="menu">Conectar</span> ao lado de Crab MIDI</b><p>Se a lista estiver vazia, espere alguns segundos com a placa ligada.</p>
+        <div class="shot"><img src="img/mac-conectar.png" alt="Janela Configuração Bluetooth listando o Crab MIDI com o botão Conectar destacado" width="863" height="375" loading="lazy"><span class="ring box" style="left:89.3%;top:57.9%;--w:13%;--h:9%"></span></div>
+        <p class="cap">Quando conectar, o botão muda para “Desconectar”. Pode fechar a janela. <b>Toda vez que a placa for ligada de novo, volte aqui e clique em Conectar:</b> o Mac não reconecta sozinho. Enquanto estiver sem conexão, a placa mostra o aviso “Conecte a placa”.</p></div></li>
+    </ol>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-ios" aria-labelledby="b-ios" hidden>
+    <ol class="howto">
+      <li><div><b>Abra o seu app de música</b><p>GarageBand, Logic Remote, AUM, Korg Gadget e outros aceitam Bluetooth MIDI.</p></div></li>
+      <li><div><b>Procure a opção de dispositivos Bluetooth MIDI</b><p>Fica nas configurações do app. No GarageBand: <span class="menu">Configurações</span> → <span class="menu">Avançado</span> → <span class="menu">Dispositivos MIDI Bluetooth</span>.</p></div></li>
+      <li><div><b>Toque em Crab MIDI</b><p>A partir daí os outros apps também enxergam a placa até você desconectar.</p></div></li>
+    </ol>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-win" aria-labelledby="b-win" hidden>
+    <ol class="howto">
+      <li><div><b>Veja se o seu app de música já encontra a placa</b><p>Alguns apps e versões recentes do Windows 11 conectam Bluetooth MIDI direto.</p></div></li>
+      <li><div><b>Se não encontrar, use uma ponte</b><p>Apps gratuitos como o <b>MIDIberry</b> (na Microsoft Store) conectam o Crab MIDI e repassam para o seu app.</p></div></li>
+      <li><div><b>Escolha a entrada no seu app</b><p>Selecione a porta criada pela ponte como entrada MIDI.</p></div></li>
+    </ol>
+  </div>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next>Conectei!</button></nav>
+</section>
+
+<!-- 6. Programa de música -->
+<section class="step" aria-labelledby="h6p">
+  <p class="kicker">Passo 6 de 6</p>
+  <h1 id="h6p">Ligue no seu programa de música</h1>
+  <p class="lead">No Logic e no Ableton, a placa entra como <b>superfície de controle Mackie Control</b>: tocar, gravar, loop, faders, o compasso e os nomes das faixas funcionam e acompanham o programa, sem mapear botão por botão. Configure uma vez só.</p>
+  <div class="tabs" role="tablist" aria-label="Programa">
+    <button role="tab" aria-selected="true" aria-controls="t-logic" id="b-logic">Logic Pro</button>
+    <button role="tab" aria-selected="false" aria-controls="t-live" id="b-live">Ableton Live</button>
+    <button role="tab" aria-selected="false" aria-controls="t-other" id="b-other">Outros apps</button>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-logic" aria-labelledby="b-logic">
+    <ol class="howto">
+      <li><div><b>Abra a configuração de superfícies</b><p>Com um projeto aberto, clique em <span class="menu">Logic Pro</span> → <span class="menu">Superfícies de Controle</span> → <span class="menu">Configuração…</span><br><small>Em inglês: Control Surfaces → Setup…</small></p></div></li>
+      <li><div><b>Adicione o Mackie Control</b><p>No menu <span class="menu">Novo</span>, escolha <span class="menu">Instalar…</span>. Na lista, selecione <b>Mackie Control</b> (fabricante Mackie Designs) e clique em <span class="menu">Adicionar</span>.</p></div></li>
+      <li><div><b>Escolha a placa nas duas portas</b><p>Com o ícone novo selecionado, escolha <b>Bluetooth</b> em <span class="menu">Porta de saída</span> e em <span class="menu">Porta de entrada</span>, na coluna da esquerda. No Logic, a porta da placa aparece com esse nome. Pode fechar a janela.</p>
+        <div class="shot narrow"><img src="img/logic-portas.png" alt="Janela Configuração de Superfície de Controle do Logic, com o botão Novo e as portas de saída e entrada em Bluetooth destacados" width="268" height="330" loading="lazy"><span class="ring" style="left:33.6%;top:5.5%;--s:30px"></span><span class="ring box" style="left:50%;top:26.4%;--w:97%;--h:13%"></span></div>
+        <p class="cap">Em destaque: o botão <b>Novo</b> (passo 2) e as duas portas (passo 3).</p></div></li>
+      <li><div><b>Teste</b><p>Toque em ▶ na placa. Os botões de tocar, ciclo e click acendem junto com o Logic, e o visor mostra o compasso.</p></div></li>
+    </ol>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-live" aria-labelledby="b-live" hidden>
+    <ol class="howto">
+      <li><div><b>Abra as configurações de MIDI</b><p>Clique em <span class="menu">Live</span> → <span class="menu">Settings…</span> e abra a aba <span class="menu">Link, Tempo &amp; MIDI</span>.<br><small>No Live 11 o menu se chama Preferences; no Windows, fica em Options.</small></p></div></li>
+      <li><div><b>Escolha o MackieControl</b><p>Numa linha livre de <span class="menu">Control Surface</span>, escolha <b>MackieControl</b>.</p></div></li>
+      <li><div><b>Escolha a placa nas duas portas</b><p>Na mesma linha, escolha <b>Crab MIDI</b> (ou <b>Bluetooth</b>, conforme o sistema) em <span class="menu">Input</span> e em <span class="menu">Output</span>. Pode fechar a janela.</p></div></li>
+      <li><div><b>Teste</b><p>Toque em ▶ na placa. Os botões de tocar e loop acendem junto com o Live, e o visor mostra o compasso.</p></div></li>
+    </ol>
+  </div>
+  <div class="panel tabpanel" role="tabpanel" id="t-other" aria-labelledby="b-other" hidden>
+    <ol class="howto">
+      <li><div><b>Escolha Crab MIDI como entrada MIDI</b><p>Nas configurações de MIDI do app (GarageBand, FL Studio, Reaper, apps de iPad e outros).</p></div></li>
+      <li><div><b>Toque na tela da placa</b><p>As telas Bateria, 16 pads e Teclado já tocam notas. Os controles deslizantes mandam CC.</p></div></li>
+      <li><div><b>Para botões de transporte e efeitos, use o “MIDI learn”</b><p>Na tela <b>Outros apps</b>, clique na função do app que quer controlar e depois aperte o botão na placa. O app guarda a associação.</p></div></li>
+    </ol>
+  </div>
+  <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next>Pronto, funcionou</button></nav>
+</section>
+
+<!-- 7. Pronto -->
+<section class="step" aria-labelledby="h6">
+  <div class="panel finale">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="var(--bg2)"/>
+      <use href="#logo" x="24" y="22" width="72" height="72"/>
+      <g fill="var(--ac2)"><circle cx="20" cy="30" r="4"/><circle cx="100" cy="26" r="3"/><circle cx="104" cy="88" r="4"/><circle cx="14" cy="84" r="3"/></g>
+    </svg>
+    <h1 id="h6">Tudo pronto!</h1>
+    <p class="lead">A placa está pronta para tocar. Algumas dicas para o dia a dia:</p>
+    <ul class="tips">
+      <li><b>Trocar de tela:</b> deslize o dedo de cima para baixo, começando na borda de cima da tela. Cabem até 8 telas, que você monta e envia pelo criador de tela.</li>
+      <li><b>Economia de bateria:</b> a luz da tela diminui depois de 45 segundos parada e apaga depois de 5 minutos. O primeiro toque só acende a tela, sem apertar nada.</li>
+      <li><b>Ao ligar a placa:</b> a placa mostra “Conecte a placa”. Para conectar: <kbd>⌘</kbd> + <kbd>espaço</kbd>, digite <b>midi</b>, <kbd>Enter</kbd> → <span class="menu">Janela</span> → <span class="menu">Mostrar Estúdio MIDI</span> → ícone de Bluetooth → <span class="menu">Conectar</span>. O aviso some sozinho. <a href="#5">Ver com imagens</a>. O Logic e o Ableton reconhecem a placa sozinhos depois disso.</li>
+      <li><b>Energia:</b> a placa só precisa de energia: pode ficar no computador, num carregador de celular ou numa bateria.</li>
+      <li><b>Encoder:</b> se quiser um botão giratório, dá para ligar um encoder comum na placa. Veja como no painel Placa do criador de tela.</li>
+    </ul>
+    <p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="editor.html">Abrir o criador de tela</a><button class="btn ghost" data-goto="0">Configurar outra placa</button></p>
+  </div>
+</section>
+</main>
+
+<script>I18N.apply()</script>
+<script>
+const steps=[...document.querySelectorAll('.step')], bars=[...document.querySelectorAll('#progress li')];
+const installer=document.getElementById('installer'), chip=document.getElementById('boardChip'), next1=document.getElementById('boardNext');
+const names={cyd:t('Placa com 1 entrada USB'),cyd2usb:t('Placa com 2 entradas USB')};
+let cur=0, board=localStorage.getItem('crab-board');
+
+function go(n){
+  cur=Math.max(0,Math.min(steps.length-1,n));
+  steps.forEach((s,i)=>s.classList.toggle('show',i===cur));
+  document.getElementById('progress').hidden=cur===0;   // a barra de etapas só aparece depois de começar
+  bars.forEach((b,i)=>{b.className=i<cur?'done':i===cur?'now':'';b.toggleAttribute('aria-current',i===cur)});
+  if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
+  scrollTo({top:0,behavior:'smooth'});
+  steps[cur].querySelector('h1')?.focus?.({preventScroll:true});
+}
+function pick(b){
+  board=b;localStorage.setItem('crab-board',b);
+  document.querySelectorAll('.board').forEach(el=>el.setAttribute('aria-checked',el.dataset.board===b));
+  next1.disabled=false;installer.setAttribute('manifest','manifest-'+b+'.json');chip.textContent=names[b];
+}
+document.querySelectorAll('.step h1').forEach(h=>h.tabIndex=-1);
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(cur+1));
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(cur-1));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=e=>{e.preventDefault();go(+b.dataset.goto)});
+document.querySelectorAll('.board').forEach(b=>b.onclick=()=>pick(b.dataset.board));
+// abas por sistema, com setas do teclado
+// cada grupo de abas troca só os seus painéis
+function tab(t){const g=[...t.parentElement.querySelectorAll('[role=tab]')];g.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on})}
+document.querySelectorAll('[role=tablist]').forEach(list=>{const g=[...list.querySelectorAll('[role=tab]')];g.forEach((t,i)=>{t.onclick=()=>tab(t);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=g[(i+d+g.length)%g.length];tab(n);n.focus()}}})});
+const os=[...document.getElementById('osTabs').children];
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))tab(os[1]);else if(/Windows/.test(navigator.userAgent))tab(os[2]);else tab(os[0]);
+window.dawTab=id=>tab(document.getElementById(id));   // a tela escolhida no passo 4 decide a aba do passo 6
+if(!('serial' in navigator))document.getElementById('browserWarn').hidden=false;
+if(board in names)pick(board);
+// Instalação: quando o instalador termina com sucesso, fecha a janela dele e vai para o próximo passo
+// (sem isso, o "Next" do instalador volta para as opções Instalar / Logs).
+new MutationObserver(()=>{
+  const d=document.querySelector('ewt-install-dialog');
+  if(!d||d.dataset.crab)return;
+  d.dataset.crab=1;
+  let done=false;
+  const t=setInterval(()=>{
+    if(!d.isConnected){clearInterval(t);return}
+    const st=d._installState;
+    if(!done&&st&&st.state==='finished'&&d._client!==undefined){
+      done=true;clearInterval(t);
+      document.getElementById('installStatus').textContent=t('Instalado! Indo para o próximo passo…');
+      setTimeout(()=>d._closeDialog?d._closeDialog():d.remove(),1500);
+    }
+  },300);
+  d.addEventListener('closed',()=>{clearInterval(t);if(done&&cur===2)go(3)});
+}).observe(document.body,{childList:true});
+function fromHash(){const h=parseInt(location.hash.slice(1));go(isNaN(h)||(h>=2&&h<=4&&!board)?0:h)}
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+<script type="module">
+import {PRESETS, THEMES, previewSVG, rotate, Board, withBoard} from './crab.js';
+const $ = i => document.getElementById(i);
+let chosen = PRESETS[0], theme = THEMES[0], turned = false, sent = false;
+const current = () => turned ? rotate({o: 'L', ...chosen}) : {o: 'L', ...chosen};
+const layoutNow = () => ({...current(), t: theme.id});
+let pickScreen = function (p) {
+  if (p !== chosen) turned = false;
+  chosen = p;
+  for (const b of $('screens').children) if (b.dataset.id) b.setAttribute('aria-checked', b.dataset.id === p.id);
+  $('screenName').textContent = p.name;
+  $('screenDesc').textContent = p.desc;
+  $('customize').href = `editor.html?preset=${p.id}&tema=${theme.id}${turned ? '&girar=1' : ''}&from=setup`;
+  $('screenName').textContent = t(current().o === 'P' ? '{0} · em pé · tema {1}' : '{0} · deitada · tema {1}', p.name, theme.name);
+  $('turn').textContent = t(current().o === 'P' ? '↻ Deitar' : '↻ Pôr em pé');
+  $('screenStatus').textContent = '';
+  $('screenNext').textContent = t(sent ? 'Continuar' : p.id === 'bateria' ? 'Manter a tela Bateria' : 'Pular por agora');
+  $('screenNext').classList.toggle('ghost', !sent);
+  window.dawTab?.(p.daw === 'ableton' ? 'b-live' : p.daw ? 'b-logic' : 'b-other');
+}
+for (const p of PRESETS) {
+  const b = document.createElement('button');
+  b.className = 'screen'; b.dataset.id = p.id; b.setAttribute('role', 'radio');
+  b.innerHTML = previewSVG(p, t('Prévia da tela {0}', p.name)) + `<span class="t"><b>${p.name}</b><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></span>`;
+  b.onclick = () => pickScreen(p);
+  $('screens').append(b);
+}
+const own = document.createElement('a');
+own.className = 'screen own'; own.href = 'editor.html?from=setup';
+own.innerHTML = `<span class="plus" aria-hidden="true">+</span><span class="t"><b>${t('Criar a minha')}</b></span>`;
+$('screens').append(own);
+// temas: cada miniatura mostra a tela escolhida, com um pad aceso
+function paintThumbs() {
+  for (const b of $('themesPick').children) {
+    const pi = chosen.a.findIndex(o => o.k === 'PAD');
+    b.querySelector('svg').outerHTML = previewSVG({...current(), t: b.dataset.id}, t('Prévia do tema'), {active: pi});
+  }
+  for (const b of $('screens').children) if (b.dataset.id) {
+    const p = PRESETS.find(x => x.id === b.dataset.id);
+    b.querySelector('svg').outerHTML = previewSVG(p === chosen ? layoutNow() : {...p, t: theme.id}, t('Prévia da tela {0}', p.name));
+  }
+}
+for (const t of THEMES) {
+  const b = document.createElement('button');
+  b.className = 'screen'; b.dataset.id = t.id; b.setAttribute('role', 'radio'); b.title = t.desc;
+  b.innerHTML = `<svg></svg><span class="t"><b>${t.name}</b><span class="check"><svg viewBox="0 0 16 16"><use href="#tick"/></svg></span></span>`;
+  b.onclick = () => { theme = t; markTheme(); pickScreen(chosen); paintThumbs(); };
+  $('themesPick').append(b);
+}
+function markTheme() { for (const b of $('themesPick').children) b.setAttribute('aria-checked', b.dataset.id === theme.id); }
+const pick0 = pickScreen;
+pickScreen = p => { pick0(p); paintThumbs(); };
+markTheme();
+$('turn').onclick = () => { turned = !turned; pickScreen(chosen); };
+pickScreen(chosen);
+const st = (t, c = '') => { $('screenStatus').textContent = t; $('screenStatus').className = 'status ' + c; };
+if (!Board.supported()) $('sendScreen').disabled = true;
+$('sendScreen').onclick = async () => {
+  const btn = $('sendScreen'); btn.disabled = true; btn.textContent = t('Enviando...'); st('');
+  try {
+    await withBoard(b => b.sendLayout(layoutNow()));
+    sent = true; st(t('Pronto! A tela {0}, no tema {1}, já está na placa.', chosen.name, theme.name), 'ok');
+    $('screenNext').textContent = t('Continuar');
+    $('screenNext').classList.remove('ghost');
+  } catch (e) { if (e.name !== 'NotFoundError') st(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = t('Enviar para a placa'); }
+};
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Partes comuns do setup (index.html) e do criador de tela (editor.html):
+// Partes comuns do setup (setup.html) e do criador de tela (editor.html):
 // presets de tela, desenho da prévia e conexão USB com a placa.
 // Tela da placa: 320 x 240 deitada (o: 'L') ou 240 x 320 em pé (o: 'P').
 // Controle: {k:'PAD'|'SLIDER'|'VISOR', x, y, w, h, n, l: rótulo, i: ícone, c: cor, m: mensagem}
