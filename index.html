@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <!--/HEAD-->
 <title>Crab Devices: controladores de música</title>
@@ -60,7 +63,7 @@
 <!--/HEADER-->
 
 <main>
-<section class="hero" aria-labelledby="hHero">
+<section class="hero stage" aria-labelledby="hHero">
   <div>
     <p class="kicker">Crab Touch</p>
     <h1 id="hHero">Uma tela de toque que vira o controle do seu estúdio</h1>
@@ -84,26 +87,31 @@
   </div>
 </section>
 
-<section class="section" aria-labelledby="hThemes">
+<section class="section stage" aria-labelledby="hThemes">
   <h2 id="hThemes">Sete temas, uma tela</h2>
   <p class="lead">A mesma tela em cada tema. Você escolhe as cores e o formato dos botões, e pode mudar a cor de cada botão.</p>
-  <div class="gallery" id="themeGallery"></div>
+  <div class="themer">
+    <div class="device" id="themeDevice"></div>
+    <div class="themelist" id="themeList" role="radiogroup" aria-label="Temas"></div>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="hSoon">
   <h2 id="hSoon">Em breve</h2>
   <p class="lead">Mais dois aparelhos na mesma linha: acessíveis e fáceis de começar a usar.</p>
   <div class="soon">
-    <a href="products.html#snap"><svg viewBox="0 0 420 200" aria-hidden="true"><use href="#modular"/></svg><div><span class="badge">Em breve</span><b>Crab Snap</b><p>Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p></div></a>
-    <a href="products.html#pedal"><svg viewBox="0 0 260 280" aria-hidden="true" style="width:64px"><use href="#pedal"/></svg><div><span class="badge">Em breve</span><b>Pedaleira de estudo</b><p>Uma pedaleira de guitarra bem barata, com ESP32 e NAMA2 lite, para estudar em casa.</p></div></a>
+    <a href="products.html#snap"><div class="plate"><svg viewBox="0 0 420 200" aria-hidden="true"><use href="#modular"/></svg></div><b>Crab Snap</b><p>Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p></a>
+    <a href="products.html#pedal"><div class="plate"><svg viewBox="0 0 260 280" aria-hidden="true"><use href="#pedal"/></svg></div><b>Pedaleira de estudo</b><p>Uma pedaleira de guitarra bem barata, com ESP32 e NAMA2 lite, para estudar em casa.</p></a>
   </div>
 </section>
 </main>
 
 <!--FOOTER-->
 <footer class="site">
-  <span>Crab Devices · Crab Touch 0.1 (pré-lançamento)</span>
-  <nav aria-label="Rodapé"><a href="products.html">Produtos</a><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a></nav>
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="products.html#touch">Crab Touch</a><a href="products.html#snap">Crab Snap</a><a href="products.html#pedal">Pedaleira de estudo</a></nav>
+  <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
+  <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
 </footer>
 <!--/FOOTER-->
 
@@ -113,10 +121,25 @@ import {PRESETS, THEMES, previewSVG} from './crab.js';
 // tela da Crab Touch na capa: o preset do Logic, com o botão de tocar aceso
 const logic = PRESETS.find(p => p.id === 'logic');
 document.getElementById('heroDevice').innerHTML = previewSVG({...logic, o: 'L', t: 'grafite'}, t('Crab Touch com a tela do Logic Pro'), {active: 1});
-// galeria: a tela Bateria em cada tema, com um pad aceso
+// temas: a tela Bateria no aparelho grande; a lista ao lado troca o tema
 const drums = PRESETS.find(p => p.id === 'bateria');
-document.getElementById('themeGallery').innerHTML = THEMES.map(th =>
-  `<figure>${previewSVG({...drums, o: 'L', t: th.id}, t('Tela Bateria no tema {0}', th.name), {active: 0})}<figcaption>${th.name}</figcaption></figure>`).join('');
+const list = document.getElementById('themeList');
+list.innerHTML = THEMES.map(th => `<button type="button" role="radio" data-id="${th.id}"><span class="dots" aria-hidden="true">${[th.styles[0].pad[0], th.styles[0].active[0]].map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${th.name}</b><small>${th.desc}</small></button>`).join('');
+const radios = [...list.children];
+function pick(b, focus) {
+  const th = THEMES.find(x => x.id === b.dataset.id);
+  for (const r of radios) { r.setAttribute('aria-checked', r === b); r.tabIndex = r === b ? 0 : -1; }
+  document.getElementById('themeDevice').innerHTML = previewSVG({...drums, o: 'L', t: th.id}, t('Tela Bateria no tema {0}', th.name), {active: 0});
+  if (focus) b.focus();
+}
+radios.forEach((b, i) => {
+  b.onclick = () => pick(b);
+  b.onkeydown = e => {
+    const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key];
+    if (step) { e.preventDefault(); pick(radios[(i + step + radios.length) % radios.length], true); }
+  };
+});
+pick(radios.find(b => b.dataset.id === 'synth') || radios[0]);
 </script>
 </body>
 </html>

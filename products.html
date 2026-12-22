@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <!--/HEAD-->
 <title>Crab Devices: produtos</title>
@@ -60,32 +63,34 @@
 <!--/HEADER-->
 
 <main>
-<h1 style="margin-top:30px">Produtos</h1>
-<p class="lead">Aparelhos de música acessíveis, que você configura pelo navegador.</p>
+<nav class="subnav" aria-label="Produtos"><h1>Produtos</h1><a href="#touch">Crab Touch</a><a href="#snap">Crab Snap</a><a href="#pedal">Pedaleira de estudo</a></nav>
 
-<section class="product" id="touch" aria-labelledby="hTouch">
+<section class="product stage" id="touch" aria-labelledby="hTouch">
   <div>
     <span class="badge live">Pré-lançamento</span>
     <h2 id="hTouch">Crab Touch</h2>
     <p class="lead">Um controlador MIDI de toque e sem fio. Vem pronto para tocar bateria e controlar o Logic e o Ableton, e você monta as suas próprias telas no navegador.</p>
-    <ul class="specs">
-      <li>Tela de toque colorida de 2,8 polegadas</li>
-      <li>Bluetooth MIDI: Mac, iPhone, iPad e Windows (com um app de ponte)</li>
-      <li>Logic Pro e Ableton Live pelo Mackie Control, sem mapear nada</li>
-      <li>Visor com o compasso e os nomes das faixas da DAW</li>
-      <li>Até 8 telas na placa, 7 temas e 50 ícones</li>
-      <li>Encoder (botão giratório) opcional</li>
-      <li>Liga em qualquer USB: computador, carregador ou bateria</li>
-    </ul>
     <div class="actions">
-      <a class="btn" href="owners.html">Já tenho uma</a>
-      <a class="btn ghost" href="editor.html">Experimentar o criador de tela</a>
+      <a class="btn" href="editor.html">Experimentar o criador de tela</a>
+      <a class="btn ghost" href="owners.html">Já tenho uma</a>
     </div>
   </div>
-  <div class="art">
-    <div class="device" id="touchMain" style="width:100%"></div>
-    <div class="minis" id="touchMinis"></div>
-  </div>
+  <div class="device" id="touchMain"></div>
+</section>
+
+<section class="section" aria-labelledby="hSpecs">
+  <div class="minis" id="touchMinis"></div>
+  <h2 id="hSpecs">Ficha técnica</h2>
+  <dl class="sheet">
+    <div><dt>Tela</dt><dd>Toque, colorida, de 2,8 polegadas</dd></div>
+    <div><dt>Conexão</dt><dd>Bluetooth MIDI</dd></div>
+    <div><dt>Sistemas</dt><dd>Mac, iPhone, iPad e Windows (com um app de ponte)</dd></div>
+    <div><dt>Programas</dt><dd>Logic Pro e Ableton Live pelo Mackie Control, sem mapear nada</dd></div>
+    <div><dt>Visor</dt><dd>Compasso e nomes das faixas da DAW</dd></div>
+    <div><dt>Memória</dt><dd>Até 8 telas na placa, 7 temas e 50 ícones</dd></div>
+    <div><dt>Encoder</dt><dd>Botão giratório opcional</dd></div>
+    <div><dt>Energia</dt><dd>Qualquer USB: computador, carregador ou bateria</dd></div>
+  </dl>
 </section>
 
 <section class="product" id="snap" aria-labelledby="hSnap">
@@ -93,13 +98,21 @@
     <span class="badge">Em breve</span>
     <h2 id="hSnap">Crab Snap</h2>
     <p class="lead">Uma superfície de controle modular para a DAW: faders, knobs e botões que se encaixam um no outro. Você começa pequeno e vai juntando os módulos conforme o seu jeito de trabalhar.</p>
-    <ul class="specs">
+    <ul class="list">
       <li>Módulos de faders, knobs e botões</li>
       <li>Encaixe entre módulos, sem fios soltos</li>
       <li>Pensada para Logic, Ableton e outras DAWs</li>
     </ul>
   </div>
-  <div class="art"><svg viewBox="0 0 420 200" role="img" aria-label="Ilustração de três módulos encaixados: faders, knobs e botões"><use href="#modular"/></svg></div>
+  <figure class="photos">
+    <img src="img/snap-conjunto.webp" width="1600" height="1200" loading="lazy" alt="Três módulos do Crab Snap encaixados lado a lado, em preto fosco com laterais coral: cada um tem tela, três knobs, três teclas e um fader">
+    <div>
+      <img src="img/snap-encaixe.webp" width="1200" height="900" loading="lazy" alt="Um módulo sendo encaixado em outros dois, com os ímãs e os contatos dourados à mostra na lateral">
+      <img src="img/snap-detalhe.webp" width="1200" height="900" loading="lazy" alt="Detalhe dos knobs, das teclas M e S e do fader">
+      <img src="img/snap-modulo.webp" width="1200" height="900" loading="lazy" alt="Um módulo do Crab Snap sozinho, com as duas tampas laterais">
+    </div>
+    <figcaption>Imagens ilustrativas, feitas em 3D. O produto está em desenvolvimento e pode mudar.</figcaption>
+  </figure>
 </section>
 
 <section class="product" id="pedal" aria-labelledby="hPedal">
@@ -107,20 +120,22 @@
     <span class="badge">Em breve</span>
     <h2 id="hPedal">Pedaleira de estudo</h2>
     <p class="lead">Uma pedaleira de guitarra muito barata, para estudar em casa. Usa um ESP32 rodando NAMA2 lite para simular amplificadores.</p>
-    <ul class="specs">
+    <ul class="list">
       <li>Baseada em ESP32</li>
       <li>Simulação de amplificador com NAMA2 lite</li>
       <li>Feita para estudo, com preço baixo</li>
     </ul>
   </div>
-  <div class="art"><svg viewBox="0 0 260 280" role="img" aria-label="Ilustração de uma pedaleira com três knobs e uma chave de pé" style="max-width:220px"><use href="#pedal"/></svg></div>
+  <div class="plate"><svg viewBox="0 0 260 280" role="img" aria-label="Ilustração de uma pedaleira com três knobs e uma chave de pé"><use href="#pedal"/></svg></div>
 </section>
 </main>
 
 <!--FOOTER-->
 <footer class="site">
-  <span>Crab Devices · Crab Touch 0.1 (pré-lançamento)</span>
-  <nav aria-label="Rodapé"><a href="products.html">Produtos</a><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a></nav>
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="products.html#touch">Crab Touch</a><a href="products.html#snap">Crab Snap</a><a href="products.html#pedal">Pedaleira de estudo</a></nav>
+  <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
+  <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
 </footer>
 <!--/FOOTER-->
 

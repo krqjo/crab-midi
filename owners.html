@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <!--/HEAD-->
 <title>Crab Devices: já comprei</title>
@@ -60,12 +63,14 @@
 <!--/HEADER-->
 
 <main>
-<p class="kicker" style="margin-top:30px">Crab Touch</p>
+<section class="band stage">
 <h1>Já tenho uma Crab Touch</h1>
 <p class="lead">Tudo para instalar, conectar e personalizar a sua placa. Use o Chrome ou o Edge, num computador.</p>
+</section>
 
+<section class="section">
 <div class="cards">
-  <a class="main" href="setup.html#1">
+  <a href="setup.html#1">
     <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="6" width="26" height="18" rx="3"/></g><path d="M10 15l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <b>Configurar uma placa nova</b>
     <p>Instalar, calibrar a tela, conectar por Bluetooth e ligar no seu programa. Leva uns 5 minutos.</p>
@@ -90,8 +95,9 @@
     <span class="go">Ver →</span>
   </a>
 </div>
+</section>
 
-<section class="section" aria-labelledby="hFaq">
+<section class="section support" id="faq" aria-labelledby="hFaq">
   <h2 id="hFaq">Dúvidas comuns</h2>
   <ul class="faq">
     <li><b>Liguei a placa e ela mostra “Conecte a placa”</b><p>O Mac não reconecta sozinho. Aperte <kbd>⌘</kbd> + <kbd>espaço</kbd>, digite <b>midi</b> e abra a Configuração de Áudio e MIDI. Depois vá em <span class="menu">Janela</span> → <span class="menu">Mostrar Estúdio MIDI</span>, clique no ícone de Bluetooth e em <span class="menu">Conectar</span>.</p></li>
@@ -105,8 +111,10 @@
 
 <!--FOOTER-->
 <footer class="site">
-  <span>Crab Devices · Crab Touch 0.1 (pré-lançamento)</span>
-  <nav aria-label="Rodapé"><a href="products.html">Produtos</a><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a></nav>
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="products.html#touch">Crab Touch</a><a href="products.html#snap">Crab Snap</a><a href="products.html#pedal">Pedaleira de estudo</a></nav>
+  <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
+  <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
 </footer>
 <!--/FOOTER-->
 
