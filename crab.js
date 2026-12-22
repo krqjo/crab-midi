@@ -118,13 +118,13 @@ export const ascii = s => s.normalize('NFD').replace(/[^ -~]/g, '').slice(0, 12)
 
 // Temas: gerados de themes.json por tools/gen_themes.py, junto com as tabelas do firmware.
 // Cada tema tem styles: o 0 é o padrão e os outros são as cores da paleta. A placa guarda os números.
-export const THEMES = await (await fetch(new URL('./themes.gen.json', import.meta.url))).json();
+export const THEMES = await (await fetch(new URL('./themes.gen.json?v=79fcb23c', import.meta.url))).json();
 for (const th of THEMES) { th.name = T(th.name); th.desc = T(th.desc); for (const st of th.styles) st.name = T(st.name); }
 export const styleOf = (t, c) => t.styles[c > 0 && c < t.styles.length ? c : 0];
 
 // Ícones: gerados de icons.json por tools/gen_icons.py, junto com as tabelas do firmware.
 // O controle guarda o id (i); a placa recebe a posição + 1 (0 = sem ícone).
-export const ICONS = await (await fetch(new URL('./icons.gen.json', import.meta.url))).json();
+export const ICONS = await (await fetch(new URL('./icons.gen.json?v=f937e703', import.meta.url))).json();
 for (const c of ICONS.categories) c.name = T(c.name);
 for (const ic of ICONS.icons) { const k = T('ícone: ' + ic.name), n = k.startsWith('ícone: ') ? T(ic.name) : k; if (n !== ic.name) ic.tags += ' ' + n.toLowerCase(); ic.name = n; }   // busca acha nos dois idiomas
 const iconIndex = id => id ? ICONS.icons.findIndex(x => x.id === id) + 1 : 0;
