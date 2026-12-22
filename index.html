@@ -63,7 +63,10 @@
 <!--/HEADER-->
 
 <main>
-<section class="hero stage" aria-labelledby="hHero">
+<!-- capa: um slide por produto que já tem desenho; para incluir outro, copie um .hero e ponha o botão em .picker -->
+<section class="banner stage" id="banner" aria-label="Produtos em destaque">
+<div class="slides">
+<div class="hero on" id="slide-touch" role="group" aria-label="Crab Touch">
   <div>
     <p class="kicker">Crab Touch</p>
     <h1 id="hHero">Uma tela de toque que vira o controle do seu estúdio</h1>
@@ -74,6 +77,27 @@
     </div>
   </div>
   <div class="device" id="heroDevice"></div>
+</div>
+<div class="hero" id="slide-snap" role="group" aria-label="Crab Snap">
+  <div>
+    <p class="kicker">Crab Snap <span class="soon-tag">Em breve</span></p>
+    <h2>Monte a sua mesa de controle, módulo por módulo</h2>
+    <p class="lead">Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p>
+    <div class="actions">
+      <a class="btn" href="products.html#snap">Conhecer o Crab Snap</a>
+    </div>
+  </div>
+  <figure class="shot3d">
+    <img src="img/snap-conjunto.webp" width="1600" height="1200" alt="Três módulos do Crab Snap encaixados lado a lado, em preto fosco com laterais coral: cada um tem tela, três knobs, três teclas e um fader">
+    <figcaption>Imagem ilustrativa, feita em 3D. O produto está em desenvolvimento e pode mudar.</figcaption>
+  </figure>
+</div>
+</div>
+<div class="picker">
+  <button type="button" aria-controls="slide-touch" aria-current="true">Crab Touch<i></i></button>
+  <button type="button" aria-controls="slide-snap">Crab Snap<i></i></button>
+  <button type="button" class="pause" id="bannerPause" aria-label="Pausar a rotação"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.6"/><path class="r" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+</div>
 </section>
 
 <section class="section" aria-labelledby="hWhy">
@@ -121,6 +145,34 @@ import {PRESETS, THEMES, previewSVG} from './crab.js';
 // tela da Crab Touch na capa: o preset do Logic, com o botão de tocar aceso
 const logic = PRESETS.find(p => p.id === 'logic');
 document.getElementById('heroDevice').innerHTML = previewSVG({...logic, o: 'L', t: 'grafite'}, t('Crab Touch com a tela do Logic Pro'), {active: 1});
+// banner: a barrinha do produto atual enche (CSS) e, quando termina, passa para o próximo.
+// Espera com o mouse ou o foco no conteúdo; para com o botão de pausa e depois que a pessoa escolhe um produto;
+// com "reduzir movimento" ligado no sistema não há animação, então não roda sozinho.
+const banner = document.getElementById('banner'), pause = document.getElementById('bannerPause');
+const tabs = [...banner.querySelectorAll('[aria-controls]')];
+const slides = tabs.map(b => document.getElementById(b.getAttribute('aria-controls')));
+let at = 0;
+function show(i) {
+  at = (i + tabs.length) % tabs.length;
+  tabs.forEach((b, k) => { if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  slides.forEach((s, k) => { s.classList.toggle('on', k === at); s.inert = k !== at; });
+}
+function setPaused(on) {
+  banner.classList.toggle('paused', on);
+  pause.setAttribute('aria-label', t(on ? 'Retomar a rotação' : 'Pausar a rotação'));
+}
+tabs.forEach((b, i) => { b.onclick = () => { setPaused(true); show(i); }; });
+banner.addEventListener('animationend', e => { if (e.target === tabs[at].querySelector('i')) show(at + 1); });
+pause.onclick = () => setPaused(!banner.classList.contains('paused'));
+// no celular, arrastar para o lado também troca
+let x0 = null, y0 = 0;
+banner.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+banner.addEventListener('touchend', e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { setPaused(true); show(at + (dx < 0 ? 1 : -1)); }
+});
+show(0);
 // temas: a tela Bateria no aparelho grande; a lista ao lado troca o tema
 const drums = PRESETS.find(p => p.id === 'bateria');
 const list = document.getElementById('themeList');
