@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=ee930ae1">
+<link rel="stylesheet" href="style.css?v=dd249f4c">
 <!--/HEAD-->
 <title>Crab Devices: controladores de música</title>
 <meta name="description" content="Controladores de música acessíveis. A Crab Touch é uma tela de toque que vira controlador MIDI sem fio para o Logic, o Ableton e outros apps.">
@@ -146,7 +146,8 @@ import {PRESETS, THEMES, previewSVG} from './crab.js?v=bd3c1028';
 const logic = PRESETS.find(p => p.id === 'logic');
 document.getElementById('heroDevice').innerHTML = previewSVG({...logic, o: 'L', t: 'grafite'}, t('Crab Touch com a tela do Logic Pro'), {active: 1});
 // banner: a barrinha do produto atual enche (CSS) e, quando termina, passa para o próximo.
-// Espera com o mouse ou o foco no conteúdo; para com o botão de pausa e depois que a pessoa escolhe um produto;
+// Não espera com o mouse em cima (o banner ocupa quase a tela toda e travaria ao carregar), só com o foco do teclado;
+// para com o botão de pausa e depois que a pessoa escolhe um produto;
 // com "reduzir movimento" ligado no sistema não há animação, então não roda sozinho.
 const banner = document.getElementById('banner'), pause = document.getElementById('bannerPause');
 const tabs = [...banner.querySelectorAll('[aria-controls]')];

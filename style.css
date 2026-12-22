@@ -217,7 +217,6 @@ footer.site .legal{grid-column:1/-1;border-top:1px solid var(--stage-line);paddi
 .picker .pause svg{display:block;width:16px;height:16px}
 .pause .r,.paused .pause .p{display:none}.paused .pause .r{display:inline}
 .paused .picker [aria-current] i{animation:none}
-@media(hover:hover){.slides:hover~.picker i{animation-play-state:paused}}
 .banner:has(:focus-visible:not(.pause)) .picker i{animation-play-state:paused}
 @keyframes fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.picker [aria-current] i{animation:none}.picker .pause{display:none}}
