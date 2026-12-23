@@ -196,7 +196,7 @@ function fromHash(){const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h)}
 addEventListener('hashchange',fromHash);fromHash();
 </script>
 <script type="module">
-import {PRESETS, THEMES, previewSVG, rotate, Board, withBoard} from './crab.js?v=ce59e597';
+import {PRESETS, THEMES, previewSVG, rotate, Board, withBoard} from './crab.js?v=871caa6e';
 const $ = i => document.getElementById(i);
 let chosen = PRESETS[0], theme = THEMES[0], turned = false, sent = false;
 const current = () => turned ? rotate({o: 'L', ...chosen}) : {o: 'L', ...chosen};

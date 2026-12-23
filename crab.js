@@ -103,7 +103,8 @@ export const PRESETS = [
   // ---------- Plugins ----------
   // Só sliders e botões com os nomes dos controles do plugin: a ligação é feita uma vez, com o "MIDI learn".
   // Cada tela tem o seu canal, para o mesmo CC nunca mexer em dois plugins.
-  // Botões: nota (liga e desliga) no Neural DSP; CC 127/0 (disparo) no Pro-Q.
+  // Botões: nota (liga e desliga) no Neural DSP; CC 127/0 (disparo) no Pro-Q;
+  // CC que alterna entre 127 e 0 no AmpliTube (que não aceita notas) e no Decapitator.
   {
     id: 'uad-comp', plug: 1, name: 'UAD Comp', desc: T('Compressores 1176 e LA-2A da Universal Audio na mesma tela.'), ch: 2,
     a: sliders(2, 0, 240, [['Input', 2], ['Output', 2], ['Attack', 2], ['Release', 2], ['Ratio', 2], ['LA2A Gain', 4], ['LA2A Peak Rd', 4], ['LA2A Limit', 4]]),
@@ -125,11 +126,11 @@ export const PRESETS = [
   {
     id: 'ssl-strip', plug: 1, name: 'SSL Channel', desc: T('SSL Channel Strip 2: equalizador, filtros, compressor, gate e fader.'), ch: 6,
     a: sliders(3, 0, 240, [['HF Gain', 2], ['HMF Gain', 3], ['HMF Freq', 3], ['LF Gain', 1], ['LMF Gain', 4], ['LMF Freq', 4],
-      ['HP Filter'], ['LP Filter'], ['Gate Thresh', 5], ['Comp Thresh', 5], ['Comp Ratio', 5], ['Fader']]),
+      ['HP Filter'], ['LP Filter'], ['Fader'], ['Gate Thresh', 5], ['Gate Range', 5], ['Gate Release', 5], ['Comp Thresh', 5], ['Comp Ratio', 5], ['Comp Release', 5]]),
   },
   {
     id: 'ssl-bus', plug: 1, name: 'SSL Bus Comp', desc: T('SSL Bus Compressor 2, para a mixagem ou grupos.'), ch: 7,
-    a: [...sliders(1, 0, 60, [['Threshold', 2]]), ...sliders(2, 60, 180, [['Ratio'], ['Makeup', 3], ['Attack'], ['Release'], ['S/C HPF'], ['Mix', 4]], 21)],
+    a: [...sliders(1, 0, 60, [['Threshold', 2]]), ...sliders(2, 60, 180, [['Ratio'], ['Make-Up', 3], ['Attack'], ['Release'], ['S/C HPF'], ['Mix', 4]], 21)],
   },
   {
     id: 'pro-q', plug: 1, name: 'FabFilter Q', desc: T('FabFilter Pro-Q: mexe na banda selecionada, com botões para trocar de banda e apagar. Ligue pelo MIDI Learn do próprio Pro-Q, sem banda selecionada.'), ch: 8,
@@ -139,15 +140,15 @@ export const PRESETS = [
   },
   {
     id: 'pro-c', plug: 1, name: 'FabFilter C', desc: T('Compressor FabFilter Pro-C.'), ch: 9,
-    a: sliders(2, 0, 240, [['Threshold', 2], ['Ratio', 2], ['Attack'], ['Release'], ['Knee'], ['Range'], ['Mix', 4], ['Output', 4]]),
+    a: sliders(2, 0, 240, [['Threshold', 2], ['Ratio', 2], ['Attack'], ['Release'], ['Knee'], ['Range'], ['Hold'], ['Wet Gain', 4], ['Mix', 4], ['Output', 4]]),
   },
   {
     id: 'valhalla', plug: 1, name: 'Valhalla', desc: T('Reverb Valhalla VintageVerb.'), ch: 10,
-    a: sliders(2, 0, 240, [['Mix', 4], ['Decay', 4], ['PreDelay'], ['Size'], ['Attack'], ['Bass Mult'], ['High Cut', 1], ['Low Cut', 1]]),
+    a: sliders(2, 0, 240, [['Mix', 4], ['Decay', 4], ['PreDelay'], ['Size'], ['Attack'], ['BassMult'], ['HighCut', 1], ['LowCut', 1]]),
   },
   {
     id: 'decapitator', plug: 1, name: 'Decapitator', desc: T('Saturação Soundtoys Decapitator.'), ch: 11,
-    a: [...sliders(1, 0, 80, [['Drive', 2]]), ...sliders(1, 80, 80, [['Tone', 1]], 21), ...sliders(2, 160, 80, [['Low Cut'], ['High Cut'], ['Mix', 4], ['Output', 4]], 22)],
+    a: [{...sliders(1, 0, 80, [['Drive', 2]])[0], w: 230}, pad(230, 0, 90, 80, 26, 'Punish', 'liga', 2, 3), ...sliders(1, 80, 80, [['Tone', 1]], 21), ...sliders(2, 160, 80, [['Low Cut'], ['High Cut'], ['Mix', 4], ['Output', 4]], 22)],
   },
   {
     id: 'echoboy', plug: 1, name: 'EchoBoy', desc: T('Delay Soundtoys EchoBoy.'), ch: 12,
