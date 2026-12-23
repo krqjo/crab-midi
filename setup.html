@@ -5,7 +5,7 @@
 <title>Crab Touch: primeiros passos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ligue o cabo USB-C, escolha uma tela e use a Crab Touch com o Logic, o Ableton e outros apps.">
-<script src="i18n-en.js?v=8a29e730"></script>
+<script src="i18n-en.js?v=61876d34"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,7 +196,7 @@ function fromHash(){const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h)}
 addEventListener('hashchange',fromHash);fromHash();
 </script>
 <script type="module">
-import {PRESETS, THEMES, previewSVG, rotate, Board, withBoard} from './crab.js?v=871caa6e';
+import {PRESETS, THEMES, previewSVG, rotate, Board, withBoard} from './crab.js?v=1da4e346';
 const $ = i => document.getElementById(i);
 let chosen = PRESETS[0], theme = THEMES[0], turned = false, sent = false;
 const current = () => turned ? rotate({o: 'L', ...chosen}) : {o: 'L', ...chosen};

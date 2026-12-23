@@ -5,7 +5,7 @@
 <title>Crab MIDI: criador de tela</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Monte a tela da sua Crab Touch: arraste pads e controles deslizantes e envie pelo cabo USB.">
-<script src="i18n-en.js?v=8a29e730"></script>
+<script src="i18n-en.js?v=61876d34"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,6 +248,17 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
 
       <section class="panel" id="plugPanel" aria-labelledby="hPlug" hidden>
         <h2 id="hPlug">Ligar no plugin</h2>
+        <div class="dawhelp" id="mapHelp" hidden>
+          <p class="note" style="margin:0 0 12px">Esta tela tem um mapa MIDI pronto. O arquivo é baixado junto quando você envia a tela para a placa.</p>
+          <button class="btn ghost" id="mapGet">Baixar mapa MIDI</button>
+          <ol>
+            <li>No plugin, abra a janela <b>MIDI Mappings</b>, no ícone de MIDI embaixo à esquerda.</li>
+            <li>No menu dessa janela, importe o arquivo baixado.</li>
+            <li>No app avulso, ligue a placa em <b>MIDI Input Devices</b>, nos ajustes de áudio.</li>
+          </ol>
+          <p class="note">Se você mudar o canal, um CC ou uma nota, baixe e importe o mapa de novo. Controles novos, criados por você, são ligados com o MIDI learn do plugin.</p>
+        </div>
+        <div id="learnHelp">
         <p class="note" style="margin:0 0 12px">Esta tela já vem com os nomes dos controles. Falta ligar cada um ao plugin, uma vez só, com o MIDI learn do programa de música:</p>
         <div class="dawhelp">
           <h3>Logic Pro</h3>
@@ -262,8 +273,10 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
             <li>Aperte <b>⌘M</b> (Ctrl+M no Windows), clique num controle e mova o slider com o mesmo nome na placa.</li>
           </ol>
           <p class="note">Neural DSP, UAD, AmpliTube e FabFilter também têm um MIDI learn próprio, dentro do plugin.</p>
-          <p class="note">Controles que não existem na sua versão do plugin podem ser apagados ou renomeados aqui. Os nomes dos plugins são marcas dos seus donos; a Crab Devices não tem ligação com eles.</p>
+          <p class="note">Controles que não existem na sua versão do plugin podem ser apagados ou renomeados aqui.</p>
         </div>
+        </div>
+        <p class="note">Os nomes dos plugins são marcas dos seus donos; a Crab Devices não tem ligação com eles.</p>
       </section>
 
       <section class="panel" aria-labelledby="hBoard">
@@ -309,7 +322,7 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
 
 <script>I18N.apply()</script>
 <script type="module">
-import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, encOf, ENC_DEFAULT, NO_CLICK} from './crab.js?v=871caa6e';
+import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, encOf, ENC_DEFAULT, NO_CLICK, midiMap, restoreMap} from './crab.js?v=1da4e346';
 const $ = i => document.getElementById(i);
 const t = window.t;
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -435,7 +448,18 @@ $('msg').onchange = e => {
   fields(); changed(); dawPanel();
 };
 $('vis').onchange = e => { d.a[sel].n = +e.target.value; changed(); };
-function dawPanel() { $('dawPanel').hidden = !usesMackie(d); $('plugPanel').hidden = !d.plug; }
+function dawPanel() { $('dawPanel').hidden = !usesMackie(d); $('plugPanel').hidden = !d.plug; $('mapHelp').hidden = !d.map; $('learnHelp').hidden = !!d.map; }
+// mapa MIDI do plugin: baixa pelo botão, ou junto com o envio da tela se mudou desde o último download
+let lastMap = '';
+function getMap() {
+  const xml = midiMap(d);
+  if (!xml) return false;
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([xml], {type: 'application/xml'}));
+  a.href = url; a.download = `Crab ${d.map}.xml`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  lastMap = xml; return true;
+}
+$('mapGet').onclick = () => { if (!getMap()) status(t('Nenhum controle desta tela está ligado ao plugin.')); };
 
 // tela: nome e encoders
 let ei = 0;   // encoder mostrado no painel
@@ -612,12 +636,13 @@ $('send').onclick = () => busy($('send'), t('Enviando...'), async () => {
   const slot = +$('slot').value;
   const n = await withBoard(async b => { const n = await b.sendLayout(d, slot); boardSlots = await b.list(); return n; });
   slotOptions(); slotList();
-  status(t('Pronto! A tela "{0}", com {1} controles, está no slot {2} e já aparece na Crab Touch.', d.name || ascii(t('Minha tela')), n, slot + 1), 'ok');
+  status(t('Pronto! A tela "{0}", com {1} controles, está no slot {2} e já aparece na Crab Touch.', d.name || ascii(t('Minha tela')), n, slot + 1)
+    + (d.map && midiMap(d) !== lastMap && getMap() ? ' ' + t('O mapa MIDI foi baixado: importe no plugin.') : ''), 'ok');
 });
 $('load').onclick = () => busy($('load'), t('Lendo...'), async () => {
   status('');
   const l = await withBoard(b => b.getLayout(+$('slot').value));
-  d = l; presetId = null; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields();
+  d = restoreMap(l); presetId = null; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields();
   status(t('Tela do slot {0} carregada.', +$('slot').value + 1), 'ok');
 });
 $('quickSave').onclick = () => busy($('quickSave'), t('Salvando...'), async () => {

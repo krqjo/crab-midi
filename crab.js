@@ -17,6 +17,16 @@ const slider = (x, y, w, h, n, l, i = '', c = 0, m = 0) => ({k: 'SLIDER', x, y, 
 const visor = (x, y, w, h, n, l = '', c = 0) => ({k: 'VISOR', x, y, w, h, n, l: T(l), i: '', c, m: 0});
 // Grade de sliders que ocupa a largura toda: list = [rótulo, cor], CC a partir de cc
 const sliders = (cols, y, h, list, cc = 20) => list.map(([l, c = 0], i) => { const n = Math.ceil(list.length / cols), X = k => Math.round(k * 320 / cols), Y = k => y + Math.round(k * h / n), a = i % cols, b = Math.floor(i / cols); return slider(X(a), Y(b), X(a + 1) - X(a), Y(b + 1) - Y(b), cc + i, l, '', c); });
+// Tela de um plugin da Neural DSP. Cada controle leva em p os parâmetros que ele move (os nomes internos do plugin),
+// e midiMap() faz o arquivo de mapa com isso. Mais de um parâmetro: um por amplificador, e só o escolhido soa.
+// As telas usam todas o canal 4, com CCs (cc) e notas (note) próprios, para uma não mexer no plugin da outra.
+const neural = (id, name, plugin, cc, note, perRow, pads, slid) => {
+  const rows = Math.ceil(pads.length / perRow), w = i => Math.round(i * 320 / perRow), H = 48;
+  return {id: 'neural-' + id, plug: 1, map: plugin, name, ch: 4,
+    desc: T('Tela para o {0}, com mapa MIDI pronto: é só importar no plugin.', plugin),
+    a: pads.map(([l, ic, p], i) => { const c = i % perRow; return {...pad(w(c), Math.floor(i / perRow) * H, w(c + 1) - w(c), H, note + i, l, ic), p: [p]}; })
+      .concat(sliders(2, rows * H, 240 - rows * H, slid, cc).map((o, i) => ({...o, p: slid[i][2]})))};
+};
 export const NO_CLICK = 128;
 export const ENC_DEFAULT = {m: 0, n: 1, k: NO_CLICK};
 const JOG = {m: 2, n: 0, k: NO_CLICK};
@@ -119,6 +129,41 @@ export const PRESETS = [
       .map(([l, n, ic], i) => pad(i * 80, 0, 80, 64, n, l, ic))
       .concat(sliders(2, 64, 176, [['Gain', 2], ['Master', 2], ['Bass'], ['Middle'], ['Treble'], ['Presence'], ['Input', 4], ['Output', 4]])),
   },
+  neural('mayer', 'Mayer X', 'Archetype John Mayer X', 28, 64, 4,
+    [['Boost', 'mais', 'katanaActive'], ['Env Filter', 'filtro', 'qTronActive'], ['Drive 1', 'distorcao', 'centaurActive'], ['Drive 2', 'distorcao', 'overdriveActive'],
+      ['Echo', 'delay', 'aquapussActive'], ['Tremolo', 'onda', 'reverberatoActive'], ['Delay', 'delay', 'delayActive'], ['Reverb', 'reverb', 'reverbActive']],
+    [['Gain', 2, ['vibroverbVolume', 'dumbleGain', 'twoRockGain', 'threeInOneGain']], ['Master', 2, ['dumbleMaster', 'twoRockMaster']],
+      ['Bass', 0, ['vibroverbBass', 'dumbleBass', 'twoRockBass']], ['Middle', 0, ['dumbleMid', 'twoRockMid']],
+      ['Treble', 0, ['vibroverbTreble', 'dumbleTreble', 'twoRockTreble']], ['Delay Mix', 1, ['delayMix']], ['Reverb Mix', 1, ['reverbMix']], ['Output', 4, ['outputGain']]]),
+  neural('gojira', 'Gojira X', 'Archetype Gojira X', 36, 72, 4,
+    [['Pitch', 'cima', 'whammyActive'], ['Octaver', 'baixo', 'octaverActive'], ['Drive', 'distorcao', 'odActive'], ['Distortion', 'distorcao', 'drtActive'],
+      ['Phaser', 'onda', 'phsrActive'], ['Chorus', 'efeito', 'chrActive'], ['Delay', 'delay', 'delayActive'], ['Reverb', 'reverb', 'reverbActive']],
+    [['Gain', 2, ['cleanAmpGain', 'rhythmAmpGain', 'leadAmpGain']], ['Master', 2, ['rhythmAmpMaster', 'leadAmpMaster']],
+      ['Bass', 0, ['cleanAmpBass', 'rhythmAmpLow', 'leadAmpLow']], ['Middle', 0, ['cleanAmpMid', 'rhythmAmpMid', 'leadAmpMid']],
+      ['Treble', 0, ['cleanAmpTreble', 'rhythmAmpHigh', 'leadAmpHigh']], ['Delay Mix', 1, ['delayMix']], ['Reverb Mix', 1, ['reverbMix']], ['Output', 4, ['outputGain']]]),
+  neural('plini', 'Plini X', 'Archetype Plini X', 44, 80, 4,
+    [['Comp', 'compressor', 'compressorActive'], ['Octaver', 'baixo', 'octaverActive'], ['Drive', 'distorcao', 'driveActive'], ['Pre Delay', 'delay', 'preDelayActive'],
+      ['Chorus', 'efeito', 'chorusActive'], ['Delay', 'delay', 'delayActive'], ['Reverb', 'reverb', 'reverbActive'], ['Gate', 'liga', 'gateActive']],
+    [['Gain', 2, ['cleanAmpGain', 'crunchAmpGain', 'leadAmpGain']], ['Master', 2, ['cleanAmpMaster', 'crunchAmpMaster', 'leadAmpMaster']],
+      ['Bass', 0, ['cleanAmpBass', 'crunchAmpBass', 'leadAmpBass']], ['Middle', 0, ['cleanAmpMid', 'crunchAmpMid', 'leadAmpMid']],
+      ['Treble', 0, ['cleanAmpTreble', 'crunchAmpTreble', 'leadAmpTreble']], ['Delay Mix', 1, ['delayMix']], ['Reverb Mix', 1, ['reverbMix']], ['Output', 4, ['outputGain']]]),
+  neural('nolly', 'Nolly X', 'Archetype Nolly X', 52, 88, 4,
+    [['Comp', 'compressor', 'compressorActive'], ['Drive 1', 'distorcao', 'overdrive1Active'], ['Drive 2', 'distorcao', 'overdrive2Active'], ['Pre Delay', 'delay', 'preDelayActive'],
+      ['Delay', 'delay', 'postDelayActive'], ['Reverb', 'reverb', 'reverbActive'], ['Doubler', 'duplicar', 'doublerActive'], ['Gate', 'liga', 'gateActive']],
+    [['Gain', 2, ['cleanGain', 'crunchGain', 'rhythmGain', 'leadGain']], ['Master', 2, ['cleanMaster', 'crunchMaster', 'rhythmMaster', 'leadMaster']],
+      ['Bass', 0, ['cleanBass', 'crunchBass', 'rhythmBass', 'leadBass']], ['Middle', 0, ['cleanMid', 'crunchMid', 'rhythmMid', 'leadMid']],
+      ['Treble', 0, ['cleanTreble', 'crunchTreble', 'rhythmTreble', 'leadTreble']], ['Delay Mix', 1, ['postDelayMix']], ['Reverb Mix', 1, ['reverbMix']], ['Output', 4, ['outputGain']]]),
+  neural('cory', 'Cory Wong X', 'Archetype Cory Wong X', 102, 96, 4,
+    [['Wah', 'filtro', 'wahActive'], ['Env Filter', 'filtro', 'postalActive'], ['Comp', 'compressor', 'compressorActive'], ['Drive 1', 'distorcao', 'tuberActive'],
+      ['Drive 2', 'distorcao', 'bigRigActive'], ['Chorus', 'efeito', 'chorusActive'], ['Delay', 'delay', 'delayActive'], ['Reverb', 'reverb', 'washActive']],
+    [['Volume', 2, ['funkVolume', 'cleanVolume', 'snobVolume']], ['Presence', 2, ['cleanPresence', 'snobPresence']],
+      ['Bass', 0, ['funkLows', 'cleanBass', 'snobBass']], ['Middle', 0, ['funkMids', 'cleanMid', 'snobMid']],
+      ['Treble', 0, ['funkHighs', 'cleanTreble', 'snobTreble']], ['Delay Mix', 1, ['delayMix']], ['Reverb Mix', 1, ['washMix']], ['Output', 4, ['outputGain']]]),
+  neural('parallax', 'Parallax X', 'Parallax X', 110, 104, 3,
+    [['Low', 'compressor', 'lowCompActive'], ['Mid', 'distorcao', 'midDistActive'], ['High', 'distorcao', 'highDistActive'],
+      ['EQ', 'eq', 'eqActive'], ['Cab', 'volume', 'cabActive'], ['Gate', 'liga', 'gateActive']],
+    [['Low Comp', 2, ['lowCompCompression']], ['Low Level', 4, ['lowCompLowLevel']], ['Mid Drive', 2, ['midDistDrive']], ['Mid Level', 4, ['midDistLevel']],
+      ['High Drive', 2, ['highDistDrive']], ['High Level', 4, ['highDistHighLevel']], ['Input', 0, ['inputGain']], ['Output', 0, ['outputGain']]]),
   {
     id: 'amplitube', plug: 1, name: 'AmpliTube', desc: T('Controles do amplificador no AmpliTube e no TONEX, da IK Multimedia, com 4 botões que ligam e desligam pedais e um slider para o wah.'), ch: 5,
     a: [1, 2, 3, 4].map((k, i) => pad(i * 80, 0, 80, 64, 101 + k, 'Stomp ' + k, 'liga', 0, 3)).concat(sliders(2, 64, 176, [['Gain', 2], ['Volume', 2], ['Bass'], ['Middle'], ['Treble'], ['Presence'], ['Reverb', 4], ['Wah', 3]])),
@@ -156,12 +201,31 @@ export const PRESETS = [
   },
 ];
 
-export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, ...(p.plug && {plug: 1}), a: p.a.map(o => ({...o}))});
+export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, ...(p.plug && {plug: 1}), ...(p.map && {map: p.map}), a: p.a.map(o => ({...o}))});
 // Os três encoders de uma tela: o primeiro é enc; o segundo e o terceiro ficam em encs. Sem encs vale o padrão
 // da placa (defaultEnc() no firmware): V-Pot (pan das faixas 1 e 2) nas telas Mackie, CC 17 e 18 nas outras.
 export const encOf = (layout, i) => i === 0 ? layout.enc || ENC_DEFAULT : layout.encs?.[i - 1]
   || (layout.enc?.m === 2 ? {m: 3, n: i, k: 0x20 + i - 1} : {m: 0, n: 16 + i, k: NO_CLICK});
 export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || [0, 1, 2].some(i => encOf(layout, i).m >= 2);
+
+// Mapa MIDI do plugin (XML da Neural DSP), feito da tela como ela está agora: vale para CC, nota e canal trocados
+// no editor. Só entram os controles com p; o canal do arquivo conta a partir de 0. '' se a tela não tiver mapa.
+export function midiMap(layout) {
+  if (!layout.map) return '';
+  const rows = layout.a.filter(o => o.p && o.k !== 'VISOR' && (o.m || 0) !== 2).flatMap(o => o.p.map(p => {
+    const type = o.k === 'SLIDER' ? 'cc_absolute' : o.m === 1 ? 'cc_toggle' : o.m === 3 ? 'cc_absolute' : 'note_toggle';
+    return `    <routing type="${type}" target="${p}" midiChannel="${layout.ch - 1}" data1="${o.n}" data2="0" value="0.0" enabled="1"/>\n`;
+  }));
+  return rows.length ? `<?xml version="1.0" encoding="UTF-8"?>\n\n<midi>\n  <routings>\n${rows.join('')}  </routings>\n</midi>\n` : '';
+}
+// A placa não guarda o mapa: numa tela lida dela, ele volta pelo nome da tela e pelo CC ou nota de cada controle.
+export function restoreMap(layout) {
+  const p = PRESETS.find(x => x.map && ascii(x.name) === layout.name);
+  if (!p) return layout;
+  layout.plug = 1; layout.map = p.map;
+  for (const o of layout.a) { const s = p.a.find(x => x.k === o.k && x.n === o.n); if (s) o.p = s.p; }
+  return layout;
+}
 
 // Tamanho da tela conforme a orientação.
 export const dims = layout => layout.o === 'P' ? [240, 320] : [320, 240];
