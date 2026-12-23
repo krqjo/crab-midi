@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Crab MIDI: criador de tela</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Monte a tela do seu Crab MIDI: arraste pads e controles deslizantes e envie para a placa pelo cabo USB.">
-<script src="i18n-en.js?v=b2fb88be"></script>
+<meta name="description" content="Monte a tela da sua Crab Touch: arraste pads e controles deslizantes e envie pelo cabo USB.">
+<script src="i18n-en.js?v=8a29e730"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=dd249f4c">
+<link rel="stylesheet" href="style.css?v=cf79c1b1">
 <style>
 body{--wrap:1520px}
 main{max-width:1568px;padding-top:22px}
@@ -38,16 +38,17 @@ main{max-width:1568px;padding-top:22px}
 .preset{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:6px 8px;border-radius:6px}
 .preset:hover{background:var(--bg2)}
 .preset:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-.preset svg{display:block;width:84px;height:63px;border-radius:4px}
+.preset svg{display:block;width:84px;height:45px;border-radius:4px}
 .preset b{font-size:14px;font-weight:500;line-height:1.25}
 .preset[aria-pressed=true]{background:var(--bg2);box-shadow:inset 3px 0 0 var(--ac)}
 .preset[aria-pressed=true] b{font-weight:600}
+.presets h3{margin:12px 8px 4px;font-size:13px;color:var(--mute)}
 @media(max-width:1080px){.work{grid-template-columns:232px minmax(0,1fr)}.side{grid-column:2}.mid{position:static}}
 @media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.side{grid-column:1}.lib{position:static;height:auto;min-height:0}.lib section.open{flex:none}.presets{max-height:320px}}
 
 .screen-wrap{background:linear-gradient(var(--stage2),var(--stage));border-radius:10px;padding:18px}
-#s{position:relative;width:min(100%,calc((100vh - 300px)*4/3));min-width:min(100%,300px);margin:auto;aspect-ratio:4/3;background:#000;touch-action:none;container-type:inline-size;border-radius:4px;overflow:hidden}
-#s.portrait{aspect-ratio:3/4;height:auto;width:min(100%,calc(min(72vh,620px)*.75))}
+#s{position:relative;width:min(100%,calc((100vh - 300px)*37/20));min-width:min(100%,300px);margin:auto;aspect-ratio:37/20;background:#000;touch-action:none;container-type:inline-size;border-radius:4px;overflow:hidden}
+#s.portrait{aspect-ratio:30/47;height:auto;width:min(100%,calc(min(72vh,620px)*30/47))}
 #art,#art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .w{position:absolute;box-sizing:border-box;cursor:grab;user-select:none;border-radius:4px}
 .w:hover{outline:1px dashed rgba(255,255,255,.5);outline-offset:-1px}
@@ -153,13 +154,13 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
 
 <main>
   <div class="setup-banner" id="setupBanner">
-    <span>Você está no meio do setup. Quando a tela estiver na placa, volte para conectar o Bluetooth.</span>
-    <a class="btn ghost" href="setup.html#5">Voltar ao setup</a>
+    <span>Você está no meio do setup. Depois de enviar a tela, volte para ligar no seu programa de música.</span>
+    <a class="btn ghost" href="setup.html#3">Voltar ao setup</a>
   </div>
 
   <div class="intro">
     <h1>Monte a sua tela</h1>
-    <p class="lead">Comece de um preset, arraste os controles e mude nomes e notas. Depois envie para a placa pelo cabo USB.</p>
+    <p class="lead">Comece de um preset, arraste os controles e mude nomes e notas. Depois envie para a Crab Touch pelo cabo USB.</p>
   </div>
 
   <div class="work">
@@ -215,10 +216,12 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
         <h2 id="hScreen">Tela</h2>
         <div class="field"><label for="sname">Nome da tela</label><input id="sname" maxlength="12" autocomplete="off"><span class="note">Aparece no menu de telas da placa.</span></div>
         <div class="field"><label for="ch">Canal MIDI da tela</label><input id="ch" type="number" min="1" max="16"><span class="note">Vale para notas e CCs. O Mackie Control usa sempre o canal 1.</span></div>
-        <div class="field"><label for="encM">Encoder (botão giratório, se houver)</label>
-          <select id="encM"><option value="0">CC absoluto (0 a 127)</option><option value="1">CC relativo (mais e menos)</option><option value="2">Navegar na música (jog do Mackie)</option></select></div>
+        <div class="field"><label for="encI">Encoders</label>
+          <select id="encI"><option value="0">Encoder 1 (esquerda)</option><option value="1">Encoder 2 (meio)</option><option value="2">Encoder 3 (direita)</option></select></div>
+        <div class="field"><label for="encM">O que ele faz nesta tela</label>
+          <select id="encM"><option value="0">CC absoluto (0 a 127)</option><option value="1">CC relativo (mais e menos)</option><option value="2">Navegar na música (jog do Mackie)</option><option value="3">Pan da faixa (V-Pot do Mackie)</option></select></div>
         <div class="row2">
-          <div class="field" id="encNField"><label for="encN">CC do giro</label><input id="encN" type="number" min="0" max="127"></div>
+          <div class="field" id="encNField"><label for="encN" id="encNLabel">CC do giro</label><input id="encN" type="number" min="0" max="127"></div>
           <div class="field"><label for="encK">Nota do clique</label><input id="encK" type="number" min="0" max="127" placeholder="nenhuma"></div>
         </div>
         <span class="note" id="encNote"></span>
@@ -226,40 +229,58 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
 
       <section class="panel" id="dawPanel" aria-labelledby="hDaw" hidden>
         <h2 id="hDaw">Ligar no Logic ou no Ableton</h2>
-        <p class="note" style="margin:0 0 12px">Esta tela usa o <b>Mackie Control</b>, o padrão de superfície de controle que os dois programas já conhecem. Configure uma vez, com a placa conectada pelo Bluetooth (passo Bluetooth do setup):</p>
+        <p class="note" style="margin:0 0 12px">Esta tela usa o <b>Mackie Control</b>, o padrão de superfície de controle que os dois programas já conhecem:</p>
         <div class="dawhelp">
           <h3>Logic Pro</h3>
           <ol>
-            <li>Menu <b>Logic Pro › Superfícies de Controle › Configuração…</b> (em inglês: <i>Control Surfaces › Setup…</i>).</li>
-            <li>No menu <b>Novo</b>, escolha <b>Instalar…</b>, selecione <b>Mackie Control</b> (fabricante Mackie Designs) e clique em <b>Adicionar</b>.</li>
-            <li>Com o ícone novo selecionado, escolha <b>Bluetooth</b> em <b>Porta de saída</b> e em <b>Porta de entrada</b>, na coluna da esquerda (é o nome da porta da placa no Logic).</li>
+            <li>Abra o Logic com a Crab Touch ligada. Ele deve adicionar o Mackie Control sozinho.</li>
+            <li>Se nada acontecer: menu <b>Logic Pro › Superfícies de Controle › Configuração…</b> (em inglês: <i>Control Surfaces › Setup…</i>), <b>Novo › Instalar…</b>, <b>Mackie Control</b>, e escolha <b>Crab Touch</b> nas duas portas.</li>
           </ol>
           <h3>Ableton Live</h3>
           <ol>
             <li>Abra <b>Live › Settings…</b> (no Live 11, <b>Preferences</b>; no Windows, <b>Options</b>) e a aba <b>Link, Tempo &amp; MIDI</b>.</li>
             <li>Numa linha de <b>Control Surface</b>, escolha <b>MackieControl</b>.</li>
-            <li>Em <b>Input</b> e <b>Output</b> da mesma linha, escolha <b>Crab MIDI</b> (ou <b>Bluetooth</b>).</li>
+            <li>Em <b>Input</b> e <b>Output</b> da mesma linha, escolha <b>Crab Touch</b>.</li>
           </ol>
-          <p class="note">Os botões que acendem (tocar, gravar, loop, mudo), os faders e o visor acompanham a DAW sozinhos. O visor mostra compasso e tempo. Para trocar o grupo de 8 faixas dos faders, use os botões de banco. <a href="setup.html#6">Passo a passo com mais detalhes</a>.</p>
+          <p class="note">Os botões que acendem (tocar, gravar, loop, mudo), os faders e o visor acompanham a DAW sozinhos. O visor mostra compasso e tempo. Para trocar o grupo de 8 faixas dos faders, use os botões de banco. <a href="setup.html#3">Passo a passo com mais detalhes</a>.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="plugPanel" aria-labelledby="hPlug" hidden>
+        <h2 id="hPlug">Ligar no plugin</h2>
+        <p class="note" style="margin:0 0 12px">Esta tela já vem com os nomes dos controles. Falta ligar cada um ao plugin, uma vez só, com o MIDI learn do programa de música:</p>
+        <div class="dawhelp">
+          <h3>Logic Pro</h3>
+          <ol>
+            <li>Abra o plugin e mexa no controle que você quer ligar.</li>
+            <li>Aperte <b>⌘L</b> e mova o slider com o mesmo nome na placa. Aperte <b>⌘L</b> de novo para terminar.</li>
+          </ol>
+          <h3>Ableton Live</h3>
+          <ol>
+            <li>Na aba MIDI dos ajustes, ligue <b>Remote</b> na entrada da placa.</li>
+            <li>No plugin, clique em <b>Configure</b> e mexa nos controles que você quer usar.</li>
+            <li>Aperte <b>⌘M</b> (Ctrl+M no Windows), clique num controle e mova o slider com o mesmo nome na placa.</li>
+          </ol>
+          <p class="note">Neural DSP, UAD, AmpliTube e FabFilter também têm um MIDI learn próprio, dentro do plugin.</p>
+          <p class="note">Controles que não existem na sua versão do plugin podem ser apagados ou renomeados aqui. Os nomes dos plugins são marcas dos seus donos; a Crab Devices não tem ligação com eles.</p>
         </div>
       </section>
 
       <section class="panel" aria-labelledby="hBoard">
-        <h2 id="hBoard">Placa</h2>
+        <h2 id="hBoard">Crab Touch</h2>
         <div id="boardOk">
-          <p class="note" style="margin:0 0 12px">Ligue a placa com o cabo USB. Ela precisa estar com o Crab MIDI instalado.</p>
+          <p class="note" style="margin:0 0 12px">Ligue o cabo USB-C no computador. Na lista do navegador, escolha Crab Touch.</p>
           <div class="field"><label for="slot">Guardar no slot</label><select id="slot"></select>
-            <span class="note">A placa guarda até 8 telas. Para trocar de tela na placa, deslize o dedo de cima para baixo, a partir da borda de cima.</span></div>
-          <button class="btn" id="send">Enviar para a placa</button>
+            <span class="note">Cabem até 8 telas. Para trocar, toque nas abas no alto da tela.</span></div>
+          <button class="btn" id="send">Enviar para a Crab Touch</button>
           <button class="btn ghost" id="load">Carregar a tela deste slot</button>
           <button class="btn ghost" id="list">Ver as telas da placa</button>
           <ul class="slots" id="slots" aria-label="Telas guardadas na placa" hidden></ul>
           <details style="margin-top:10px">
-            <summary class="note" style="cursor:pointer">Encoder ligado na placa</summary>
-            <p class="note">Um encoder comum (tipo KY-040) nos pinos laterais: giro nos GPIO 22 e 27, clique no GPIO 35, além de 3,3 V e GND. Marque só se ele estiver ligado: com o pino 35 solto, a placa poderia ler cliques falsos.</p>
-            <label class="check"><input type="checkbox" id="encOn"> Tenho um encoder ligado</label>
-            <label class="check"><input type="checkbox" id="encInv"> Inverter o sentido do giro</label>
-            <button class="btn ghost" id="encSave">Salvar na placa</button>
+            <summary class="note" style="cursor:pointer">Botão quick access</summary>
+            <p class="note">O botão de trás abre o MIDI Learn do programa escolhido aqui.</p>
+            <div class="field"><label for="quick">Programa</label><select id="quick"><option value="0">Logic Pro</option><option value="1">Ableton Live (Mac)</option><option value="2">Ableton Live (Windows)</option></select></div>
+            <button class="btn ghost" id="quickSave">Salvar na Crab Touch</button>
           </details>
           <p class="status" id="status" role="status"></p>
         </div>
@@ -288,7 +309,7 @@ dialog#icons::backdrop{background:rgba(20,10,8,.55)}
 
 <script>I18N.apply()</script>
 <script type="module">
-import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, ENC_DEFAULT, NO_CLICK} from './crab.js?v=bd3c1028';
+import {PRESETS, THEMES, ICONS, clone, ascii, previewSVG, iconSVG, dims, rotate, styleOf, Board, withBoard, mackieName, usesMackie, encOf, ENC_DEFAULT, NO_CLICK} from './crab.js?v=ce59e597';
 const $ = i => document.getElementById(i);
 const t = window.t;
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -333,7 +354,7 @@ function fields() {
   $('kind').textContent = t(vis ? 'Visor' : pad ? 'Pad (botão)' : 'Slider');
   $('msgField').hidden = vis; $('visField').hidden = !vis; $('numField').hidden = vis; $('icField').hidden = vis;
   $('msg').innerHTML = pad
-    ? `<option value="0">${t('Nota (padrão)')}</option><option value="1">${t('CC (127 ao apertar, 0 ao soltar)')}</option><option value="2">${t('Botão Mackie (Logic e Ableton)')}</option>`
+    ? `<option value="0">${t('Nota (padrão)')}</option><option value="1">${t('CC (127 ao apertar, 0 ao soltar)')}</option><option value="3">${t('CC que alterna (liga e desliga)')}</option><option value="2">${t('Botão Mackie (Logic e Ableton)')}</option>`
     : `<option value="0">${t('CC (padrão)')}</option><option value="2">${t('Fader Mackie (Logic e Ableton)')}</option>`;
   $('msg').value = o.m || 0;
   $('vis').innerHTML = `<option value="0">${t('Relógio da DAW (compasso ou tempo)')}</option>` +
@@ -405,6 +426,7 @@ function noteHint() {
     ? (pad ? mackieName(o.n) + t(' · 94 tocar, 93 parar, 95 gravar, 86 loop, 16 a 23 mudo') : o.n === 9 ? t('Volume master') : t('Volume da faixa {0} do banco atual', o.n))
     : pad && !o.m ? `${NOTES[o.n % 12]}${Math.floor(o.n / 12) - 2}` + t(' · 36 é o bumbo na maioria dos apps') : t('Ex.: 7 volume, 1 modulação, 74 filtro');
   $('msgNote').textContent = o.m === 2 ? t('Funciona sem mapear nada, depois de ligar o Mackie Control na DAW (veja abaixo).')
+    : o.m === 3 ? t('Um toque manda 127 e o seguinte manda 0. O botão fica aceso enquanto está ligado. Precisa da versão atual do firmware na placa.')
     : o.m === 1 ? t('Bom para ligar e desligar efeitos com o "MIDI learn".') : '';
 }
 $('msg').onchange = e => {
@@ -413,28 +435,37 @@ $('msg').onchange = e => {
   fields(); changed(); dawPanel();
 };
 $('vis').onchange = e => { d.a[sel].n = +e.target.value; changed(); };
-function dawPanel() { $('dawPanel').hidden = !usesMackie(d); }
+function dawPanel() { $('dawPanel').hidden = !usesMackie(d); $('plugPanel').hidden = !d.plug; }
 
-// tela: nome e encoder
+// tela: nome e encoders
+let ei = 0;   // encoder mostrado no painel
+// muda um encoder; os outros ficam como estavam, mesmo os que ainda usavam o padrão
+function setEnc(v) {
+  const all = [0, 1, 2].map(i => ({...encOf(d, i), ...(i === ei && v)}));
+  d.enc = all[0]; d.encs = all.slice(1); save();
+}
 function screenFields() {
   $('sname').value = d.name || ''; $('ch').value = d.ch;
-  $('encM').value = d.enc.m; $('encN').value = d.enc.n; $('encK').value = d.enc.k >= NO_CLICK ? '' : d.enc.k;
-  $('encNField').hidden = d.enc.m === 2;
-  $('encNote').textContent = t(d.enc.m === 2 ? 'Gira para andar na música no Logic e no Ableton. O clique manda a nota como botão Mackie (ex.: 94 tocar).'
-    : d.enc.m === 1 ? 'Manda 1 a 63 para um lado e 65 a 127 para o outro (no "MIDI learn", escolha Relative / Signed Bit).' : 'Cada passo soma ou tira 2 do valor.');
+  const e = encOf(d, ei);
+  $('encM').value = e.m; $('encN').value = e.n; $('encK').value = e.k >= NO_CLICK ? '' : e.k;
+  $('encNField').hidden = e.m === 2;
+  $('encNLabel').textContent = t(e.m === 3 ? 'Faixa (1 a 8)' : 'CC do giro');
+  $('encNote').textContent = t(e.m === 3 ? 'Mexe no pan da faixa no Logic e no Ableton. O clique manda a nota como botão Mackie (32 a 39: V-Pot das faixas 1 a 8).'
+    : e.m === 2 ? 'Gira para andar na música no Logic e no Ableton. O clique manda a nota como botão Mackie (ex.: 94 tocar).'
+    : e.m === 1 ? 'Manda 1 a 63 para um lado e 65 a 127 para o outro (no "MIDI learn", escolha Relative / Signed Bit).' : 'Cada passo soma ou tira 2 do valor.');
   dawPanel();
 }
 $('sname').oninput = e => { d.name = ascii(e.target.value); save(); };
 $('sname').onchange = e => { e.target.value = d.name; };
-$('encM').onchange = e => { d.enc.m = +e.target.value; screenFields(); save(); };
-$('encN').onchange = e => { d.enc.n = Math.max(0, Math.min(127, Math.round(+e.target.value || 0))); e.target.value = d.enc.n; save(); };
-$('encK').onchange = e => { const v = e.target.value.trim(); d.enc.k = v === '' ? NO_CLICK : Math.max(0, Math.min(127, Math.round(+v || 0))); e.target.value = d.enc.k >= NO_CLICK ? '' : d.enc.k; save(); };
+$('encI').onchange = e => { ei = +e.target.value; screenFields(); };
+$('encM').onchange = e => { const m = +e.target.value; setEnc(m === 3 ? {m, n: ei + 1, k: 0x20 + ei} : {m, ...(encOf(d, ei).m >= 2 && {n: ei ? 16 + ei : 1, k: NO_CLICK})}); screenFields(); };
+$('encN').onchange = e => { const v = encOf(d, ei).m === 3; e.target.value = Math.max(v ? 1 : 0, Math.min(v ? 8 : 127, Math.round(+e.target.value || 0))); setEnc({n: +e.target.value}); };
+$('encK').onchange = e => { const v = e.target.value.trim(), k = v === '' ? NO_CLICK : Math.max(0, Math.min(127, Math.round(+v || 0))); e.target.value = k >= NO_CLICK ? '' : k; setEnc({k}); };
 
 function render() {
   const s = $('s'); for (const c of [...s.children]) if (c.id !== 'art') c.remove();
   s.classList.toggle('portrait', d.o === 'P');
-  const [W, H] = dims(d);
-  s.setAttribute('aria-label', t(d.o === 'P' ? 'Tela da placa, {0} por {1}, em pé' : 'Tela da placa, {0} por {1}, deitada', W, H));
+  s.setAttribute('aria-label', t(d.o === 'P' ? 'Tela da Crab Touch, em pé' : 'Tela da Crab Touch, deitada'));
   $('rot').textContent = t(d.o === 'P' ? '↻ Deitar tela' : '↻ Pôr em pé');
   drawArt();
   d.a.forEach((o, i) => {
@@ -448,9 +479,9 @@ function render() {
     e.onfocus = select;
     e.onpointerdown = v => {
       select(); e.setPointerCapture(v.pointerId);
-      const k = dims(d)[0] / s.clientWidth, x = o.x, y = o.y, w = o.w, h = o.h, resize = v.target === g;
+      const [W, H] = dims(d), kx = W / s.clientWidth, ky = H / s.clientHeight, x = o.x, y = o.y, w = o.w, h = o.h, resize = v.target === g;
       e.onpointermove = m => {
-        const dx = (m.clientX - v.clientX) * k, dy = (m.clientY - v.clientY) * k;
+        const dx = (m.clientX - v.clientX) * kx, dy = (m.clientY - v.clientY) * ky;
         if (resize) { o.w = w + dx; o.h = h + dy; } else { o.x = x + dx; o.y = y + dy; }
         fit(o); place(e, o); drawArt(); $('w').value = o.w; $('h').value = o.h;
       };
@@ -467,7 +498,7 @@ function render() {
 }
 
 function markPreset() {
-  for (const b of $('presets').children) b.setAttribute('aria-pressed', b.dataset.id === presetId);
+  for (const b of $('presets').querySelectorAll('.preset')) b.setAttribute('aria-pressed', b.dataset.id === presetId);
   for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.id === d.t);
   // o nome da escolha atual fica no título, visível também com o painel recolhido
   $('presetsNow').textContent = PRESETS.find(p => p.id === presetId)?.name || t('Personalizada');
@@ -493,7 +524,7 @@ for (const sec of folds) {
 }
 // miniaturas: presets no tema atual; temas com a tela atual (um pad aceso, para mostrar a cor do toque)
 function thumbs() {
-  for (const b of $('presets').children) {
+  for (const b of $('presets').querySelectorAll('.preset')) {
     const p = PRESETS.find(x => x.id === b.dataset.id);
     b.querySelector('svg').outerHTML = previewSVG({...p, t: d.t}, t('Prévia do preset {0}', p.name));
   }
@@ -502,7 +533,8 @@ function thumbs() {
     b.querySelector('svg').outerHTML = previewSVG({...d, t: b.dataset.id}, t('Prévia do tema'), {active: firstPad});
   }
 }
-PRESETS.forEach(p => {
+PRESETS.forEach((p, i) => {
+  if (p.plug && !PRESETS[i - 1].plug) { const h = document.createElement('h3'); h.textContent = t('Plugins'); $('presets').append(h); }
   const b = document.createElement('button');
   b.className = 'preset'; b.dataset.id = p.id; b.title = p.desc;
   b.innerHTML = '<svg></svg>' + `<b>${p.name}</b>`;
@@ -572,8 +604,7 @@ function slotList() {
 slotOptions();
 $('list').onclick = () => busy($('list'), t('Lendo...'), async () => {
   status('');
-  const enc = await withBoard(async b => { boardSlots = await b.list(); return b.getEncoder(); });
-  $('encOn').checked = enc.on; $('encInv').checked = enc.inv;
+  await withBoard(async b => { boardSlots = await b.list(); if (b.encoders > 1) $('quick').value = await b.quickAccess(); });
   slotOptions(); slotList();
 });
 $('send').onclick = () => busy($('send'), t('Enviando...'), async () => {
@@ -581,7 +612,7 @@ $('send').onclick = () => busy($('send'), t('Enviando...'), async () => {
   const slot = +$('slot').value;
   const n = await withBoard(async b => { const n = await b.sendLayout(d, slot); boardSlots = await b.list(); return n; });
   slotOptions(); slotList();
-  status(t('Pronto! A tela "{0}", com {1} controles, está no slot {2} e já aparece na placa.', d.name || ascii(t('Minha tela')), n, slot + 1), 'ok');
+  status(t('Pronto! A tela "{0}", com {1} controles, está no slot {2} e já aparece na Crab Touch.', d.name || ascii(t('Minha tela')), n, slot + 1), 'ok');
 });
 $('load').onclick = () => busy($('load'), t('Lendo...'), async () => {
   status('');
@@ -589,9 +620,9 @@ $('load').onclick = () => busy($('load'), t('Lendo...'), async () => {
   d = l; presetId = null; sel = 0; fields(); render(); thumbs(); markPreset(); screenFields();
   status(t('Tela do slot {0} carregada.', +$('slot').value + 1), 'ok');
 });
-$('encSave').onclick = () => busy($('encSave'), t('Salvando...'), async () => {
-  await withBoard(b => b.setEncoder($('encOn').checked, $('encInv').checked));
-  status(t($('encOn').checked ? 'Encoder ligado. O que ele faz é escolhido em cada tela, no painel Tela.' : 'Encoder desligado.'), 'ok');
+$('quickSave').onclick = () => busy($('quickSave'), t('Salvando...'), async () => {
+  await withBoard(b => b.quickAccess(+$('quick').value));
+  status(t('Pronto! O quick access agora abre o MIDI Learn do {0}.', $('quick').selectedOptions[0].textContent), 'ok');
 });
 
 fields(); render(); thumbs(); markPreset(); screenFields();

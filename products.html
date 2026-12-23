@@ -4,15 +4,19 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=b2fb88be"></script>
+<script src="i18n-en.js?v=8a29e730"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=dd249f4c">
+<link rel="stylesheet" href="style.css?v=cf79c1b1">
 <!--/HEAD-->
 <title>Crab Devices: produtos</title>
-<meta name="description" content="Crab Touch, o controlador MIDI de toque sem fio, e os próximos aparelhos da Crab Devices.">
+<meta name="description" content="Crab Touch, o controlador MIDI com tela de 7 polegadas e três encoders, e os próximos aparelhos da Crab Devices.">
+<script>
+// links antigos: products.html#touch, #snap e #pedal agora são páginas
+{ const m = /^#(touch|snap|pedal)$/.exec(location.hash); if (m) location.replace(m[1] + '.html'); }
+</script>
 </head>
 <body class="wide">
 <!--SPRITE-->
@@ -61,91 +65,31 @@
   <nav class="nav" aria-label="Site"><a href="products.html" aria-current="page">Produtos</a><a href="owners.html">Já comprei</a></nav>
 </header>
 <!--/HEADER-->
+<!--SUBNAV:all-->
+<nav class="subnav" aria-label="Produtos"><a class="all" href="products.html" aria-current="page">Produtos</a><a href="touch.html">Crab Touch</a><a href="snap.html">Crab Snap</a><a href="pedal.html">Pedaleira de estudo</a></nav>
+<!--/SUBNAV-->
 
 <main>
-<nav class="subnav" aria-label="Produtos"><h1>Produtos</h1><a href="#touch">Crab Touch</a><a href="#snap">Crab Snap</a><a href="#pedal">Pedaleira de estudo</a></nav>
-
-<section class="product stage" id="touch" aria-labelledby="hTouch">
-  <div>
-    <span class="badge live">Pré-lançamento</span>
-    <h2 id="hTouch">Crab Touch</h2>
-    <p class="lead">Um controlador MIDI de toque e sem fio. Vem pronto para tocar bateria e controlar o Logic e o Ableton, e você monta as suas próprias telas no navegador.</p>
-    <div class="actions">
-      <a class="btn" href="editor.html">Experimentar o criador de tela</a>
-      <a class="btn ghost" href="owners.html">Já tenho uma</a>
-    </div>
+<section class="section" aria-labelledby="hAll">
+  <h1 id="hAll">Produtos</h1>
+  <p class="lead">Aparelhos de música acessíveis, que você configura pelo navegador.</p>
+  <div class="range">
+    <a class="item" href="touch.html"><div class="plate photo"><img src="img/touch7-frente.webp" width="1600" height="1200" alt=""></div><span class="badge">Em breve</span><b>Crab Touch</b><p>Controlador MIDI com tela de toque de 7 polegadas e três encoders, para tocar bateria e controlar o Logic e o Ableton.</p></a>
+    <a class="item" href="snap.html"><div class="plate photo"><img src="img/snap-v2-conjunto.webp" width="1600" height="1200" alt=""></div><span class="badge">Em breve</span><b>Crab Snap</b><p>Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p></a>
+    <a class="item" href="pedal.html"><div class="plate"><svg viewBox="0 0 260 280" aria-hidden="true"><use href="#pedal"/></svg></div><span class="badge">Em breve</span><b>Pedaleira de estudo</b><p>Uma pedaleira de guitarra bem barata, com ESP32 e NAMA2 lite, para estudar em casa.</p></a>
   </div>
-  <div class="device" id="touchMain"></div>
-</section>
-
-<section class="section" aria-labelledby="hSpecs">
-  <div class="minis" id="touchMinis"></div>
-  <h2 id="hSpecs">Ficha técnica</h2>
-  <dl class="sheet">
-    <div><dt>Tela</dt><dd>Toque, colorida, de 2,8 polegadas</dd></div>
-    <div><dt>Conexão</dt><dd>Bluetooth MIDI</dd></div>
-    <div><dt>Sistemas</dt><dd>Mac, iPhone, iPad e Windows (com um app de ponte)</dd></div>
-    <div><dt>Programas</dt><dd>Logic Pro e Ableton Live pelo Mackie Control, sem mapear nada</dd></div>
-    <div><dt>Visor</dt><dd>Compasso e nomes das faixas da DAW</dd></div>
-    <div><dt>Memória</dt><dd>Até 8 telas na placa, 7 temas e 50 ícones</dd></div>
-    <div><dt>Encoder</dt><dd>Botão giratório opcional</dd></div>
-    <div><dt>Energia</dt><dd>Qualquer USB: computador, carregador ou bateria</dd></div>
-  </dl>
-</section>
-
-<section class="product" id="snap" aria-labelledby="hSnap">
-  <div>
-    <span class="badge">Em breve</span>
-    <h2 id="hSnap">Crab Snap</h2>
-    <p class="lead">Uma superfície de controle modular para a DAW: faders, knobs e botões que se encaixam um no outro. Você começa pequeno e vai juntando os módulos conforme o seu jeito de trabalhar.</p>
-    <ul class="list">
-      <li>Módulos de faders, knobs e botões</li>
-      <li>Encaixe entre módulos, sem fios soltos</li>
-      <li>Pensada para Logic, Ableton e outras DAWs</li>
-    </ul>
-  </div>
-  <figure class="photos">
-    <img src="img/snap-v2-conjunto.webp" width="1600" height="1200" loading="lazy" alt="Três módulos do Crab Snap encaixados lado a lado, em preto fosco com laterais coral: cada um tem uma tela grande, dois knobs, três teclas e um fader">
-    <div>
-      <img src="img/snap-v2-encaixe.webp" width="1200" height="900" loading="lazy" alt="Um módulo sendo encaixado em outros dois, com os ímãs e os contatos dourados à mostra na lateral">
-      <img src="img/snap-v2-detalhe.webp" width="1200" height="900" loading="lazy" alt="Detalhe das telas, dos knobs e do fader">
-      <img src="img/snap-v2-modulo.webp" width="1200" height="900" loading="lazy" alt="Um módulo do Crab Snap sozinho, com as duas tampas laterais">
-    </div>
-    <figcaption>Imagens ilustrativas, feitas em 3D. O produto está em desenvolvimento e pode mudar.</figcaption>
-  </figure>
-</section>
-
-<section class="product" id="pedal" aria-labelledby="hPedal">
-  <div>
-    <span class="badge">Em breve</span>
-    <h2 id="hPedal">Pedaleira de estudo</h2>
-    <p class="lead">Uma pedaleira de guitarra muito barata, para estudar em casa. Usa um ESP32 rodando NAMA2 lite para simular amplificadores.</p>
-    <ul class="list">
-      <li>Baseada em ESP32</li>
-      <li>Simulação de amplificador com NAMA2 lite</li>
-      <li>Feita para estudo, com preço baixo</li>
-    </ul>
-  </div>
-  <div class="plate"><svg viewBox="0 0 260 280" role="img" aria-label="Ilustração de uma pedaleira com três knobs e uma chave de pé"><use href="#pedal"/></svg></div>
 </section>
 </main>
 
 <!--FOOTER-->
 <footer class="site">
   <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
-  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="products.html#touch">Crab Touch</a><a href="products.html#snap">Crab Snap</a><a href="products.html#pedal">Pedaleira de estudo</a></nav>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="touch.html">Crab Touch</a><a href="snap.html">Crab Snap</a><a href="pedal.html">Pedaleira de estudo</a></nav>
   <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
   <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
 </footer>
 <!--/FOOTER-->
 
 <script>I18N.apply()</script>
-<script type="module">
-import {PRESETS, previewSVG} from './crab.js?v=bd3c1028';
-const p = id => PRESETS.find(x => x.id === id);
-document.getElementById('touchMain').innerHTML = previewSVG({...p('logic'), o: 'L', t: 'grafite'}, t('Crab Touch com a tela do Logic Pro'), {active: 1});
-document.getElementById('touchMinis').innerHTML = [['bateria', 'synth', 2], ['ableton', 'pastel', 1], ['aovivo', 'aero', 0], ['pads16', 'fosforo', 5]]
-  .map(([id, th, on]) => previewSVG({...p(id), o: 'L', t: th}, t('Prévia da tela {0}', p(id).name), {active: on})).join('');
-</script>
 </body>
 </html>

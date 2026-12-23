@@ -4,15 +4,20 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=b2fb88be"></script>
+<script src="i18n-en.js?v=8a29e730"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=dd249f4c">
+<link rel="stylesheet" href="style.css?v=cf79c1b1">
 <!--/HEAD-->
 <title>Crab Devices: controladores de música</title>
-<meta name="description" content="Controladores de música acessíveis. A Crab Touch é uma tela de toque que vira controlador MIDI sem fio para o Logic, o Ableton e outros apps.">
+<meta name="description" content="Controladores de música acessíveis. A Crab Touch é um controlador MIDI com tela de toque de 7 polegadas e três encoders para o Logic, o Ableton e outros apps.">
+<style>
+/* Crab Touch de 7": três encoders acima da tela */
+.device.t7 svg{box-shadow:none;border-radius:0;margin-bottom:2.5%}
+.device.t7 img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 3px #050506}
+</style>
 </head>
 <body class="wide">
 <!--SPRITE-->
@@ -68,15 +73,18 @@
 <div class="slides">
 <div class="hero on" id="slide-touch" role="group" aria-label="Crab Touch">
   <div>
-    <p class="kicker">Crab Touch</p>
+    <p class="kicker">Crab Touch <span class="soon-tag">Em breve</span></p>
     <h1 id="hHero">Uma tela de toque que vira o controle do seu estúdio</h1>
-    <p class="lead">A Crab Touch é um controlador MIDI sem fio. Toca bateria, mexe nos faders e comanda o Logic e o Ableton, com o compasso e os nomes das faixas na tela. Você configura pelo navegador em 5 minutos.</p>
+    <p class="lead">Um controlador MIDI com tela de 7 polegadas e três encoders. Toca bateria, mexe nos faders e comanda o Logic e o Ableton, com o compasso e os nomes das faixas na tela.</p>
     <div class="actions">
-      <a class="btn" href="products.html#touch">Conhecer a Crab Touch</a>
+      <a class="btn" href="touch.html">Conhecer a Crab Touch</a>
       <a class="btn ghost" href="owners.html">Já tenho uma</a>
     </div>
   </div>
-  <div class="device" id="heroDevice"></div>
+  <figure class="shot3d">
+    <img src="img/touch7-frente.webp" width="1600" height="1200" alt="Crab Touch em preto fosco, inclinada sobre a mesa: três encoders com detalhe coral acima de uma tela de 7 polegadas com os controles do Logic Pro">
+    <figcaption>Imagem ilustrativa, feita em 3D. O produto está em desenvolvimento e pode mudar.</figcaption>
+  </figure>
 </div>
 <div class="hero" id="slide-snap" role="group" aria-label="Crab Snap">
   <div>
@@ -84,7 +92,7 @@
     <h2>Monte a sua mesa de controle, módulo por módulo</h2>
     <p class="lead">Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p>
     <div class="actions">
-      <a class="btn" href="products.html#snap">Conhecer o Crab Snap</a>
+      <a class="btn" href="snap.html">Conhecer o Crab Snap</a>
     </div>
   </div>
   <figure class="shot3d">
@@ -102,12 +110,12 @@
 
 <section class="section" aria-labelledby="hWhy">
   <h2 id="hWhy">Feita para tocar, não para configurar</h2>
-  <p class="lead">Sem driver, sem cabo até o computador e sem mapear botão por botão.</p>
+  <p class="lead">Um cabo só, sem driver e sem mapear botão por botão.</p>
   <div class="features">
-    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 9l12 12-6 6V5l6 6-12 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Sem fio</b><p>Conecta por Bluetooth MIDI no Mac, no iPhone e no iPad. Para ligar, basta um carregador de celular ou uma bateria.</p></div>
+    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 13h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5zM16 25v4"/><path d="M12 13V5h8v8"/></g></svg><b>USB MIDI</b><p>Um cabo USB-C liga e conecta. O Mac, o Windows e o iPad reconhecem como MIDI padrão, sem instalar driver.</p></div>
     <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25V7M13 25V12M20 25V5M27 25V15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g fill="currentColor"><rect x="3" y="15" width="6" height="4" rx="1.5"/><rect x="10" y="19" width="6" height="4" rx="1.5"/><rect x="17" y="9" width="6" height="4" rx="1.5"/><rect x="24" y="18" width="6" height="4" rx="1.5"/></g></svg><b>Pronta para Logic e Ableton</b><p>Tocar, gravar, loop, faders, compasso e nomes das faixas acompanham o programa sozinhos, pelo Mackie Control.</p></div>
-    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6"><rect x="4" y="4" width="10" height="10" rx="2.5"/><rect x="18" y="4" width="10" height="10" rx="2.5"/><rect x="4" y="18" width="10" height="10" rx="2.5"/></g><rect x="18" y="18" width="10" height="10" rx="2.5" fill="currentColor"/></svg><b>Do seu jeito</b><p>Monte até 8 telas com pads, faders e visores, escolha entre 7 temas e 50 ícones e troque de tela com um gesto.</p></div>
-    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 28h10M16 23v5"/></g><path d="M11 14l4 4 7-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Instala pelo navegador</b><p>Abra o site no Chrome ou no Edge, ligue a placa no cabo e siga os passos. Nenhum programa para instalar.</p></div>
+    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6"><rect x="4" y="4" width="10" height="10" rx="2.5"/><rect x="18" y="4" width="10" height="10" rx="2.5"/><rect x="4" y="18" width="10" height="10" rx="2.5"/></g><rect x="18" y="18" width="10" height="10" rx="2.5" fill="currentColor"/></svg><b>Do seu jeito</b><p>Monte até 8 telas com pads, faders e visores, escolha entre 7 temas e 50 ícones e troque de tela com um toque.</p></div>
+    <div class="feature"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 28h10M16 23v5"/></g><path d="M11 14l4 4 7-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Telas pelo navegador</b><p>Abra o criador de tela no Chrome ou no Edge, monte a sua e envie pelo cabo. Nenhum programa para instalar.</p></div>
   </div>
 </section>
 
@@ -115,7 +123,10 @@
   <h2 id="hThemes">Sete temas, uma tela</h2>
   <p class="lead">A mesma tela em cada tema. Você escolhe as cores e o formato dos botões, e pode mudar a cor de cada botão.</p>
   <div class="themer">
-    <div class="device" id="themeDevice"></div>
+    <div class="device t7">
+      <svg viewBox="0 0 800 104" aria-hidden="true"><defs><linearGradient id="kn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e55"/><stop offset="1" stop-color="#1b1d20"/></linearGradient></defs><g id="k7"><circle cx="133" cy="46" r="36" fill="#0c0e10"/><circle cx="133" cy="43" r="34" fill="url(#kn)" stroke="#ff7457" stroke-width="2"/><path d="M133 15v14" stroke="#ff7457" stroke-width="5" stroke-linecap="round"/></g><use href="#k7" x="267"/><use href="#k7" x="534"/></svg>
+      <img id="themeDevice" width="800" height="480" alt="">
+    </div>
     <div class="themelist" id="themeList" role="radiogroup" aria-label="Temas"></div>
   </div>
 </section>
@@ -124,8 +135,8 @@
   <h2 id="hSoon">Em breve</h2>
   <p class="lead">Mais dois aparelhos na mesma linha: acessíveis e fáceis de começar a usar.</p>
   <div class="soon">
-    <a href="products.html#snap"><div class="plate"><svg viewBox="0 0 420 200" aria-hidden="true"><use href="#modular"/></svg></div><b>Crab Snap</b><p>Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p></a>
-    <a href="products.html#pedal"><div class="plate"><svg viewBox="0 0 260 280" aria-hidden="true"><use href="#pedal"/></svg></div><b>Pedaleira de estudo</b><p>Uma pedaleira de guitarra bem barata, com ESP32 e NAMA2 lite, para estudar em casa.</p></a>
+    <a href="snap.html"><div class="plate"><svg viewBox="0 0 420 200" aria-hidden="true"><use href="#modular"/></svg></div><b>Crab Snap</b><p>Superfície de controle modular: faders, botões e knobs que você encaixa e combina para controlar a sua DAW.</p></a>
+    <a href="pedal.html"><div class="plate"><svg viewBox="0 0 260 280" aria-hidden="true"><use href="#pedal"/></svg></div><b>Pedaleira de estudo</b><p>Uma pedaleira de guitarra bem barata, com ESP32 e NAMA2 lite, para estudar em casa.</p></a>
   </div>
 </section>
 </main>
@@ -133,7 +144,7 @@
 <!--FOOTER-->
 <footer class="site">
   <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
-  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="products.html#touch">Crab Touch</a><a href="products.html#snap">Crab Snap</a><a href="products.html#pedal">Pedaleira de estudo</a></nav>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="touch.html">Crab Touch</a><a href="snap.html">Crab Snap</a><a href="pedal.html">Pedaleira de estudo</a></nav>
   <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
   <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
 </footer>
@@ -141,10 +152,7 @@
 
 <script>I18N.apply()</script>
 <script type="module">
-import {PRESETS, THEMES, previewSVG} from './crab.js?v=bd3c1028';
-// tela da Crab Touch na capa: o preset do Logic, com o botão de tocar aceso
-const logic = PRESETS.find(p => p.id === 'logic');
-document.getElementById('heroDevice').innerHTML = previewSVG({...logic, o: 'L', t: 'grafite'}, t('Crab Touch com a tela do Logic Pro'), {active: 1});
+import {THEMES} from './crab.js?v=ce59e597';
 // banner: a barrinha do produto atual enche (CSS) e, quando termina, passa para o próximo.
 // Não espera com o mouse em cima (o banner ocupa quase a tela toda e travaria ao carregar), só com o foco do teclado;
 // para com o botão de pausa e depois que a pessoa escolhe um produto;
@@ -174,15 +182,15 @@ banner.addEventListener('touchend', e => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { setPaused(true); show(at + (dx < 0 ? 1 : -1)); }
 });
 show(0);
-// temas: a tela Bateria no aparelho grande; a lista ao lado troca o tema
-const drums = PRESETS.find(p => p.id === 'bateria');
+// temas: a tela Bateria desenhada pelo firmware de 7" em cada tema (Crab Touch/tools/host); a lista ao lado troca o tema
 const list = document.getElementById('themeList');
 list.innerHTML = THEMES.map(th => `<button type="button" role="radio" data-id="${th.id}"><span class="dots" aria-hidden="true">${[th.styles[0].pad[0], th.styles[0].active[0]].map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${th.name}</b><small>${th.desc}</small></button>`).join('');
 const radios = [...list.children];
 function pick(b, focus) {
   const th = THEMES.find(x => x.id === b.dataset.id);
   for (const r of radios) { r.setAttribute('aria-checked', r === b); r.tabIndex = r === b ? 0 : -1; }
-  document.getElementById('themeDevice').innerHTML = previewSVG({...drums, o: 'L', t: th.id}, t('Tela Bateria no tema {0}', th.name), {active: 0});
+  const img = document.getElementById('themeDevice');
+  img.src = `img/touch7-tema-${THEMES.indexOf(th)}.png`; img.alt = t('Tela Bateria no tema {0}', th.name);
   if (focus) b.focus();
 }
 radios.forEach((b, i) => {

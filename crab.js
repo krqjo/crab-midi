@@ -3,7 +3,8 @@
 // Tela da placa: 320 x 240 deitada (o: 'L') ou 240 x 320 em pé (o: 'P').
 // Controle: {k:'PAD'|'SLIDER'|'VISOR', x, y, w, h, n, l: rótulo, i: ícone, c: cor, m: mensagem}
 //   c = cor (0 é o padrão do tema; 1 em diante, a paleta do tema); i = id do ícone ('' = sem ícone)
-//   m = o que envia: 0 padrão (pad = nota, slider = CC), 1 CC (pad manda CC 127/0), 2 Mackie Control
+//   m = o que envia: 0 padrão (pad = nota, slider = CC), 1 CC (pad manda CC 127/0), 2 Mackie Control,
+//       3 CC que alterna (só pad: um toque manda 127, o seguinte manda 0)
 //   n = nota ou CC; no Mackie, a nota do botão (pad) ou o fader 1 a 8, 9 = master (slider);
 //   no visor, o que mostra: 0 relógio da DAW (compasso ou tempo), 1 a 8 nome da faixa
 // Tela: {ch, t: tema, o: 'L'|'P', a: controles, name, enc: {m: 0 CC absoluto | 1 CC relativo | 2 jog Mackie, n: CC, k: nota do clique ou 128}}
@@ -14,6 +15,8 @@ const T = (s, ...a) => globalThis.t ? globalThis.t(s, ...a) : s;
 const pad = (x, y, w, h, n, l, i = '', c = 0, m = 0) => ({k: 'PAD', x, y, w, h, n, l: T(l), i, c, m});
 const slider = (x, y, w, h, n, l, i = '', c = 0, m = 0) => ({k: 'SLIDER', x, y, w, h, n, l: T(l), i, c, m});
 const visor = (x, y, w, h, n, l = '', c = 0) => ({k: 'VISOR', x, y, w, h, n, l: T(l), i: '', c, m: 0});
+// Grade de sliders que ocupa a largura toda: list = [rótulo, cor], CC a partir de cc
+const sliders = (cols, y, h, list, cc = 20) => list.map(([l, c = 0], i) => { const n = Math.ceil(list.length / cols), X = k => Math.round(k * 320 / cols), Y = k => y + Math.round(k * h / n), a = i % cols, b = Math.floor(i / cols); return slider(X(a), Y(b), X(a + 1) - X(a), Y(b + 1) - Y(b), cc + i, l, '', c); });
 export const NO_CLICK = 128;
 export const ENC_DEFAULT = {m: 0, n: 1, k: NO_CLICK};
 const JOG = {m: 2, n: 0, k: NO_CLICK};
@@ -97,13 +100,73 @@ export const PRESETS = [
         .map(([l, n, ic], i) => pad(i * 80, 80, 80, 80, n, l, ic)))
       .concat(slider(0, 160, 320, 80, 7, 'Volume', 'volume')),
   },
+  // ---------- Plugins ----------
+  // Só sliders e botões com os nomes dos controles do plugin: a ligação é feita uma vez, com o "MIDI learn".
+  // Cada tela tem o seu canal, para o mesmo CC nunca mexer em dois plugins.
+  // Botões: nota (liga e desliga) no Neural DSP; CC 127/0 (disparo) no Pro-Q.
+  {
+    id: 'uad-comp', plug: 1, name: 'UAD Comp', desc: T('Compressores 1176 e LA-2A da Universal Audio na mesma tela.'), ch: 2,
+    a: sliders(2, 0, 240, [['Input', 2], ['Output', 2], ['Attack', 2], ['Release', 2], ['Ratio', 2], ['LA2A Gain', 4], ['LA2A Peak Rd', 4], ['LA2A Limit', 4]]),
+  },
+  {
+    id: 'uad-pultec', plug: 1, name: 'UAD Pultec', desc: T('Equalizador Pultec EQP-1A da Universal Audio: graves à esquerda, agudos à direita.'), ch: 3,
+    a: sliders(2, 0, 240, [['Low Boost', 4], ['High Boost', 1], ['Low Atten', 4], ['High Atten', 1], ['Low Freq', 4], ['High Freq', 1], ['Bandwidth', 1], ['Atten Sel', 1]]),
+  },
+  {
+    id: 'neural', plug: 1, name: 'Neural DSP', desc: T('Amplificador e 4 botões para ligar e desligar pedais e efeitos. Serve para os plugins Archetype e os outros da Neural DSP.'), ch: 4,
+    a: [['Comp', 60, 'compressor'], ['Drive', 61, 'distorcao'], ['Delay', 62, 'delay'], ['Reverb', 63, 'reverb']]
+      .map(([l, n, ic], i) => pad(i * 80, 0, 80, 64, n, l, ic))
+      .concat(sliders(2, 64, 176, [['Gain', 2], ['Master', 2], ['Bass'], ['Middle'], ['Treble'], ['Presence'], ['Input', 4], ['Output', 4]])),
+  },
+  {
+    id: 'amplitube', plug: 1, name: 'AmpliTube', desc: T('Controles do amplificador no AmpliTube e no TONEX, da IK Multimedia, com 4 botões que ligam e desligam pedais e um slider para o wah.'), ch: 5,
+    a: [1, 2, 3, 4].map((k, i) => pad(i * 80, 0, 80, 64, 101 + k, 'Stomp ' + k, 'liga', 0, 3)).concat(sliders(2, 64, 176, [['Gain', 2], ['Volume', 2], ['Bass'], ['Middle'], ['Treble'], ['Presence'], ['Reverb', 4], ['Wah', 3]])),
+  },
+  {
+    id: 'ssl-strip', plug: 1, name: 'SSL Channel', desc: T('SSL Channel Strip 2: equalizador, filtros, compressor, gate e fader.'), ch: 6,
+    a: sliders(3, 0, 240, [['HF Gain', 2], ['HMF Gain', 3], ['HMF Freq', 3], ['LF Gain', 1], ['LMF Gain', 4], ['LMF Freq', 4],
+      ['HP Filter'], ['LP Filter'], ['Gate Thresh', 5], ['Comp Thresh', 5], ['Comp Ratio', 5], ['Fader']]),
+  },
+  {
+    id: 'ssl-bus', plug: 1, name: 'SSL Bus Comp', desc: T('SSL Bus Compressor 2, para a mixagem ou grupos.'), ch: 7,
+    a: [...sliders(1, 0, 60, [['Threshold', 2]]), ...sliders(2, 60, 180, [['Ratio'], ['Makeup', 3], ['Attack'], ['Release'], ['S/C HPF'], ['Mix', 4]], 21)],
+  },
+  {
+    id: 'pro-q', plug: 1, name: 'FabFilter Q', desc: T('FabFilter Pro-Q: mexe na banda selecionada, com botões para trocar de banda e apagar. Ligue pelo MIDI Learn do próprio Pro-Q, sem banda selecionada.'), ch: 8,
+    a: [['Anterior', 102, 'esquerda'], ['Proxima', 103, 'direita'], ['Apagar', 104, 'apagar', 2]]
+      .map(([l, n, ic, c], i) => pad(Math.round(i * 320 / 3), 0, Math.round((i + 1) * 320 / 3) - Math.round(i * 320 / 3), 60, n, l, ic, c || 0, 1))
+      .concat(sliders(1, 60, 180, [['Freq', 4], ['Gain', 1], ['Q', 5]])),
+  },
+  {
+    id: 'pro-c', plug: 1, name: 'FabFilter C', desc: T('Compressor FabFilter Pro-C.'), ch: 9,
+    a: sliders(2, 0, 240, [['Threshold', 2], ['Ratio', 2], ['Attack'], ['Release'], ['Knee'], ['Range'], ['Mix', 4], ['Output', 4]]),
+  },
+  {
+    id: 'valhalla', plug: 1, name: 'Valhalla', desc: T('Reverb Valhalla VintageVerb.'), ch: 10,
+    a: sliders(2, 0, 240, [['Mix', 4], ['Decay', 4], ['PreDelay'], ['Size'], ['Attack'], ['Bass Mult'], ['High Cut', 1], ['Low Cut', 1]]),
+  },
+  {
+    id: 'decapitator', plug: 1, name: 'Decapitator', desc: T('Saturação Soundtoys Decapitator.'), ch: 11,
+    a: [...sliders(1, 0, 80, [['Drive', 2]]), ...sliders(1, 80, 80, [['Tone', 1]], 21), ...sliders(2, 160, 80, [['Low Cut'], ['High Cut'], ['Mix', 4], ['Output', 4]], 22)],
+  },
+  {
+    id: 'echoboy', plug: 1, name: 'EchoBoy', desc: T('Delay Soundtoys EchoBoy.'), ch: 12,
+    a: [...sliders(1, 0, 80, [['Echo Time', 4]]), ...sliders(1, 80, 80, [['Feedback', 2]], 21), ...sliders(2, 160, 80, [['Low Cut'], ['High Cut'], ['Saturation', 1], ['Mix', 4]], 22)],
+  },
 ];
 
-export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, a: p.a.map(o => ({...o}))});
-export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || layout.enc?.m === 2;
+export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, ...(p.plug && {plug: 1}), a: p.a.map(o => ({...o}))});
+// Os três encoders de uma tela: o primeiro é enc; o segundo e o terceiro ficam em encs. Sem encs vale o padrão
+// da placa (defaultEnc() no firmware): V-Pot (pan das faixas 1 e 2) nas telas Mackie, CC 17 e 18 nas outras.
+export const encOf = (layout, i) => i === 0 ? layout.enc || ENC_DEFAULT : layout.encs?.[i - 1]
+  || (layout.enc?.m === 2 ? {m: 3, n: i, k: 0x20 + i - 1} : {m: 0, n: 16 + i, k: NO_CLICK});
+export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || [0, 1, 2].some(i => encOf(layout, i).m >= 2);
 
 // Tamanho da tela conforme a orientação.
 export const dims = layout => layout.o === 'P' ? [240, 320] : [320, 240];
+// Área dos controles na tela de 7" (800 x 432, abaixo das abas), na escala da prévia: a placa estica
+// o desenho de 320 x 240 para essa medida, e a prévia mostra já esticado.
+export const viewDims = layout => layout.o === 'P' ? [240, 376] : [444, 240];
 // Gira a tela 90 graus: o que estava embaixo vai para a direita, e os sliders deitados ficam em pé
 // (esquerda→direita vira baixo→cima, então o valor continua crescendo no mesmo sentido).
 export function rotate(layout) {
@@ -165,7 +228,9 @@ export const themeOf = layout => THEMES.find(t => t.id === layout.t) || THEMES[0
 // Prévia em SVG, desenhada como a placa desenha (ver draw() em src/main.cpp).
 let uid = 0;
 export function previewSVG(layout, label = T('Prévia da tela'), {active = -1} = {}) {
-  const t = themeOf(layout), p = 'p' + (++uid) + '_', [W, H] = dims(layout);
+  const t = themeOf(layout), p = 'p' + (++uid) + '_', [W, H] = viewDims(layout), [uw, uh] = dims(layout);
+  const sx = v => Math.round(v * W / uw), sy = v => Math.round(v * H / uh);   // escala as bordas: vizinhos continuam encostados
+  layout = {...layout, a: layout.a.map(o => ({...o, x: sx(o.x), y: sy(o.y), w: sx(o.x + o.w) - sx(o.x), h: sy(o.y + o.h) - sy(o.y)}))};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const defs = [], body = [];
   const grads = {};
@@ -244,7 +309,8 @@ export function previewSVG(layout, label = T('Prévia da tela'), {active = -1} =
 // ---------- Conexão USB com a placa (Web Serial) ----------
 // Protocolo de texto do firmware (ver handleLine em src/main.cpp): PING -> CRAB 2; GET [slot] -> TELA ... FIM;
 // SET, N slot, NOME, C canal, T tema, O L|P, E encoder, P|S|V controles..., END -> OK n; LISTA; USAR n; APAGA n; ENC liga inverte
-const USB_IDS = [{usbVendorId: 0x1a86}, {usbVendorId: 0x10c4}];   // CH340 e CP210x
+const NATIVE = 0x303a;   // USB nativo do ESP32-S3 (Crab Touch de 7")
+const USB_IDS = [{usbVendorId: NATIVE}, {usbVendorId: 0x1a86}, {usbVendorId: 0x10c4}];   // e CH340 e CP210x, das placas de teste
 
 export class Board {
   static supported() { return 'serial' in navigator; }
@@ -258,9 +324,12 @@ export class Board {
     try {
       await this.port.open({baudRate: 115200});
     } catch (e) {
-      throw new Error(T('A porta da placa está ocupada. Feche a janela de instalação ou outro programa que esteja usando a placa e tente de novo.'));
+      throw new Error(T('A porta da Crab Touch está ocupada. Feche outras abas ou programas que estejam usando a Crab Touch e tente de novo.'));
     }
-    await this.port.setSignals({dataTerminalReady: false, requestToSend: false}).catch(() => {});
+    // no USB nativo a placa só responde com o DTR ligado; nas de teste, DTR e RTS ligados reiniciam a placa
+    const native = this.port.getInfo().usbVendorId === NATIVE;
+    this.encoders = native ? 3 : 1;
+    await this.port.setSignals({dataTerminalReady: native, requestToSend: native}).catch(() => {});
     this.lines = [];
     this.buf = '';
     this.reader = this.port.readable.pipeThrough(new TextDecoderStream()).getReader();
@@ -272,7 +341,7 @@ export class Board {
       if (r) { this.version = +r.slice(5); return this; }
     }
     await this.close();
-    throw new Error(T('A placa não respondeu. Ela precisa estar com o Crab MIDI instalado (passo Instalar do setup).'));
+    throw new Error(T('A Crab Touch não respondeu. Desligue e ligue o cabo USB e tente de novo.'));
   }
 
   async readLoop() {
@@ -308,7 +377,7 @@ export class Board {
 
   // placa com firmware antigo (uma tela só, sem Mackie): pede para atualizar
   needNew() {
-    if (this.version < 2) throw new Error(T('A placa está com uma versão antiga do Crab MIDI. Atualize no passo Instalar do setup (a tela salva continua na placa).'));
+    if (this.version < 2) throw new Error(T('A Crab Touch está com uma versão antiga do programa interno, que não funciona com este criador de tela.'));
   }
 
   async getLayout(slot) {
@@ -324,6 +393,8 @@ export class Board {
       if (l === null) throw new Error(T('A leitura da tela foi interrompida.'));
       if (l === 'FIM') return layout;
       if (l.startsWith('NOME ')) { layout.name = l.slice(5); continue; }
+      const en2 = l.match(/^E([23]) (\d+) (\d+) (\d+)$/);
+      if (en2) { (layout.encs ||= [])[en2[1] - 2] = {m: +en2[2], n: +en2[3], k: +en2[4]}; continue; }
       const m = l.match(/^([CTOPSVNE]) (.*)$/);
       if (!m) continue;
       if (m[1] === 'N') { layout.slot = +m[2]; continue; }
@@ -344,6 +415,7 @@ export class Board {
     const e = layout.enc || ENC_DEFAULT;
     const out = ['SET', ...(slot === undefined ? [] : ['N ' + slot]), 'NOME ' + (ascii(layout.name || '') || ascii(T('Minha tela'))),
       'C ' + layout.ch, 'T ' + Math.max(0, THEMES.indexOf(themeOf(layout))), 'O ' + (layout.o === 'P' ? 'P' : 'L'), `E ${e.m} ${e.n} ${e.k}`,
+      ...(this.encoders > 1 ? [1, 2].map(i => { const x = encOf(layout, i); return `E${i + 1} ${x.m} ${x.n} ${x.k}`; }) : []),
       ...layout.a.map(o =>
       `${{PAD: 'P', SLIDER: 'S', VISOR: 'V'}[o.k]} ${Math.round(o.x)} ${Math.round(o.y)} ${Math.round(o.w)} ${Math.round(o.h)} ${o.n} ${o.c || 0} ${iconIndex(o.i)} ${o.m || 0} ${ascii(o.l)}`), 'END'];
     for (const l of out) {                 // linha a linha, para não encher o buffer da placa
@@ -385,8 +457,14 @@ export class Board {
   }
   useSlot(n) { return this.command('USAR ' + n); }
   deleteSlot(n) { return this.command('APAGA ' + n); }
-  async getEncoder() { const [on, inv] = (await this.command('ENC?')).slice(4).split(' ').map(Number); return {on: !!on, inv: !!inv}; }
-  setEncoder(on, inv) { return this.command(`ENC ${on ? 1 : 0} ${inv ? 1 : 0}`); }
+  // programa do botão quick access: 0 Logic, 1 Ableton no Mac, 2 Ableton no Windows; sem n, só lê
+  async quickAccess(n) {
+    this.lines = [];
+    await this.send(n === undefined ? 'ATALHO' : 'ATALHO ' + n);
+    const r = await this.waitLine(l => l.startsWith('ATALHO '), 1500);
+    if (!r) throw new Error(T('A placa não respondeu.'));
+    return parseInt(r.slice(7));
+  }
 
   async close() {
     try { await this.reader?.cancel(); } catch (e) {}
