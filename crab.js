@@ -5,9 +5,14 @@
 //   c = cor (0 é o padrão do tema; 1 em diante, a paleta do tema); i = id do ícone ('' = sem ícone)
 //   m = o que envia: 0 padrão (pad = nota, slider = CC), 1 CC (pad manda CC 127/0), 2 Mackie Control,
 //       3 CC que alterna (só pad: um toque manda 127, o seguinte manda 0)
+//       no visor: 1 = texto girado, lido de baixo para cima
 //   n = nota ou CC; no Mackie, a nota do botão (pad) ou o fader 1 a 8, 9 = master (slider);
 //   no visor, o que mostra: 0 relógio da DAW (compasso ou tempo), 1 a 8 nome da faixa
-// Tela: {ch, t: tema, o: 'L'|'P', a: controles, name, enc: {m: 0 CC absoluto | 1 CC relativo | 2 jog Mackie, n: CC, k: nota do clique ou 128}}
+//   ch = canal só dele (sem ch, vale o da tela); f, p, pl = função pronta, parâmetros e plugin (veja funcoes.js)
+// Tela: {ch, t: tema, o: 'L'|'P', a: controles, name, enc: primeiro encoder, encs: [segundo, terceiro]}
+// Encoder: {m, n, ch, r, l, c} (nos presets, a forma curta {m, n, k: nota do clique ou 128}; encOf() devolve a completa)
+//   m = o giro: 0 CC absoluto, 1 CC relativo, 2 jog Mackie, 3 V-Pot Mackie (n = 1 a 8), 4 fader Mackie (n = 1 a 9),
+//       5 um botão para cada lado: r (direita) e l (esquerda); c = o clique. r, l e c são {m, n, ch}, como num pad
 
 // Tradução (i18n.js): nomes, descrições e rótulos dos presets, temas, ícones e mensagens.
 const T = (s, ...a) => globalThis.t ? globalThis.t(s, ...a) : s;
@@ -18,7 +23,7 @@ const visor = (x, y, w, h, n, l = '', c = 0) => ({k: 'VISOR', x, y, w, h, n, l: 
 // Grade de sliders que ocupa a largura toda: list = [rótulo, cor], CC a partir de cc
 const sliders = (cols, y, h, list, cc = 20) => list.map(([l, c = 0], i) => { const n = Math.ceil(list.length / cols), X = k => Math.round(k * 320 / cols), Y = k => y + Math.round(k * h / n), a = i % cols, b = Math.floor(i / cols); return slider(X(a), Y(b), X(a + 1) - X(a), Y(b + 1) - Y(b), cc + i, l, '', c); });
 // Tela de um plugin da Neural DSP. Cada controle leva em p os parâmetros que ele move (os nomes internos do plugin),
-// e midiMap() faz o arquivo de mapa com isso. Mais de um parâmetro: um por amplificador, e só o escolhido soa.
+// e midiMaps(), em funcoes.js, faz o arquivo de mapa com isso. Mais de um parâmetro: um por amplificador, e só o escolhido soa.
 // As telas usam todas o canal 4, com CCs (cc) e notas (note) próprios, para uma não mexer no plugin da outra.
 const neural = (id, name, plugin, cc, note, perRow, pads, slid) => {
   const rows = Math.ceil(pads.length / perRow), w = i => Math.round(i * 320 / perRow), H = 48;
@@ -33,12 +38,12 @@ const JOG = {m: 2, n: 0, k: NO_CLICK};
 
 // Botões do Mackie Control (notas no canal 1). O Logic e o Ableton concordam no transporte, no loop,
 // nos botões de cada faixa e no banco; em outros botões cada um faz uma coisa.
-const MK_BOTH = {91: 'Retroceder', 92: 'Avançar', 93: 'Parar', 94: 'Tocar', 95: 'Gravar', 86: 'Loop (ciclo)',
+export const MK_BOTH = {91: 'Retroceder', 92: 'Avançar', 93: 'Parar', 94: 'Tocar', 95: 'Gravar', 86: 'Loop (ciclo)',
   46: 'Banco anterior (8 faixas)', 47: 'Próximo banco (8 faixas)', 48: 'Faixas uma para a esquerda', 49: 'Faixas uma para a direita',
   96: 'Seta para cima', 97: 'Seta para baixo', 98: 'Seta para a esquerda', 99: 'Seta para a direita', 100: 'Zoom', 101: 'Scrub'};
-const MK_LOGIC = {80: 'Salvar', 81: 'Desfazer', 82: 'Cancelar', 83: 'Enter', 84: 'Marcador', 85: 'Nudge', 87: 'Drop', 88: 'Replace',
+export const MK_LOGIC = {80: 'Salvar', 81: 'Desfazer', 82: 'Cancelar', 83: 'Enter', 84: 'Marcador', 85: 'Nudge', 87: 'Drop', 88: 'Replace',
   89: 'Click (metrônomo)', 90: 'Solo', 74: 'Automação: Read', 75: 'Automação: Write', 76: 'Automação: Trim', 77: 'Automação: Touch', 78: 'Automação: Latch', 79: 'Grupo'};
-const MK_ABLETON = {76: 'Desfazer', 79: 'Refazer', 82: 'Criar/apagar marcador', 84: 'Marcador anterior', 85: 'Próximo marcador',
+export const MK_ABLETON = {76: 'Desfazer', 79: 'Refazer', 82: 'Criar/apagar marcador', 84: 'Marcador anterior', 85: 'Próximo marcador',
   87: 'Punch in', 88: 'Punch out', 89: 'Ir ao início', 90: 'Ir ao fim', 80: 'Voltar ao arranjo', 81: 'Modo desenho'};
 // Descrição do que um botão Mackie faz em cada DAW
 export function mackieName(n) {
@@ -204,27 +209,23 @@ export const PRESETS = [
 export const clone = (p, t = 'grafite') => ({ch: p.ch, t, o: p.o || 'L', name: ascii(p.name), enc: {...(p.enc || ENC_DEFAULT)}, ...(p.plug && {plug: 1}), ...(p.map && {map: p.map}), a: p.a.map(o => ({...o}))});
 // Os três encoders de uma tela: o primeiro é enc; o segundo e o terceiro ficam em encs. Sem encs vale o padrão
 // da placa (defaultEnc() no firmware): V-Pot (pan das faixas 1 e 2) nas telas Mackie, CC 17 e 18 nas outras.
-export const encOf = (layout, i) => i === 0 ? layout.enc || ENC_DEFAULT : layout.encs?.[i - 1]
-  || (layout.enc?.m === 2 ? {m: 3, n: i, k: 0x20 + i - 1} : {m: 0, n: 16 + i, k: NO_CLICK});
-export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || [0, 1, 2].some(i => encOf(layout, i).m >= 2);
-
-// Mapa MIDI do plugin (XML da Neural DSP), feito da tela como ela está agora: vale para CC, nota e canal trocados
-// no editor. Só entram os controles com p; o canal do arquivo conta a partir de 0. '' se a tela não tiver mapa.
-export function midiMap(layout) {
-  if (!layout.map) return '';
-  const rows = layout.a.filter(o => o.p && o.k !== 'VISOR' && (o.m || 0) !== 2).flatMap(o => o.p.map(p => {
-    const type = o.k === 'SLIDER' ? 'cc_absolute' : o.m === 1 ? 'cc_toggle' : o.m === 3 ? 'cc_absolute' : 'note_toggle';
-    return `    <routing type="${type}" target="${p}" midiChannel="${layout.ch - 1}" data1="${o.n}" data2="0" value="0.0" enabled="1"/>\n`;
-  }));
-  return rows.length ? `<?xml version="1.0" encoding="UTF-8"?>\n\n<midi>\n  <routings>\n${rows.join('')}  </routings>\n</midi>\n` : '';
+export function encOf(layout, i) {
+  const e = i === 0 ? layout.enc || ENC_DEFAULT : layout.encs?.[i - 1]
+    || (layout.enc?.m === 2 ? {m: 3, n: i, k: 0x20 + i - 1} : {m: 0, n: 16 + i, k: NO_CLICK});
+  const {k = NO_CLICK, ...x} = e;
+  return {...x, r: {m: 0, n: 61, ...e.r}, l: {m: 0, n: 60, ...e.l}, c: e.c ? {...e.c} : {m: e.m === 2 || e.m === 3 ? 2 : 0, n: k}};
 }
-// A placa não guarda o mapa: numa tela lida dela, ele volta pelo nome da tela e pelo CC ou nota de cada controle.
-export function restoreMap(layout) {
-  const p = PRESETS.find(x => x.map && ascii(x.name) === layout.name);
-  if (!p) return layout;
-  layout.plug = 1; layout.map = p.map;
-  for (const o of layout.a) { const s = p.a.find(x => x.k === o.k && x.n === o.n); if (s) o.p = s.p; }
-  return layout;
+export const usesMackie = layout => layout.a.some(o => o.m === 2 || o.k === 'VISOR') || [0, 1, 2].some(i => {
+  const e = encOf(layout, i);
+  return e.m >= 2 && e.m <= 4 || e.m === 5 && (e.r.m === 2 || e.l.m === 2) || e.c.n < NO_CLICK && e.c.m === 2;
+});
+// Linhas do protocolo para um encoder (E e EX) e se elas pedem o firmware novo
+const ownCh = (layout, o) => o.m !== 2 && o.ch && o.ch !== layout.ch ? o.ch : 0;
+function encLines(layout, i) {
+  const e = encOf(layout, i), split = e.m === 5, turn = split ? e.r : e;
+  const v = [e.c.m || 0, ownCh(layout, e.c), split ? e.r.m : 0, split || e.m < 2 ? (turn.ch && turn.ch !== layout.ch ? turn.ch : 0) : 0, split ? e.l.m : 0, split ? e.l.n : 0, split ? ownCh(layout, e.l) : 0];
+  const off = e.c.n >= NO_CLICK, fresh = e.m > 3 || v[3] > 0 || !off && (v[1] > 0 || v[0] !== (e.m === 2 || e.m === 3 ? 2 : 0));
+  return {lines: [`E${i ? i + 1 : ''} ${e.m} ${turn.n} ${off ? NO_CLICK : e.c.n}`, `EX ${i + 1} ${v.join(' ')}`], fresh};
 }
 
 // Tamanho da tela conforme a orientação.
@@ -235,10 +236,11 @@ export const viewDims = layout => layout.o === 'P' ? [240, 376] : [444, 240];
 // Gira a tela 90 graus: o que estava embaixo vai para a direita, e os sliders deitados ficam em pé
 // (esquerda→direita vira baixo→cima, então o valor continua crescendo no mesmo sentido).
 export function rotate(layout) {
-  const toP = layout.o !== 'P';
+  // visor girado volta a escrever deitado se a virada da tela o deixar mais largo que alto
+  const toP = layout.o !== 'P', flat = c => c.k === 'VISOR' && c.m === 1 && c.h > c.w ? {m: 0} : {};
   return {...layout, o: toP ? 'P' : 'L', a: layout.a.map(c => toP
-    ? {...c, x: c.y, y: 320 - c.x - c.w, w: c.h, h: c.w}
-    : {...c, x: 320 - c.y - c.h, y: c.x, w: c.h, h: c.w})};
+    ? {...c, x: c.y, y: 320 - c.x - c.w, w: c.h, h: c.w, ...flat(c)}
+    : {...c, x: 320 - c.y - c.h, y: c.x, w: c.h, h: c.w, ...flat(c)})};
 }
 
 // Rótulos só com letras sem acento: a fonte da placa não tem acentos.
@@ -332,11 +334,14 @@ export function previewSVG(layout, label = T('Prévia da tela'), {active = -1} =
       for (let k = 0; k < t.borderW; k++)
         body.push(`<rect x="${px + k + 0.5}" y="${py + k + 0.5}" width="${pw - 2 * k - 1}" height="${ph - 2 * k - 1}" rx="${Math.max(0, r - k)}" fill="none" stroke="${st.border}"/>`);
       let text = o.n >= 1 && o.n <= 8 ? SAMPLE_NAMES[o.n - 1] : '12.3';
-      const caption = o.l && ph >= 50, cy = py + ph / 2 + (caption ? 7 : 0);
-      const big = ph >= 30 && text.length * 14 <= pw - 8, mid = !big && text.length * 7 <= pw - 4, size = big ? 22 : mid ? 13 : 9;
-      if (!big && !mid) text = text.slice(0, Math.max(1, Math.floor((pw - 2) / 6)));   // a fonte pequena da placa tem 6 px por letra
-      if (caption) body.push(`<text x="${px + pw / 2}" y="${py + 4}" fill="${t.trackText}" opacity=".65" font-size="12" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="hanging">${esc(o.l)}</text>`);
-      body.push(`<text x="${px + pw / 2}" y="${cy}" fill="${o.c ? st.fill[0] : t.trackText}" font-size="${size}" font-weight="600" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`);
+      // girado: o texto usa a caixa com largura e altura trocadas, e o desenho gira junto
+      const rot = o.m === 1, tw = rot ? ph : pw, th = rot ? pw : ph, tx = rot ? 0 : px, ty = rot ? 0 : py;
+      const caption = o.l && th >= 50, cy = ty + th / 2 + (caption ? 7 : 0);
+      const big = th >= 30 && text.length * 14 <= tw - 8, mid = !big && text.length * 7 <= tw - 4, size = big ? 22 : mid ? 13 : 9;
+      if (!big && !mid) text = text.slice(0, Math.max(1, Math.floor((tw - 2) / 6)));   // a fonte pequena da placa tem 6 px por letra
+      if (rot) body.push(`<g transform="translate(${px} ${py + ph}) rotate(-90)">`);
+      if (caption) body.push(`<text x="${tx + tw / 2}" y="${ty + 4}" fill="${t.trackText}" opacity=".65" font-size="12" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="hanging">${esc(o.l)}</text>`);
+      body.push(`<text x="${tx + tw / 2}" y="${cy}" fill="${o.c ? st.fill[0] : t.trackText}" font-size="${size}" font-weight="600" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>${rot ? '</g>' : ''}`);
       return;
     }
     const pad = o.k === 'PAD', on = pad && i === active, st = styleOf(t, o.c || 0);
@@ -460,6 +465,15 @@ export class Board {
       if (l.startsWith('NOME ')) { layout.name = l.slice(5); continue; }
       const en2 = l.match(/^E([23]) (\d+) (\d+) (\d+)$/);
       if (en2) { (layout.encs ||= [])[en2[1] - 2] = {m: +en2[2], n: +en2[3], k: +en2[4]}; continue; }
+      const ex = l.match(/^EX ([123]) (.*)$/);
+      if (ex) {
+        const e = ex[1] === '1' ? layout.enc : layout.encs?.[ex[1] - 2], [cm, cc, tm, tc, lm, ln, lc] = ex[2].split(' ').map(Number);
+        if (!e) continue;
+        e.c = {m: cm, n: e.k, ...(cc && {ch: cc})};
+        if (e.m === 5) { e.r = {m: tm, n: e.n, ...(tc && {ch: tc})}; e.l = {m: lm, n: ln, ...(lc && {ch: lc})}; } else if (tc) e.ch = tc;
+        continue;
+      }
+      if (l.startsWith('K ')) { const o = layout.a[layout.a.length - 1]; if (o && +l.slice(2)) o.ch = +l.slice(2); continue; }
       const m = l.match(/^([CTOPSVNE]) (.*)$/);
       if (!m) continue;
       if (m[1] === 'N') { layout.slot = +m[2]; continue; }
@@ -476,13 +490,19 @@ export class Board {
   // slot: 0 a 7, ou undefined para a tela em uso
   async sendLayout(layout, slot) {
     this.needNew();
+    const encs = (this.encoders > 1 ? [0, 1, 2] : [0]).map(i => encLines(layout, i));
+    if (encs.some(e => e.fresh) || layout.a.some(o => ownCh(layout, o))) {   // funções que a placa antiga ignoraria sem avisar
+      this.lines = [];
+      await this.send('PLACA');
+      const r = await this.waitLine(l => l.startsWith('PLACA '), 1500);
+      if (!(+(r || '').split(' ')[4] >= 2)) throw new Error(T('Esta tela usa funções novas dos encoders ou controles em canais diferentes, e a Crab Touch está com uma versão antiga do programa interno. Atualize a placa para enviar.'));
+    }
     this.lines = [];
-    const e = layout.enc || ENC_DEFAULT;
     const out = ['SET', ...(slot === undefined ? [] : ['N ' + slot]), 'NOME ' + (ascii(layout.name || '') || ascii(T('Minha tela'))),
-      'C ' + layout.ch, 'T ' + Math.max(0, THEMES.indexOf(themeOf(layout))), 'O ' + (layout.o === 'P' ? 'P' : 'L'), `E ${e.m} ${e.n} ${e.k}`,
-      ...(this.encoders > 1 ? [1, 2].map(i => { const x = encOf(layout, i); return `E${i + 1} ${x.m} ${x.n} ${x.k}`; }) : []),
-      ...layout.a.map(o =>
-      `${{PAD: 'P', SLIDER: 'S', VISOR: 'V'}[o.k]} ${Math.round(o.x)} ${Math.round(o.y)} ${Math.round(o.w)} ${Math.round(o.h)} ${o.n} ${o.c || 0} ${iconIndex(o.i)} ${o.m || 0} ${ascii(o.l)}`), 'END'];
+      'C ' + layout.ch, 'T ' + Math.max(0, THEMES.indexOf(themeOf(layout))), 'O ' + (layout.o === 'P' ? 'P' : 'L'),
+      ...encs.flatMap(e => e.lines),
+      ...layout.a.flatMap(o => [
+      `${{PAD: 'P', SLIDER: 'S', VISOR: 'V'}[o.k]} ${Math.round(o.x)} ${Math.round(o.y)} ${Math.round(o.w)} ${Math.round(o.h)} ${o.n} ${o.c || 0} ${iconIndex(o.i)} ${o.m || 0} ${ascii(o.l)}`, ...(ownCh(layout, o) ? ['K ' + ownCh(layout, o)] : [])]), 'END'];
     for (const l of out) {                 // linha a linha, para não encher o buffer da placa
       await this.send(l);
       await new Promise(r => setTimeout(r, 15));
