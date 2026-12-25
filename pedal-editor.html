@@ -4,7 +4,7 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=5db221e1"></script>
+<script src="i18n-en.js?v=990ac2cf"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,9 +152,9 @@ const pct = v => Math.round(v * 100) + '%', dB = v => (v > 0 ? '+' : '') + Math.
 const NIVEIS = [['entrada', 'Ganho de entrada', -20, 30, 1, dB], ['saida', 'Volume de saída', -40, 12, 1, dB]];
 const EFEITOS = [
   ['gate', 'Noise gate', [['gateLimiar', 'Limiar', -90, -30, 1, dB]], 'Suba o limiar até o chiado sumir com as cordas paradas.'],
-  ['chorus', 'Chorus', [['chorusVel', 'Velocidade', .1, 5, .1, v => v.toFixed(1) + ' Hz'], ['chorusProf', 'Profundidade', 0, 1, .01, pct], ['chorusMix', 'Mistura', 0, 1, .01, pct]]],
+  ['chorus', 'Chorus', [['chorusVel', 'Velocidade', .1, 5, .1, v => v.toFixed(1) + ' Hz'], ['chorusProf', 'Profundidade', 0, 1, .01, pct], ['chorusDetune', 'Detune', 0, 20, 1, v => t('{0} centésimos', Math.round(v))], ['chorusMix', 'Mistura', 0, 1, .01, pct]]],
   ['delay', 'Delay', [['delayTempo', 'Tempo', 20, 1200, 10, v => Math.round(v) + ' ms'], ['delayRep', 'Repetições', 0, .9, .01, pct], ['delayMix', 'Mistura', 0, 1, .01, pct]]],
-  ['reverb', 'Reverb', [['reverbDur', 'Duração', .2, 6, .1, v => v.toFixed(1) + ' s'], ['reverbBrilho', 'Brilho', 0, 1, .01, pct], ['reverbMix', 'Mistura', 0, 1, .01, pct]]],
+  ['reverb', 'Reverb', [['reverbDur', 'Duração', .2, 6, .1, v => v.toFixed(1) + ' s'], ['reverbBrilho', 'Brilho', 0, 1, .01, pct], ['reverbInt', 'Intensidade', 0, 1, .01, pct], ['reverbMix', 'Mistura', 0, 1, .01, pct]]],
 ];
 const $ = id => document.getElementById(id), demo = new URLSearchParams(location.search).has('demo');
 const CHAVE = 'pedaleira-ajustes' + (demo ? '-demo' : '');
@@ -186,33 +186,50 @@ for (const [id, nome, lista, dica] of EFEITOS) {
   if (dica) s.insertAdjacentHTML('beforeend', `<p class="dica">${t(dica)}</p>`);
   $('efeitos').append(s);
 }
-// Tipos de reverb: a lista vem da placa. Firmware antigo não manda, e a escolha não aparece.
-const DICAS_REVERB = {
-  'Câmara': 'Tamanho médio, densa e neutra.',
-  'Sala': 'Curto e natural. Experimente a duração entre 0,4 e 0,8 s.',
-  'Plate': 'Denso e brilhante desde o ataque.',
-  'Hall': 'Grande e lento. Experimente a duração entre 2 e 4 s.',
-  'Modulado': 'A cauda ondula, para sons mais ambientes.',
-  'Shimmer': 'A cauda soa uma oitava acima. Experimente a duração acima de 3 s.',
-};
-const tipos = document.createElement('div'), dicaTipo = document.createElement('p');
-tipos.className = 'modelos'; tipos.setAttribute('role', 'group'); tipos.setAttribute('aria-label', t('Tipo de reverb'));
-dicaTipo.className = 'dica';
-tipos.hidden = dicaTipo.hidden = true;
-chaves.reverb.parentElement.after(tipos, dicaTipo);
+// Tipos de chorus e de reverb: a lista vem da placa. Firmware antigo não manda, e a escolha não aparece.
+const TIPOS = [
+  ['chorus', 'choruses', 'chorusTipo', 'Tipo de chorus', {
+    'Clássico': 'Uma voz de cada lado.',
+    'Três vozes': 'Três vozes ondulam na esquerda, no centro e na direita. O detune soma uma voz um pouco acima e outra um pouco abaixo da nota: entre 5 e 10 já dá profundidade. Ouça em estéreo.',
+  }],
+  ['reverb', 'reverbs', 'reverbTipo', 'Tipo de reverb', {
+    'Câmara': 'Tamanho médio, densa e neutra.',
+    'Sala': 'Curto e natural. Experimente a duração entre 0,4 e 0,8 s.',
+    'Plate': 'Denso e brilhante desde o ataque.',
+    'Hall': 'Grande e lento. Experimente a duração entre 2 e 4 s.',
+    'Modulado': 'A cauda ondula, para sons mais ambientes.',
+    'Shimmer': 'A cauda soa uma oitava acima. Experimente a duração acima de 3 s.',
+  }],
+].map(([efeito, lista, campo, rotulo, dicas]) => {
+  const grupo = document.createElement('div'), dica = document.createElement('p');
+  grupo.className = 'modelos'; grupo.setAttribute('role', 'group'); grupo.setAttribute('aria-label', t(rotulo));
+  dica.className = 'dica';
+  grupo.hidden = dica.hidden = true;
+  chaves[efeito].parentElement.after(grupo, dica);
+  return { lista, campo, dicas, grupo, dica };
+});
 function mostrarTipos() {
-  const lista = estado.reverbs || [];
-  tipos.hidden = dicaTipo.hidden = !lista.length;
-  if (tipos.children.length !== lista.length)
-    tipos.replaceChildren(...lista.map((n, i) => {
-      const b = document.createElement('button');
-      b.className = 'btn ghost';
-      b.textContent = t(n);
-      b.onclick = () => mandar('reverbTipo', i, true);
-      return b;
-    }));
-  [...tipos.children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado.reverbTipo));
-  dicaTipo.textContent = t(DICAS_REVERB[lista[estado.reverbTipo]] || '');
+  for (const { lista, campo, dicas, grupo, dica } of TIPOS) {
+    const nomes = estado[lista] || [];
+    grupo.hidden = dica.hidden = !nomes.length;
+    if (grupo.children.length !== nomes.length)
+      grupo.replaceChildren(...nomes.map((n, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost';
+        b.textContent = t(n);
+        b.onclick = () => mandar(campo, i, true);
+        return b;
+      }));
+    [...grupo.children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado[campo]));
+    dica.textContent = t(dicas[nomes[estado[campo]]] || '');
+  }
+  // o detune só existe no chorus de três vozes
+  // a intensidade só existe em dois reverbs, e o nome diz o que ela muda em cada um
+  const usos = { 'Modulado': 'Ondulação', 'Shimmer': 'Oitava' }, uso = usos[(estado.reverbs || [])[estado.reverbTipo]];
+  const li = campos.reverbInt.i.parentElement;
+  li.hidden = !uso || !Number.isFinite(estado.reverbInt);
+  if (uso) li.querySelector('label span').textContent = t(uso);
+  campos.chorusDetune.i.parentElement.hidden = (estado.choruses || [])[estado.chorusTipo] !== 'Três vozes';
 }
 function pintar(b, v) { b.setAttribute('aria-pressed', !!v); if (b !== $('mudo')) b.textContent = t(v ? 'Ligado' : 'Desligado'); }
 $('amp').onclick = () => mandar('amp', estado.amp ? 0 : 1, true);
@@ -444,7 +461,7 @@ async function ler() {
   try { leitor.releaseLock(); } catch {}
 }
 // ?demo: testa a página sem a placa
-const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], reverbs: ['Câmara', 'Sala', 'Plate', 'Hall', 'Modulado', 'Shimmer'], reverbTipo: 0, ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
+const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], choruses: ['Clássico', 'Três vozes'], chorusTipo: 0, chorusDetune: 7, reverbs: ['Câmara', 'Sala', 'Plate', 'Hall', 'Modulado', 'Shimmer'], reverbTipo: 0, reverbInt: .5, ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
 window.recebidos = [];
 const eco = () => linha('@estado ' + JSON.stringify(falso));
 function simular(s) {
