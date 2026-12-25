@@ -4,7 +4,7 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=b37651ea"></script>
+<script src="i18n-en.js?v=5db221e1"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +186,34 @@ for (const [id, nome, lista, dica] of EFEITOS) {
   if (dica) s.insertAdjacentHTML('beforeend', `<p class="dica">${t(dica)}</p>`);
   $('efeitos').append(s);
 }
+// Tipos de reverb: a lista vem da placa. Firmware antigo não manda, e a escolha não aparece.
+const DICAS_REVERB = {
+  'Câmara': 'Tamanho médio, densa e neutra.',
+  'Sala': 'Curto e natural. Experimente a duração entre 0,4 e 0,8 s.',
+  'Plate': 'Denso e brilhante desde o ataque.',
+  'Hall': 'Grande e lento. Experimente a duração entre 2 e 4 s.',
+  'Modulado': 'A cauda ondula, para sons mais ambientes.',
+  'Shimmer': 'A cauda soa uma oitava acima. Experimente a duração acima de 3 s.',
+};
+const tipos = document.createElement('div'), dicaTipo = document.createElement('p');
+tipos.className = 'modelos'; tipos.setAttribute('role', 'group'); tipos.setAttribute('aria-label', t('Tipo de reverb'));
+dicaTipo.className = 'dica';
+tipos.hidden = dicaTipo.hidden = true;
+chaves.reverb.parentElement.after(tipos, dicaTipo);
+function mostrarTipos() {
+  const lista = estado.reverbs || [];
+  tipos.hidden = dicaTipo.hidden = !lista.length;
+  if (tipos.children.length !== lista.length)
+    tipos.replaceChildren(...lista.map((n, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn ghost';
+      b.textContent = t(n);
+      b.onclick = () => mandar('reverbTipo', i, true);
+      return b;
+    }));
+  [...tipos.children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado.reverbTipo));
+  dicaTipo.textContent = t(DICAS_REVERB[lista[estado.reverbTipo]] || '');
+}
 function pintar(b, v) { b.setAttribute('aria-pressed', !!v); if (b !== $('mudo')) b.textContent = t(v ? 'Ligado' : 'Desligado'); }
 $('amp').onclick = () => mandar('amp', estado.amp ? 0 : 1, true);
 $('mudo').onclick = () => mandar('mudo', estado.mudo ? 0 : 1, true);
@@ -308,6 +336,7 @@ function mostrar() {
   pintar($('mudo'), estado.mudo);
   for (const k in campos) if (document.activeElement !== campos[k].i || !campos[k].i.matches(':active')) campos[k].mostrar(estado[k]);
   for (const k in chaves) pintar(chaves[k], estado[k]);
+  mostrarTipos();
   campos.delayTempo.i.max = estado.delayMax;
   if ($('irs').children.length !== estado.irs.length + 1) {
     $('irs').replaceChildren(...[t('Sem caixa'), ...estado.irs].map((n, i) => {
@@ -415,7 +444,7 @@ async function ler() {
   try { leitor.releaseLock(); } catch {}
 }
 // ?demo: testa a página sem a placa
-const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
+const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], reverbs: ['Câmara', 'Sala', 'Plate', 'Hall', 'Modulado', 'Shimmer'], reverbTipo: 0, ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
 window.recebidos = [];
 const eco = () => linha('@estado ' + JSON.stringify(falso));
 function simular(s) {
