@@ -4,7 +4,7 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=990ac2cf"></script>
+<script src="i18n-en.js?v=34e012aa"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,37 +14,203 @@
 <title>Editor da pedaleira de estudo</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Presets, amplificadores e efeitos da pedaleira de estudo, pelo cabo USB, direto no navegador.">
+<script>
+// Celular: tela de toque estreita, ou baixa quando deitada. Decide uma vez, na entrada; ?celular mostra essa versão no computador.
+if (new URLSearchParams(location.search).has('celular') || matchMedia('(pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:500px)').matches) document.documentElement.classList.add('celular');
+</script>
 <style>
-main.pe{--fraca:var(--mute);--linha:var(--line);--acento:var(--ac);--alerta:var(--ac);--trilho:var(--bg2);--tinta:var(--fg);}
-body.wide main.pe{max-width:1128px;margin:auto;padding:28px 24px 72px}
-.pe h1{margin:0}.pe h2{font-size:1.1rem;margin:0}.pe h3{font-size:1rem;margin:0 0 8px}
-.pe .abre{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.pe .acoes{display:flex;flex-wrap:wrap;gap:10px}
+/* Mesa: a parte de cima é grafite nos dois modos, como as capas do site. O painel de baixo segue o sistema. */
 .pe .btn{min-height:44px;padding:8px 18px}
-.pe .btn[aria-pressed=true]{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
-.pe .placa{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
-.pe input:focus-visible,.pe select:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
-#aviso{margin:0 0 16px;min-height:1.5em;color:var(--fraca)}#aviso.erro{color:var(--alerta);font-weight:600}
-.topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:16px}
-.efeitos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.modelos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.linha{margin-top:12px}.linha label{display:flex;justify-content:space-between;gap:8px}
-output{font-variant-numeric:tabular-nums;color:var(--fraca)}
-input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acento)}
-.medidor{margin-top:8px}.medidor div:first-child{display:flex;justify-content:space-between}
-.barra{position:relative;height:16px;background:var(--trilho);border-radius:4px;overflow:hidden}
-.barra i{position:absolute;inset:0 auto 0 0;width:0;background:var(--acento)}
-.barra.alta i{background:var(--alerta)}
-.barra b{position:absolute;top:0;bottom:0;left:80%;width:15%;border:2px dashed var(--tinta);border-width:0 2px}
-.dica{font-size:.9rem;color:var(--fraca);margin:6px 0 0}
-#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#presets button{text-align:left;overflow-wrap:anywhere}
-#lista-presets{margin-bottom:16px}
-.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
-.form label{display:block}.form select,.form input[type=text]{font:inherit;min-height:44px;padding:8px;border-radius:8px;border:2px solid var(--fraca);background:var(--card);color:var(--fg);max-width:100%}
-fieldset{border:0;margin:0;padding:0;min-width:0}
+.pe .btn[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stage .btn[aria-pressed=true]{color:var(--stage)}
+.pe h2,.pe h3{margin:0}
+.pe output{font-variant-numeric:tabular-nums}
+.pe :is(input,select,button,summary,a,h2):focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.pe h2:focus:not(:focus-visible){outline:none}
+.dica{color:var(--mute);font-size:15px;margin:0;max-width:78ch}
+
+/* antes de conectar */
+#entrada{padding:clamp(36px,7vw,76px) var(--gut);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px;align-items:center}
+#entrada h1{font-size:clamp(30px,5vw,46px);margin:0 0 12px}
+#entrada ol{margin:0 0 28px;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}
+#entrada li{counter-increment:n;display:flex;gap:14px}
+#entrada li::before{content:counter(n);flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--mute);display:grid;place-items:center;font-weight:600;font-size:15px}
+#entrada>svg{width:min(100%,250px);justify-self:center;filter:drop-shadow(0 28px 26px rgba(0,0,0,.5))}
+#ver{display:inline-flex;align-items:center}
+#recado{min-height:1.55em;margin:18px 0 14px;color:var(--mute)}
+#recado.erro,#aviso.erro,.recado{color:var(--ac2);font-weight:600}
+@media(max-width:700px){#entrada{grid-template-columns:1fr}#entrada>svg{display:none}}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* mesa */
+#mesa{padding:16px var(--gut) 16px;display:grid;gap:15px}
+.fila{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+#mesa h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#aviso{margin:0;min-height:1.55em;color:var(--mute);font-size:15px;flex:1 1 260px}
+#aviso button,#sinal button{all:unset;cursor:pointer;margin-left:10px;padding:4px 0;color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#sinal{margin:0;min-height:1.55em;font-size:15px;color:var(--mute)}
+#teclas{margin:0;font-size:14px;color:var(--mute);display:none}#cadeia:focus-within:has(:focus-visible)+.fila #teclas{display:block}
+.so-voz{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#sinal.alerta{color:var(--fg)}
+#sinal.alerta::before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:9px;border-radius:50%;background:var(--fg);color:var(--stage);font-weight:700;font-size:14px;line-height:1}
+.seta{display:inline-flex;align-items:center;gap:8px}.seta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu-mais{position:relative}#mais svg{display:none}
+.menu-mais>div{position:absolute;right:0;top:calc(100% + 6px);z-index:5;display:grid;min-width:210px;padding:6px;border-radius:8px;background:var(--stage-fg);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.menu-mais>div button{all:unset;cursor:pointer;padding:11px 12px;border-radius:5px;color:#15181c}
+.menu-mais>div button:hover{background:#d8dde2}.menu-mais>div button:focus-visible{outline:3px solid #15181c;outline-offset:-3px}
+.menu-mais>div button[disabled]{opacity:.45;cursor:not-allowed}
+#presets{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+#presets button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:5px 12px;border-radius:6px;display:flex;gap:9px;align-items:center;font-size:15px;line-height:1.2;color:var(--fg);background:rgba(0,0,0,.24);border:1px solid transparent}
+#presets button b{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+#presets button span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#presets button:hover{border-color:var(--mute)}
+#presets button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+#presets button.vazio{color:var(--mute);background:none;border:1px dashed #858e99}
+#presets button[aria-pressed=true]{background:var(--stage-fg);color:var(--stage);font-weight:600}
+#presets button[aria-pressed=true] b{color:var(--stage)}
+#nomeAtual{display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline}
+#atual{font-size:clamp(24px,3.4vw,34px);line-height:1.15;overflow-wrap:anywhere}
+#alterado{color:var(--mute);font-size:15px}
+#alterado.sim{color:var(--fg)}
+#alterado.sim::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px;vertical-align:1px}
+
+/* a cadeia: cada efeito é um pedal, na ordem do som */
+#cadeia{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:62px repeat(2,minmax(0,1fr)) minmax(0,1.2fr) repeat(6,minmax(0,1fr)) 62px;gap:14px}
+.no{position:relative;display:grid;grid-template-rows:1fr;min-width:0}
+.no::before{content:"";position:absolute;top:50px;left:-14px;width:14px;height:5px;background:#0b0c0e;box-shadow:inset 0 1px 0 #555c66}
+.no:first-child::before{display:none}
+.corpo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;height:100%;padding:8px 8px 56px;border-radius:9px;color:var(--stage-mute);background:linear-gradient(#383d45,#23272d 16%,#1b1e23);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #0c0e10,0 12px 14px -6px rgba(0,0,0,.6)}
+.corpo svg{display:block;width:100%;height:42px;border-radius:4px;background:#0e1013;color:#77808b;margin-bottom:5px}
+.corpo b,.corpo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.corpo b{font-size:14px;font-weight:600;line-height:1.3}
+.corpo small{font-size:12.5px;line-height:1.35}
+.no.liga .corpo{color:#15181c;background:linear-gradient(#f0f3f5,#cfd5da 16%,#b3bbc2)}
+.no.liga .corpo small{color:#33393f}
+.no.liga .corpo svg{color:#ff8a70}
+.corpo:hover{filter:brightness(1.08)}
+.no.aqui::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:4px;border-radius:2px;background:#ff7457}
+#cadeia .corpo:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pisar{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:0 0 9px 9px}
+.pisar::before{content:"";width:9px;height:9px;border-radius:50%;background:#0b0c0e;box-shadow:inset 0 0 0 1px #59616b}
+.pisar::after{content:"";width:30px;height:30px;margin-right:18px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff,#c3c9cf 45%,#8b939b);box-shadow:0 0 0 3px #6d757e,0 2px 3px 3px rgba(0,0,0,.35)}
+.pisar:active::after{transform:translateY(1px);filter:brightness(.88)}
+.pisar[aria-pressed=true]::before{background:#ff5433;box-shadow:0 0 0 2px rgba(255,84,51,.35),0 0 9px 2px #ff5433}
+#cadeia .pisar:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+#cadeia .liga .pisar:focus-visible{outline-color:#15181c}
+.junto{position:absolute;left:0;right:0;bottom:17px;text-align:center;font-size:12.5px;color:#77808b;pointer-events:none}
+.liga .junto{color:#33393f}
+.corpo .breve{display:none}
+/* pontas do cabo: nível da guitarra e da saída */
+.ponta .corpo{padding:8px 4px;background:none;box-shadow:none;align-items:center;color:var(--stage-fg)}
+.vu{position:relative;flex:1;min-height:64px;width:18px;border-radius:3px;background:#0b0c0e;overflow:hidden;margin-bottom:5px}
+.vu i{position:absolute;inset:auto 0 0;height:0;background:#aeb7c1}
+.vu.alta i{background:#ff5433}
+
+/* painel do que está escolhido */
+#paineis{padding:20px var(--gut) 60px}
+.painel{display:grid;gap:14px}
+.painel>.cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.painel h2{font-size:26px;border-radius:4px}
+.chave{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:10px;font-weight:600;border-radius:6px}
+.chave::before{content:"";width:46px;height:26px;border-radius:13px;background:radial-gradient(circle at 13px 50%,var(--card) 9px,transparent 9.6px),color-mix(in srgb,var(--fg) 55%,transparent)}
+.chave[aria-pressed=true]::before{background:radial-gradient(circle at 33px 50%,var(--card) 9px,transparent 9.6px),var(--ac)}
+.tipo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-left:12px}
+.tipo>span{color:var(--mute)}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px 44px;align-items:start}
+.visor{display:block;width:100%;height:170px;border-radius:8px;background:#0e1013;color:#77808b}
+.visor.liga{color:#ff8a70}
+@media(max-width:860px){.duas{grid-template-columns:1fr}.visor{display:none}.tipo{margin-left:0}}
+.modelos{display:flex;flex-wrap:wrap;gap:8px}
+.controles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px 36px}
+.linha label{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.linha output{font-weight:600}
+.linha p{margin:0;font-size:14px;line-height:1.4;color:var(--mute)}
+.pe input[type=range]{--t:color-mix(in srgb,var(--fg) 24%,transparent);appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;border-radius:6px}
+.pe input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--t) var(--a,0%),var(--ac) var(--a,0%) var(--b,0%),var(--t) var(--b,0%))}
+.pe input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--t) var(--a,0%),var(--ac) var(--a,0%) var(--b,0%),var(--t) var(--b,0%))}
+.pe input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--card);border:2px solid var(--fg)}
+.pe input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--fg)}
+/* no toque, régua com alvo mais alto */
+@media(pointer:coarse){.pe input[type=range]{height:44px}}
+.painel details{margin:18px 0 0;padding-top:12px}
+.painel details[open] summary{margin-bottom:14px}
+.painel summary{min-height:32px}
+.medidor>div:first-child{display:flex;justify-content:space-between;font-weight:500}
+.barra{position:relative;height:22px;margin:6px 0 8px;background:color-mix(in srgb,var(--fg) 14%,transparent);border-radius:4px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--fg) 62%,transparent)}
+.barra.alta i{background:var(--ac)}
+.barra b{position:absolute;top:0;bottom:0;left:80%;width:15%;border:2px solid var(--fg);border-width:0 2px}
+/* equalizador */
+#curva{display:block;width:100%;height:160px;background:#0e1013;border-radius:8px;color:#f3f5f7;touch-action:pan-y}
+#curva text{font:12px "Archivo",system-ui,sans-serif;fill:#a9b1bb}
+#curva .alca{cursor:grab;touch-action:none}#curva .alca:active{cursor:grabbing}
+#curva .alca text{fill:#15181c;font-weight:700;font-size:13px}
+.bandas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 30px}
+.bandas h3{font-size:16px;margin-bottom:6px}
+@media(max-width:820px){.bandas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.bandas{gap:18px 20px}}
+/* afinador */
+#visor{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:4px 32px;align-items:center}
+#nota{font-size:84px;font-weight:700;font-stretch:118%;line-height:1}#nota small{font-size:24px;font-weight:500;color:var(--mute)}
+#agulha{position:relative;height:56px;background:color-mix(in srgb,var(--fg) 12%,transparent);border-radius:6px}
+#agulha b{position:absolute;top:0;bottom:0;left:47%;width:6%;border:2px solid var(--fg);border-width:0 2px}
+#agulha i{position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--ac);transition:left .1s linear}
+#agulha.certa i{background:var(--ok)}#agulha.sem i{visibility:hidden}
+#acerto{font-size:20px;font-weight:600}#hz{color:var(--mute)}
+#p-afinador .tipo{margin:0}
+#cordas{display:flex;gap:8px;margin-top:18px}#cordas:empty{display:none}
+#cordas span{flex:1;max-width:72px;text-align:center;padding:7px 2px;border:1px solid var(--line);border-radius:6px;font-weight:600;color:var(--mute)}
+#cordas .vale{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){#agulha i{transition:none}}
+@media(max-width:560px){#visor{grid-template-columns:1fr}#nota{font-size:64px}}
+.campo label{display:block;font-weight:500;margin-bottom:4px}
+.pe :is(select,input[type=text]){font:inherit;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid var(--mute);background:var(--card);color:var(--fg);width:100%}
+.pe .curto{display:flex;align-items:center;gap:10px}.pe .curto select{width:auto}
+/* janelas */
+.pe dialog{width:min(100% - 32px,480px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:24px}
+.pe dialog::backdrop{background:rgba(10,12,14,.62)}
+.pe dialog h2{font-size:21px;margin-bottom:14px}
+.pe dialog form,.pe dialog .campos{display:grid;gap:14px}
+.pe dialog .acoes{margin-top:8px}
+.pe dialog hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.meus{display:grid;gap:8px}.meus .acoes{margin:0}
+#tomSobre{display:flex;gap:14px;align-items:center}#tomSobre a{font-weight:600}#tomFoto{width:88px;height:88px;object-fit:cover;border-radius:6px;flex:none}
+#tomAutor{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#tomAvatar{width:24px;height:24px;border-radius:50%;object-fit:cover}
+#tomTexto{white-space:pre-line;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin-top:8px}
+/* logos oficiais da TONE3000: não mude as cores nem a proporção */
+.t3k{height:20px;width:auto;flex:none}.btn .t3k{height:15px;margin-left:8px;vertical-align:-2px}
+#tomDupla{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:16px}#tomDupla .t3k{height:28px}
+#tomDupla .casa{display:flex;gap:8px;align-items:center;font-weight:700}#tomDupla .casa svg{width:34px;height:34px}
+.origem{display:flex;gap:12px;align-items:center}.origem .foto{width:64px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+.origem .de{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px;font-size:15px}
+#tomMarca{margin-top:16px}
+.recado:empty{display:none}.recado{margin:0;color:var(--ac)}
+
+@media(min-width:941px) and (max-width:1160px),(max-width:600px){.corpo .longo{display:none}.corpo .breve{display:inline}}
+@media(max-width:940px){
+  #cadeia{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .no:nth-child(7)::before{display:none}
+  .no.aqui::after{bottom:-9px}
+}
+@media(max-width:600px){
+  #cadeia{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+  .no::before{left:-8px;width:8px;top:32px}
+  .no:nth-child(7)::before{display:block}.no:nth-child(4n+1)::before{display:none}
+  .corpo{padding:5px 5px 48px}.corpo svg{height:32px;margin-bottom:3px}.corpo b{font-size:13px;font-stretch:100%;letter-spacing:-.02em}.corpo small{font-size:12px}
+  .pisar{height:46px}.pisar::after{width:26px;height:26px}
+  #mesa{padding-top:10px;gap:12px}#cadeia{gap:16px 8px}
+  #presets{gap:6px}
+  #presets button{padding:4px 5px;gap:0;font-size:13px;letter-spacing:-.02em;flex-direction:column;justify-content:center;text-align:center}
+  #presets button.vazio b{display:none}
+  .stage .btn{padding:8px 11px;font-size:14px}.stage .acoes{gap:7px}
+  .seta span,#mais span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .barraPreset .acoes{gap:5px}#mais svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+  #atual{font-size:22px}#aviso{flex-basis:100%;font-size:14px}
+}
+@media(max-width:350px){#mesa,#paineis{padding-inline:12px}#presets button{font-size:12px}.barraPreset .btn{padding-inline:8px}.junto{display:none}}
 </style>
+<link rel="stylesheet" href="pedal-celular.css?v=e07cc665">
 </head>
 <body class="wide">
 <!--SPRITE-->
@@ -95,46 +261,124 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <!--/HEADER-->
 
 <main class="pe">
-<div class="abre"><h1>Editor da pedaleira</h1><div class="acoes"><a class="btn ghost" id="ver" href="?demo">Ver sem a pedaleira</a><button id="conectar" class="btn">Conectar pelo USB</button></div></div>
-<p class="lead">Escolha presets, amplificadores e efeitos no computador. As mudanças vão na hora para a pedaleira, pelo cabo USB. Use o Chrome ou o Edge.</p>
-<p id="aviso" role="status">Abaixe o volume do fone antes de conectar.</p>
-<fieldset id="tudo" disabled>
-<legend hidden>Controles da pedaleira</legend>
-<section class="placa" id="lista-presets" aria-labelledby="t-presets">
-  <div class="cab"><h2 id="t-presets">Presets</h2><span id="alterado"></span></div>
-  <div id="presets" role="group" aria-label="Escolher preset"></div>
-  <div class="form">
-    <div><label for="posicao">Posição</label><select id="posicao"></select></div>
-    <div><label for="nome">Nome</label><input type="text" id="nome" maxlength="24" autocomplete="off"></div>
-    <button id="salvar" class="btn">Salvar aqui</button>
-    <button class="btn ghost" id="renomear">Só renomear</button>
-    <button class="btn ghost" id="apagar">Apagar</button>
-    <button class="btn ghost" id="exportar">Exportar todos</button>
-    <button class="btn ghost" id="importar">Importar</button>
-    <input type="file" id="arquivo" accept=".json,application/json" hidden aria-label="Arquivo de presets">
-    <button class="btn ghost" id="antigos" hidden>Trazer meus ajustes de antes</button>
+<section id="entrada" class="stage">
+  <div>
+    <h1>Editor da pedaleira</h1>
+    <p class="lead">Monte o seu som no computador ou no celular Android e ouça cada mudança na hora.</p>
+    <ol>
+      <li>Abaixe o volume do fone.</li>
+      <li>Ligue a pedaleira no computador ou no celular com um cabo USB de dados.</li>
+      <li>Conecte e escolha a porta da pedaleira na lista.</li>
+    </ol>
+    <div class="acoes"><button id="conectar" class="btn">Conectar pelo USB</button><a class="btn ghost" id="ver" href="?demo">Ver sem a pedaleira</a></div>
+    <p id="recado" role="status"></p>
+    <p class="dica">Sem o editor, um toque no botão BOOT da pedaleira passa de preset, e segurar liga ou desliga o amplificador.</p>
   </div>
-  <p class="dica">Salvar guarda na pedaleira, com uma pausa curta no som. Nela, um toque no botão BOOT passa de preset, e segurar liga ou desliga o amplificador.</p>
+  <svg viewBox="0 0 260 280" aria-hidden="true"><use href="#pedal"/></svg>
 </section>
-<div class="topo">
-<section class="placa" aria-labelledby="t-amp">
-  <div class="cab"><h2 id="t-amp">Amplificador</h2><button class="btn ghost" id="amp" aria-pressed="false">Desligado</button></div>
-  <div class="modelos" id="modelos" role="group" aria-label="Modelo"></div>
-  <h3 id="t-ir">Caixa (IR)</h3>
-  <div class="modelos" id="irs" role="group" aria-labelledby="t-ir"></div>
-  <p class="dica" id="dica-ir"></p>
-  <div id="niveis"></div>
+
+<div id="tudo" hidden>
+<section id="mesa" class="stage" aria-label="Pedaleira">
+  <div class="fila">
+    <h1>Editor da pedaleira</h1><p id="aviso" role="status"></p>
+    <div class="acoes"><button class="btn ghost" id="afinar" aria-pressed="false">Afinador</button><button class="btn ghost mudo" aria-pressed="false">Mudo</button><button class="btn ghost" id="desconectar">Desconectar</button></div>
+  </div>
+  <div id="presets" role="toolbar" aria-label="Presets"></div>
+  <div class="fila barraPreset">
+    <div id="nomeAtual"><h2 id="atual"></h2><span id="alterado"></span></div>
+    <div class="acoes">
+      <button class="btn ghost seta" id="desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10L9 15M4 10H14A5 5 0 0 1 14 20H10"/></svg><span>Desfazer</span></button>
+      <button class="btn ghost seta" id="refazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L20 10L15 15M20 10H10A5 5 0 0 0 10 20H14"/></svg><span>Refazer</span></button>
+      <button class="btn ghost" id="comparar" aria-pressed="false">Ouvir o salvo</button>
+      <div class="menu-mais"><button class="btn ghost" id="mais" aria-expanded="false" aria-controls="menu"><span>Mais</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg></button><div id="menu" hidden><button id="salvarComo">Salvar como</button><button id="gerenciar">Gerenciar presets</button></div></div>
+      <button class="btn" id="salvar">Salvar</button>
+    </div>
+  </div>
+  <div id="cadeia" role="toolbar" aria-label="Efeitos, na ordem do som"></div>
+  <div class="fila"><p id="sinal"></p><p id="teclas" aria-hidden="true">Setas andam entre os pedais. Para baixo, a chave de ligar.</p></div>
+  <p id="falado" class="so-voz" role="status"></p>
 </section>
-<section class="placa" aria-labelledby="t-nivel">
-  <div class="cab"><h2 id="t-nivel">Níveis</h2><button class="btn ghost" id="mudo" aria-pressed="false">Mudo</button></div>
-  <div class="medidor"><div><span>Guitarra</span><output id="vE">–</output></div><div class="barra" id="bE"><i></i><b></b></div>
-  <p class="dica">Nos toques fortes, a barra deve chegar entre as duas marcas (−12 a −3 dB).</p></div>
-  <div class="medidor"><div><span>Saída</span><output id="vS">–</output></div><div class="barra" id="bS"><i></i></div></div>
-  <p class="dica" id="cpu">Processador: –</p>
-</section>
+<div id="paineis">
+  <section class="painel" id="p-guitarra" aria-labelledby="t-guitarra" hidden>
+    <div class="cab"><h2 id="t-guitarra">Guitarra</h2></div>
+    <div class="medidor"><div><span>Nível que chega</span><output id="vE">–</output></div><div class="barra" id="bE"><i></i><b></b></div></div>
+    <p class="dica">Toque forte: a barra deve parar entre as duas marcas. Se passar, abaixe um pouco o volume da guitarra.</p>
+  </section>
+  <section class="painel" id="p-amp" aria-labelledby="t-amp" hidden>
+    <div class="cab"><h2 id="t-amp">Amplificador</h2></div>
+    <div class="modelos" id="modelos" role="group" aria-label="Modelo"></div>
+    <div class="meus" data-tipo="m"></div>
+    <div class="controles" id="c-amp"></div>
+  </section>
+  <section class="painel" id="p-ir" aria-labelledby="t-ir" hidden>
+    <div class="cab"><h2 id="t-ir">Caixa</h2></div>
+    <div class="modelos" id="irs" role="group" aria-labelledby="t-ir"></div>
+    <p class="dica" id="dica-ir"></p>
+    <div class="meus" data-tipo="i"></div>
+  </section>
+  <section class="painel" id="p-saida" aria-labelledby="t-saida" hidden>
+    <div class="cab"><h2 id="t-saida">Saída</h2></div>
+    <div class="controles" id="c-saida">
+      <div class="medidor"><div><span>Nível que sai</span><output id="vS">–</output></div><div class="barra" id="bS"><i></i></div></div>
+    </div>
+    <details><summary>Detalhes técnicos</summary><p class="dica" id="cpu">Processador: –</p></details>
+  </section>
+  <section class="painel" id="p-afinador" aria-labelledby="t-afinar" hidden>
+    <div class="cab"><h2 id="t-afinar">Afinador</h2><div class="curto"><label for="la">Lá</label><select id="la"></select></div></div>
+    <div id="visor">
+      <div id="nota">–</div><div id="agulha" class="sem"><b></b><i></i></div>
+      <output id="hz">–</output><div id="acerto" role="status"></div>
+    </div>
+    <div id="cordas" aria-hidden="true"></div>
+    <p class="dica">Toque uma corda por vez. O afinador escuta o instrumento direto, antes dos efeitos, e funciona com o Mudo ligado.</p>
+  </section>
 </div>
-<div class="efeitos" id="efeitos"></div>
-</fieldset>
+
+<dialog id="d-salvar" aria-labelledby="t-salvar">
+  <h2 id="t-salvar">Salvar como</h2>
+  <form method="dialog">
+    <div class="campo"><label for="posicao">Posição</label><select id="posicao"></select></div>
+    <div class="campo"><label for="nome">Nome</label><input type="text" id="nome" maxlength="24" autocomplete="off"></div>
+    <p class="recado" role="alert"></p>
+    <div class="acoes"><button class="btn" id="salvarAqui">Salvar</button><button class="btn ghost fechar" type="button">Cancelar</button></div>
+  </form>
+</dialog>
+<dialog id="d-gerenciar" aria-labelledby="t-gerenciar">
+  <h2 id="t-gerenciar">Gerenciar presets</h2>
+  <div class="campos">
+    <div class="campo"><label for="gPosicao">Preset</label><select id="gPosicao"></select></div>
+    <div class="campo"><label for="gNome">Nome</label><input type="text" id="gNome" maxlength="24" autocomplete="off"></div>
+    <p class="recado" role="alert"></p>
+    <div class="acoes"><button class="btn ghost" id="renomear">Renomear</button><button class="btn ghost" id="apagar">Apagar</button></div>
+  </div>
+  <hr>
+  <p class="dica">Exporte para guardar uma cópia dos presets neste aparelho.</p>
+  <div class="acoes"><button class="btn ghost" id="exportar">Exportar todos</button><button class="btn ghost" id="importar">Importar</button><button class="btn ghost" id="antigos" hidden>Trazer meus ajustes de antes</button></div>
+  <input type="file" id="arquivo" accept=".json,application/json" hidden aria-label="Arquivo de presets">
+  <hr>
+  <div class="acoes"><button class="btn fechar">Pronto</button></div>
+</dialog>
+<dialog id="d-tom" aria-labelledby="t-tom">
+  <h2 id="t-tom"></h2>
+  <div id="tomParceria">
+    <div id="tomDupla"><span class="casa"><svg aria-hidden="true"><use href="#logo"/></svg>Crab Devices</span><img class="t3k" src="img/tone3000.svg" alt="TONE3000" width="210" height="32"></div>
+    <p>A Crab Devices se juntou à TONE3000 para dar acesso a uma enorme biblioteca de capturas Neural Amp Modeler (NAM) e IRs de equipamentos analógicos reais, criada por uma comunidade mundial de músicos.</p>
+    <p class="dica">A TONE3000 abre em uma janela e pede o seu e-mail para entrar.</p>
+  </div>
+  <p class="dica" id="tomEspera"></p>
+  <form method="dialog" id="tomFicha">
+    <div id="tomSobre"><img id="tomFoto" alt="" referrerpolicy="no-referrer"><div><a id="tomLink" target="_blank" rel="noopener"></a><p class="dica" id="tomAutor"></p></div></div>
+    <details id="tomDescricao"><summary>Sobre este som</summary><p class="dica" id="tomTexto"></p></details>
+    <div class="campo" id="tomQual"><label for="tomModelo">Captura</label><select id="tomModelo"></select></div>
+    <div class="campo"><label for="tomNome">Nome na pedaleira</label><input type="text" id="tomNome" maxlength="39" autocomplete="off"></div>
+  </form>
+  <p class="recado" role="alert"></p>
+  <div class="acoes"><button class="btn" type="button" id="tomSeguir">Continuar</button><button class="btn" id="tomPor" form="tomFicha">Pôr na pedaleira</button><button class="btn ghost" type="button" id="tomSair">Cancelar</button></div>
+  <p class="dica" id="tomMarca"><a href="https://www.tone3000.com" target="_blank" rel="noopener">Powered by TONE3000</a></p>
+</dialog>
+<input type="file" id="arquivoTom" hidden aria-label="Arquivo do computador">
+<dialog id="d-pergunta" aria-labelledby="t-pergunta"><h2 id="t-pergunta"></h2><div class="acoes" id="respostas"></div></dialog>
+</div>
 </main>
 
 <!--FOOTER-->
@@ -147,50 +391,188 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <!--/FOOTER-->
 
 <script>I18N.apply()</script>
+<script src="pedal-tons.js?v=cc3b42cb"></script>
 <script>
 const pct = v => Math.round(v * 100) + '%', dB = v => (v > 0 ? '+' : '') + Math.round(v) + ' dB';
-const NIVEIS = [['entrada', 'Ganho de entrada', -20, 30, 1, dB], ['saida', 'Volume de saída', -40, 12, 1, dB]];
-const EFEITOS = [
-  ['gate', 'Noise gate', [['gateLimiar', 'Limiar', -90, -30, 1, dB]], 'Suba o limiar até o chiado sumir com as cordas paradas.'],
-  ['chorus', 'Chorus', [['chorusVel', 'Velocidade', .1, 5, .1, v => v.toFixed(1) + ' Hz'], ['chorusProf', 'Profundidade', 0, 1, .01, pct], ['chorusDetune', 'Detune', 0, 20, 1, v => t('{0} centésimos', Math.round(v))], ['chorusMix', 'Mistura', 0, 1, .01, pct]]],
-  ['delay', 'Delay', [['delayTempo', 'Tempo', 20, 1200, 10, v => Math.round(v) + ' ms'], ['delayRep', 'Repetições', 0, .9, .01, pct], ['delayMix', 'Mistura', 0, 1, .01, pct]]],
-  ['reverb', 'Reverb', [['reverbDur', 'Duração', .2, 6, .1, v => v.toFixed(1) + ' s'], ['reverbBrilho', 'Brilho', 0, 1, .01, pct], ['reverbInt', 'Intensidade', 0, 1, .01, pct], ['reverbMix', 'Mistura', 0, 1, .01, pct]]],
-];
+const ms = v => Math.round(v) + ' ms', hz = v => v < 1000 ? Math.round(v) + ' Hz' : (v / 1000).toFixed(1) + ' kHz', dB1 = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
 const $ = id => document.getElementById(id), demo = new URLSearchParams(location.search).has('demo');
 const CHAVE = 'pedaleira-ajustes' + (demo ? '-demo' : '');
-let porta, leitor, escritor, estado = null, ligado = false, primeira = true;
-const campos = {}, chaves = {};
+// No resto do site estas palavras têm outro sentido: caixa de bateria, sinal de mais e direção
+const SO_AQUI = I18N.lang === 'en' ? { 'Caixa': 'Cab', 'Mais': 'More', 'Baixo': 'Bass' } : {}, aqui = s => SO_AQUI[s] || t(s);
+const novo = (tag, classe, html) => { const e = document.createElement(tag); if (classe) e.className = classe; if (html) e.innerHTML = html; return e; };
+const celular = document.documentElement.classList.contains('celular'), largo = () => !celular && innerWidth > 600;
+let porta, leitor, escritor, estado = null, ligado = false, primeira = true, aberto = 'amp';
+const campos = {}, chaves = {}, nos = {};
 
-function avisar(s, erro) { $('aviso').textContent = s; $('aviso').className = erro ? 'erro' : ''; }
+// ---- O que existe na página ----
+// Cada controle: campo na placa, nome, mínimo, máximo, passo, texto do valor, o que ele faz.
+// Os de "mais" ficam recolhidos: são os que quase ninguém precisa mexer para começar.
+const EFEITOS = [
+  { id: 'comp', nome: 'Compressor', apertado: 'Comp', dica: 'Iguala a força das notas e dá sustain.',
+    lista: [['compLimiar', 'Limiar', -60, 0, 1, dB, 'Quanto menor, mais notas ele segura.'], ['compNivel', 'Nível', 0, 24, .5, dB1, 'Devolve o volume perdido. Sobe o chiado junto.']],
+    mais: [['compRazao', 'Razão', 1, 20, .5, v => v.toFixed(1) + ':1', 'O quanto ele segura o que passa do limiar.'], ['compAtaque', 'Ataque', 1, 80, 1, ms, 'Mais lento deixa passar o estalo da palheta.'], ['compRetorno', 'Retorno', 30, 1000, 10, ms, 'Tempo para soltar a nota.'], ['compMix', 'Mistura', 0, 1, .01, pct, 'Soma o som sem compressão.']] },
+  { id: 'wah', nome: 'Touch wah', apertado: 'Wah', dica: 'O wah se mexe com a força da palhetada.',
+    lista: [['wahSens', 'Sensibilidade', 0, 1, .01, pct, 'Suba se o wah quase não se mexe.'], ['wahMix', 'Mistura', 0, 1, .01, pct, 'Quanto do som passa pelo wah.']],
+    mais: [['wahFreq', 'Frequência inicial', 80, 800, 10, hz, 'Onde o wah fica antes de você tocar.'], ['wahRes', 'Ressonância', 0, 1, .01, pct, 'Mais alta, o wah fica mais vocal.']] },
+  { id: 'gate', nome: 'Noise gate', apertado: 'Gate', dica: 'Corta o chiado quando você para de tocar.',
+    lista: [['gateLimiar', 'Limiar', -90, -30, 1, dB, 'Com as cordas paradas, suba até o chiado sumir.']] },
+  { id: 'eq', nome: 'Equalizador', curto: 'EQ', lista: [] },
+  { id: 'chorus', nome: 'Chorus', lista: [['chorusVel', 'Velocidade', .1, 5, .1, v => v.toFixed(1) + ' Hz', 'Rapidez da ondulação.'], ['chorusProf', 'Profundidade', 0, 1, .01, pct, 'Tamanho da ondulação.'], ['chorusDetune', 'Detune', 0, 20, 1, v => t('{0} centésimos', Math.round(v)), 'Entre 5 e 10 já dá profundidade.'], ['chorusMix', 'Mistura', 0, 1, .01, pct, 'Quanto do efeito entra no som.']] },
+  { id: 'delay', nome: 'Delay', dica: 'Repete o que você toca.', lista: [['delayTempo', 'Tempo', 20, 1200, 10, ms, 'Intervalo entre as repetições.'], ['delayRep', 'Repetições', 0, .9, .01, pct, 'Mais alto, demora mais para sumir.'], ['delayMix', 'Mistura', 0, 1, .01, pct, 'Volume das repetições.']] },
+  { id: 'reverb', nome: 'Reverb', lista: [['reverbDur', 'Duração', .2, 6, .1, v => v.toFixed(1) + ' s', 'Tempo até o som sumir.'], ['reverbBrilho', 'Brilho', 0, 1, .01, pct, 'Mais baixo, mais escuro e discreto.'], ['reverbInt', 'Intensidade', 0, 1, .01, pct, 'Força do efeito na cauda.'], ['reverbMix', 'Mistura', 0, 1, .01, pct, 'Quanto do efeito entra no som.']] },
+];
+const NA_ORDEM = ['guitarra', 'comp', 'wah', 'amp', 'ir', 'gate', 'eq', 'chorus', 'delay', 'reverb', 'saida'];
+const NOMES = { guitarra: 'Guitarra', amp: 'Amp', ir: 'Caixa', saida: 'Saída', afinador: 'Afinador' };
+$('t-ir').textContent = aqui('Caixa'); $('mais').firstChild.textContent = aqui('Mais');
+for (const e of EFEITOS) NOMES[e.id] = e.curto || e.nome;
 
-function controle([nome, rotulo, min, max, passo, texto]) {
-  const d = document.createElement('div');
-  d.className = 'linha';
-  d.innerHTML = `<label for="c-${nome}"><span>${t(rotulo)}</span><output for="c-${nome}"></output></label><input type="range" id="c-${nome}" min="${min}" max="${max}" step="${passo}">`;
+// O botão usado some da tela: o foco vai para o pedal aberto, em vez de se perder
+let focarPedal = () => (nos[aberto] ? nos[aberto].firstChild : $('afinar')).focus();
+function avisar(s, erro, botao, acao) {
+  const d = [...document.querySelectorAll('dialog[open] .recado')].pop();
+  if (d) d.textContent = erro ? s : '';
+  const a = $($('tudo').hidden ? 'recado' : 'aviso');
+  a.textContent = s; a.className = erro ? 'erro' : '';
+  if (botao) { const b = novo('button'); b.textContent = botao; b.onclick = () => { acao(); focarPedal(); }; a.append(b); }
+}
+
+function trilho(i) {
+  const min = +i.min, max = +i.max, p = v => (v - min) / (max - min), v = p(+i.value), z = min < 0 && max > 0 ? p(0) : 0;
+  const x = q => `calc(12px + (100% - 24px) * ${q})`;
+  i.style.setProperty('--a', z || v < z ? x(Math.min(v, z)) : '0%');
+  i.style.setProperty('--b', x(Math.max(v, z)));
+}
+function controle([nome, rotulo, min, max, passo, texto, dica]) {
+  const d = novo('div', 'linha', `<label for="c-${nome}"><span>${t(rotulo)}</span><output for="c-${nome}"></output></label><input type="range" id="c-${nome}" min="${min}" max="${max}" step="${passo}">`);
+  if (dica) d.insertAdjacentHTML('beforeend', `<p id="d-${nome}">${t(dica)}</p>`);
   const i = d.querySelector('input'), o = d.querySelector('output');
-  const mostrar = v => { i.value = v; o.textContent = texto(+i.value); i.setAttribute('aria-valuetext', texto(+i.value)); };
-  i.oninput = () => { mostrar(i.value); mandar(nome, +i.value); };
+  if (dica) i.setAttribute('aria-describedby', 'd-' + nome);
+  const mostrar = v => { i.value = v; o.textContent = texto(+i.value); i.setAttribute('aria-valuetext', texto(+i.value)); trilho(i); };
+  i.oninput = () => { anotar(nome); mostrar(i.value); mandar(nome, +i.value); };
   campos[nome] = { i, mostrar };
   return d;
 }
-NIVEIS.forEach(c => $('niveis').append(controle(c)));
-for (const [id, nome, lista, dica] of EFEITOS) {
-  const s = document.createElement('section');
-  s.className = 'placa';
-  s.setAttribute('aria-labelledby', 't-' + id);
-  s.innerHTML = `<div class="cab"><h2 id="t-${id}">${t(nome)}</h2><button class="btn ghost" aria-pressed="false" aria-label="${t(nome)}">${t('Desligado')}</button></div>`;
-  const b = s.querySelector('button');
-  b.onclick = () => { const v = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; pintar(b, v); mandar(id, v); };
-  chaves[id] = b;
-  lista.forEach(c => s.append(controle(c)));
-  if (dica) s.insertAdjacentHTML('beforeend', `<p class="dica">${t(dica)}</p>`);
-  $('efeitos').append(s);
+document.addEventListener('pointerdown', () => gesto.nome = null, true);
+$('c-amp').append(controle(['entrada', 'Ganho', -20, 30, 1, dB, 'Mais ganho, mais distorção.']));
+$('c-saida').prepend(controle(['saida', 'Volume de saída', -40, 12, 1, dB, 'Use para deixar os presets no mesmo volume.']));
+
+function interruptor(id, nome) {
+  const b = novo('button', 'chave');
+  b.setAttribute('aria-label', t(nome));
+  b.onclick = () => alternar(id);
+  chaves[id] = [b];
+  return b;
 }
-// Tipos de chorus e de reverb: a lista vem da placa. Firmware antigo não manda, e a escolha não aparece.
+$('t-amp').after(interruptor('amp', 'Amplificador'));
+for (const { id, nome, dica, lista, mais } of EFEITOS) {
+  const s = novo('section', 'painel', `<div class="cab"><h2 id="t-${id}">${t(nome)}</h2></div>`);
+  s.id = 'p-' + id; s.hidden = true;
+  s.setAttribute('aria-labelledby', 't-' + id);
+  s.firstChild.append(interruptor(id, nome));
+  if (dica) s.append(novo('p', 'dica', t(dica)));
+  // controles à esquerda e, à direita, o visor do pedal ampliado: mexer mostra o que muda
+  let onde = s;
+  if (lista.length) {
+    const g = novo('div', 'controles'), d = novo('div', 'duas');
+    onde = novo('div');
+    g.append(...lista.map(controle)); onde.append(g);
+    d.append(onde, novo('div', '', '<svg class="visor" viewBox="0 0 80 42" preserveAspectRatio="none" aria-hidden="true"></svg>'));
+    s.append(d);
+  }
+  if (mais) {
+    const d = novo('details', '', `<summary>${t('Mais ajustes')}</summary>`), g = novo('div', 'controles');
+    g.append(...mais.map(controle)); d.append(g); onde.append(d);
+  }
+  $('paineis').append(s);
+}
+
+// ---- Equalizador: curva que se arrasta, e os mesmos valores em controles comuns ----
+// A frequência anda em oitavas, e a faixa de cada banda vem da placa, conforme o modo.
+const BANDAS = ['Graves', 'Médios graves', 'Médios agudos', 'Agudos'];
+const faixa = b => ((estado && estado.eqFaixas || [])[estado && estado.eqModo] || [])[b] || [20, 12000, 1000];
+const naFaixa = (b, f) => { const [min, max] = faixa(b); return Math.min(max, Math.max(min, f)); };
+{
+  const g = novo('div', 'bandas');
+  BANDAS.forEach((nome, b) => {
+    const d = novo('div', '', `<h3 id="t-eq${b}">${b + 1}. ${t(nome)}</h3>`), n = 'eqF' + (b + 1);
+    d.setAttribute('role', 'group');
+    d.setAttribute('aria-labelledby', 't-eq' + b);
+    d.append(controle(['eqG' + (b + 1), 'Ganho', -12, 12, .5, dB1]), controle([n, 'Frequência', 0, 100, 1, hz]));
+    const { i } = campos[n], o = d.querySelector(`output[for=c-${n}]`);
+    const texto = v => { o.textContent = hz(v); i.setAttribute('aria-valuetext', hz(v)); trilho(i); };
+    campos[n].mostrar = v => { const [min, max] = faixa(b), f = naFaixa(b, v); i.value = 100 * Math.log(f / min) / Math.log(max / min); texto(f); };
+    i.oninput = () => { anotar(n); const [min, max] = faixa(b), f = Math.round(min * (max / min) ** (i.value / 100)); texto(f); mandar(n, f); };
+    g.append(d);
+  });
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  c.id = 'curva'; c.setAttribute('aria-hidden', 'true');
+  $('p-eq').append(c, g);
+  let pega = -1;
+  c.onpointerdown = e => {
+    const a = e.target.closest('.alca');
+    if (!a) return;
+    pega = +a.dataset.b; c.setPointerCapture(e.pointerId); e.preventDefault();
+  };
+  c.onpointermove = e => {
+    if (pega < 0) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const f = Math.round(naFaixa(pega, 20 * 1000 ** x)), ganho = Math.max(-12, Math.min(12, Math.round((.5 - y) * 2 * EQ_ALT * 2) / 2));
+    anotar('eqAlca' + pega);
+    for (const [k, v] of [['eqF' + (pega + 1), f], ['eqG' + (pega + 1), ganho]]) { campos[k].mostrar(v); mandar(k, v); }
+  };
+  c.onpointerup = c.onpointercancel = () => pega = -1;
+}
+const EQ_ALT = 15;  // dB do meio até a borda do gráfico
+// A mesma conta de Pedaleira/src/eq.cpp
+const EQ_Q = [[.707, .9, .9, .707], [.707, 1, .8, .707]];
+function eqDb(f) {
+  let total = 0;
+  for (let b = 0; b < 4; b++) {
+    const ganho = estado['eqG' + (b + 1)];
+    if (!ganho) continue;
+    const a = 10 ** (ganho / 40);
+    let s = Math.tan(Math.PI * Math.min(f, 23000) / 48077) / Math.tan(Math.PI * naFaixa(b, estado['eqF' + (b + 1)]) / 48077);
+    let k = 1 / (EQ_Q[estado.eqModo] || EQ_Q[0])[b], m0 = 1, m1, m2 = 0;
+    if (b === 0) { s *= Math.sqrt(a); m1 = k * (a - 1); m2 = a * a - 1; }
+    else if (b === 3) { s /= Math.sqrt(a); m0 = a * a; m1 = k * (1 - a) * a; m2 = 1 - a * a; }
+    else { k /= a; m1 = k * (a * a - 1); }
+    // H = m0 + (m1·js + m2) / (1 − s² + k·js)
+    const dr = 1 - s * s, di = k * s, d = dr * dr + di * di;
+    const re = m0 + (m2 * dr + m1 * s * di) / d, im = (m1 * s * dr - m2 * di) / d;
+    total += 10 * Math.log10(re * re + im * im);
+  }
+  return total;
+}
+const eqPontos = (w, h, alt, n) => Array.from({ length: n + 1 }, (_, i) => `${(w * i / n).toFixed(1)} ${(h / 2 - eqDb(20 * 1000 ** (i / n)) / alt * h / 2).toFixed(1)}`).join('L');
+function desenharCurva() {
+  const c = $('curva'), w = c.clientWidth, h = c.clientHeight;
+  if (!w || !estado || !('eqG1' in estado)) return;
+  const x = f => w * Math.log(f / 20) / Math.log(1000), y = g => h / 2 - g / EQ_ALT * h / 2;
+  let s = [100, 1000, 10000].map(f => `<path d="M${x(f)} 0V${h}" stroke="#3a4048"/><text x="${x(f) + 5}" y="${h - 7}">${f < 1000 ? f + ' Hz' : f / 1000 + ' kHz'}</text>`).join('')
+    + [12, 0, -12].map(g => `<path d="M0 ${y(g)}H${w}" stroke="#3a4048"${g ? ' stroke-dasharray="3 5"' : ''}/><text x="6" y="${y(g) - 4}">${g > 0 ? '+' : ''}${g} dB</text>`).join('');
+  s += `<path d="M${eqPontos(w, h, EQ_ALT, 160)}" fill="none" stroke="#ff7457" stroke-width="3" stroke-linejoin="round"${estado.eq ? '' : ' opacity=".45"'}/>`;
+  for (let b = 0; b < 4; b++) {
+    const px = x(naFaixa(b, estado['eqF' + (b + 1)])), py = y(estado['eqG' + (b + 1)]);
+    s += `<g class="alca" data-b="${b}" transform="translate(${px} ${py})"><circle r="22" fill="transparent"/><circle r="12" fill="#f3f5f7"/><text text-anchor="middle" y="4.5">${b + 1}</text></g>`;
+  }
+  c.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  c.innerHTML = s;
+}
+addEventListener('resize', desenharCurva);
+
+// Tipos de cada efeito: a lista vem da placa. Firmware antigo não manda, e a escolha não aparece.
 const TIPOS = [
+  ['wah', 'wahs', 'wahTipo', 'Sentido do wah', {
+    'Abre': 'Quanto mais forte a palhetada, mais agudo o som.',
+    'Fecha': 'O som começa agudo e fecha com a força da palhetada.',
+  }],
+  ['eq', 'eqs', 'eqModo', 'Modo do equalizador', {
+    'Guitarra': 'Arraste os pontos ou use os controles. Trocar de modo devolve as frequências ao padrão.',
+    'Baixo': 'Bandas mais graves, para o baixo. Trocar de modo devolve as frequências ao padrão.',
+  }],
   ['chorus', 'choruses', 'chorusTipo', 'Tipo de chorus', {
     'Clássico': 'Uma voz de cada lado.',
-    'Três vozes': 'Três vozes ondulam na esquerda, no centro e na direita. O detune soma uma voz um pouco acima e outra um pouco abaixo da nota: entre 5 e 10 já dá profundidade. Ouça em estéreo.',
+    'Três vozes': 'Vozes na esquerda, no centro e na direita. Ouça em estéreo.',
   }],
   ['reverb', 'reverbs', 'reverbTipo', 'Tipo de reverb', {
     'Câmara': 'Tamanho médio, densa e neutra.',
@@ -201,52 +583,272 @@ const TIPOS = [
     'Shimmer': 'A cauda soa uma oitava acima. Experimente a duração acima de 3 s.',
   }],
 ].map(([efeito, lista, campo, rotulo, dicas]) => {
-  const grupo = document.createElement('div'), dica = document.createElement('p');
-  grupo.className = 'modelos'; grupo.setAttribute('role', 'group'); grupo.setAttribute('aria-label', t(rotulo));
-  dica.className = 'dica';
+  const grupo = novo('div', 'modelos'), dica = novo('p', 'dica');
+  grupo.setAttribute('role', 'group'); grupo.setAttribute('aria-label', t(rotulo));
   grupo.hidden = dica.hidden = true;
-  chaves[efeito].parentElement.after(grupo, dica);
-  return { lista, campo, dicas, grupo, dica };
+  const tipo = novo('div', 'tipo', `<span aria-hidden="true">${t(efeito === 'eq' ? 'Modo' : 'Tipo')}</span>`);
+  tipo.append(grupo);
+  $('p-' + efeito).firstChild.append(tipo); $('p-' + efeito).firstChild.after(dica);
+  return { efeito, lista, campo, dicas, grupo, dica };
 });
+const nomeTipo = (campo, n) => campo === 'eqModo' ? aqui(n) : t(n);
+function escolhas(grupo, nomes, atual, aoEscolher) {
+  if (grupo.children.length !== nomes.length)
+    grupo.replaceChildren(...nomes.map((n, i) => { const b = novo('button', 'btn ghost'); b.textContent = n; b.onclick = () => aoEscolher(i); return b; }));
+  // lugar vazio na placa tem nome '': fica escondido, para a posição do botão ser a da placa
+  [...grupo.children].forEach((b, i) => { b.setAttribute('aria-pressed', i === atual); b.hidden = !nomes[i]; if (b.textContent !== nomes[i]) b.textContent = nomes[i]; });
+}
 function mostrarTipos() {
   for (const { lista, campo, dicas, grupo, dica } of TIPOS) {
     const nomes = estado[lista] || [];
-    grupo.hidden = dica.hidden = !nomes.length;
-    if (grupo.children.length !== nomes.length)
-      grupo.replaceChildren(...nomes.map((n, i) => {
-        const b = document.createElement('button');
-        b.className = 'btn ghost';
-        b.textContent = t(n);
-        b.onclick = () => mandar(campo, i, true);
-        return b;
-      }));
-    [...grupo.children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado[campo]));
+    grupo.parentElement.hidden = grupo.hidden = dica.hidden = !nomes.length;
+    escolhas(grupo, nomes.map(n => nomeTipo(campo, n)), estado[campo], i => {
+      if (i === estado[campo]) return;
+      anotar(campo + i);
+      mandar(campo, i);
+      // a placa faz o mesmo quando o modo muda
+      if (campo === 'eqModo') estado.eqFaixas[i].forEach((f, k) => mandar('eqF' + (k + 1), f[2]));
+      mostrar();
+    });
     dica.textContent = t(dicas[nomes[estado[campo]]] || '');
   }
-  // o detune só existe no chorus de três vozes
   // a intensidade só existe em dois reverbs, e o nome diz o que ela muda em cada um
   const usos = { 'Modulado': 'Ondulação', 'Shimmer': 'Oitava' }, uso = usos[(estado.reverbs || [])[estado.reverbTipo]];
-  const li = campos.reverbInt.i.parentElement;
+  const li = campos.reverbInt.i.closest('.linha');
   li.hidden = !uso || !Number.isFinite(estado.reverbInt);
   if (uso) li.querySelector('label span').textContent = t(uso);
-  campos.chorusDetune.i.parentElement.hidden = (estado.choruses || [])[estado.chorusTipo] !== 'Três vozes';
+  // o detune só existe no chorus de três vozes
+  campos.chorusDetune.i.closest('.linha').hidden = (estado.choruses || [])[estado.chorusTipo] !== 'Três vozes';
 }
-function pintar(b, v) { b.setAttribute('aria-pressed', !!v); if (b !== $('mudo')) b.textContent = t(v ? 'Ligado' : 'Desligado'); }
-$('amp').onclick = () => mandar('amp', estado.amp ? 0 : 1, true);
-$('mudo').onclick = () => mandar('mudo', estado.mudo ? 0 : 1, true);
 
+// ---- A cadeia ----
+for (const id of NA_ORDEM) {
+  const ponta = id === 'guitarra' || id === 'saida', li = novo('div', 'no' + (ponta ? ' ponta' : '')), e = EFEITOS.find(x => x.id === id), c = novo('button', 'corpo');
+  c.innerHTML = (ponta ? '<span class="vu" aria-hidden="true"><i></i></span>' : '<svg viewBox="0 0 80 42" preserveAspectRatio="none" aria-hidden="true"></svg>') + (e && e.apertado ? `<b><span class="longo">${aqui(NOMES[id])}</span><span class="breve" aria-hidden="true">${e.apertado}</span></b>` : `<b>${aqui(NOMES[id])}</b>`) + (ponta ? '' : '<small></small>');
+  c.setAttribute('aria-controls', 'p-' + id);
+  // pelo teclado, abrir leva até os controles; Esc volta para o pedal
+  c.onclick = ev => { abrir(id, true); if (!ev.detail) { const h = $('p-' + id).querySelector('h2'); h.tabIndex = -1; h.focus(); } };
+  li.append(c);
+  if (!ponta && id !== 'ir') {
+    const p = novo('button', 'pisar');
+    p.setAttribute('aria-label', t('Ligar {0}', aqui(NOMES[id])));
+    p.onclick = () => alternar(id);
+    li.append(p);
+    chaves[id].push(p);
+  } else if (id === 'ir') li.append(novo('span', 'junto', t('Com o amp')));
+  $('cadeia').append(li);
+  nos[id] = li;
+}
+// Uma parada só no Tab; as setas andam lá dentro, e para baixo vai do pedal à chave dele
+function setas(caixa, itens) {
+  const parar = b => { for (const x of caixa.querySelectorAll('button')) x.tabIndex = x === b ? 0 : -1; };
+  caixa.addEventListener('focusin', e => parar(e.target));
+  caixa.addEventListener('keydown', e => {
+    const l = itens().filter(b => b.offsetParent), b = e.target.closest('.no'), corpo = b ? b.firstChild : e.target, i = l.indexOf(corpo);
+    const alvo = { ArrowRight: l[i + 1], ArrowLeft: l[i - 1], Home: l[0], End: l[l.length - 1], ArrowDown: b && b.querySelector('.pisar'), ArrowUp: b && corpo }[e.key];
+    if (!alvo) return;
+    e.preventDefault();
+    (e.target.matches('.pisar') && /Left|Right/.test(e.key) && alvo.parentElement.querySelector('.pisar') || alvo).focus();
+  });
+  return parar;
+}
+$('cadeia').setAttribute('aria-description', t('Setas andam entre os pedais. Para baixo, a chave de ligar.'));
+const pararPedal = setas($('cadeia'), () => NA_ORDEM.map(id => nos[id].firstChild)), pararPreset = setas($('presets'), () => [...$('presets').children]);
+$('paineis').addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (nos[aberto]) nos[aberto].firstChild.focus(); else { $('afinar').click(); $('afinar').focus(); }
+});
+function abrir(id, rolar) {
+  if (aberto === 'afinador' && id !== 'afinador') afinar(0);
+  if (id === 'afinador' && aberto !== 'afinador') afinar(1);
+  aberto = id;
+  for (const p of $('paineis').children) p.hidden = p.id !== 'p-' + id;
+  for (const k in nos) { nos[k].classList.toggle('aqui', k === id); nos[k].firstChild.setAttribute('aria-current', k === id); }
+  $('afinar').setAttribute('aria-pressed', id === 'afinador');
+  if (nos[id]) pararPedal(nos[id].firstChild);
+  if (id === 'eq') desenharCurva();
+  if (rolar && $('paineis').getBoundingClientRect().top > innerHeight * .72)
+    $('p-' + id).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+function alternar(id) { anotar(null); mandar(id, estado[id] ? 0 : 1); mostrar(); }
+
+// O visor de cada pedal desenha o ajuste que está valendo
+const barras = (n, alt, x) => Array.from({ length: n }, (_, i) => { const h = alt(i); return h > .8 ? `M${x(i).toFixed(1)} 38V${(38 - h).toFixed(1)}` : ''; }).join('');
+const onda = (fase, amp) => 'M' + Array.from({ length: 33 }, (_, i) => `${i * 2.5} ${(21 + amp * Math.sin(i / 32 * Math.PI * 4 + fase)).toFixed(1)}`).join('L');
+const VISOR = {
+  comp: e => { const y = v => 38 - (v + 60) / 60 * 34, l = e.compLimiar, x = v => 6 + (v + 60) / 60 * 68; return [`M6 38L${x(l)} ${y(l)}L74 ${y(l + -l / e.compRazao)}`]; },
+  wah: e => { const pico = c => 'M' + Array.from({ length: 41 }, (_, i) => `${i * 2} ${(37 - 31 / (1 + ((i * 2 - c) / (15 - 9 * e.wahRes)) ** 2)).toFixed(1)}`).join('L'); const a = 14 + Math.log2(e.wahFreq / 80) * 7, b = a + 8 + e.wahSens * 26; return e.wahTipo ? [pico(b), pico(a)] : [pico(a), pico(b)]; },
+  amp: () => ['M8 9H72V34H8ZM8 23H72', 'M18 28.5h.1M30 28.5h.1M42 28.5h.1M54 28.5h.1'],
+  ir: () => ['M20 5H60V37H20Z', 'M40 11a10 10 0 1 0 .1 0M40 18a3 3 0 1 0 .1 0'],
+  gate: e => { const l = (e.gateLimiar + 90) / 60 * 24 + 3, h = i => Math.abs(Math.sin(i * 1.9)) * 9 + 22 * Math.exp(-((i - 8) ** 2) / 14); return [barras(19, i => h(i) > l ? h(i) : 0, i => 4 + i * 4), `M2 ${38 - l}H78`]; },
+  eq: () => ['M' + eqPontos(80, 42, 15, 40), 'M0 21H80'],
+  chorus: e => (e.choruses || [])[e.chorusTipo] === 'Três vozes' ? [onda(0, 4 + 9 * e.chorusProf), onda(1, 4 + 9 * e.chorusProf), onda(2, 4 + 9 * e.chorusProf)] : [onda(0, 4 + 9 * e.chorusProf), onda(1.4, 4 + 9 * e.chorusProf)],
+  delay: e => { const p = 7 + e.delayTempo / 1200 * 26; return [barras(12, i => 6 + i * p > 76 ? 0 : i ? 32 * (.25 + .75 * e.delayMix) * Math.max(.12, e.delayRep) ** (i - 1) : 33, i => 6 + i * p)]; },
+  reverb: e => [barras(24, i => 33 * Math.exp(-i / (2 + e.reverbDur * 4)), i => 5 + i * 3.05)],
+};
+const RESUMO = {
+  comp: e => e.compRazao.toFixed(1) + ':1', wah: e => t((e.wahs || [])[e.wahTipo] || ''), amp: e => e.modelos[e.modelo] || '',
+  ir: e => e.caixas[e.modelo] ? t('Na captura') : e.ir < 0 ? t('Sem caixa') : e.irs[e.ir],
+  gate: e => dB(e.gateLimiar), eq: e => nomeTipo('eqModo', (e.eqs || [])[e.eqModo] || ''), chorus: e => t((e.choruses || [])[e.chorusTipo] || ''),
+  delay: e => ms(e.delayTempo), reverb: e => t((e.reverbs || [])[e.reverbTipo] || ''),
+};
+function mostrarCadeia() {
+  for (const id in VISOR) {
+    const li = nos[id], existe = id === 'ir' || id in estado;
+    li.hidden = !existe;  // firmware antigo não tem todos
+    if (!existe) continue;
+    li.classList.toggle('liga', !!(id === 'ir' ? estado.amp && (estado.caixas[estado.modelo] || estado.ir >= 0) : estado[id]));
+    const desenho = VISOR[id](estado).map((d, i) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${i ? 1.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"${i ? ' opacity=".6"' : ''}/>`).join('');
+    li.querySelector('svg').innerHTML = desenho;
+    const grande = $('p-' + id).querySelector('.visor');
+    if (grande) { grande.innerHTML = desenho; grande.classList.toggle('liga', !!estado[id]); }
+    const s = li.querySelector('small');
+    s.textContent = s.title = RESUMO[id](estado);
+    li.firstChild.setAttribute('aria-label', [aqui(NOMES[id]), s.textContent, id === 'ir' ? '' : t(estado[id] ? 'Ligado' : 'Desligado')].filter(Boolean).join(', '));
+  }
+}
+
+// ---- Mudanças: envio, desfazer e comparar ----
+// eqModo vem antes das frequências, porque trocar o modo muda as quatro na placa
+const guardados = () => ['modelo', 'ir', ...Object.keys(chaves), ...TIPOS.map(x => x.campo), ...Object.keys(campos)].filter(k => k in estado);
+const foto = () => Object.fromEntries(guardados().map(k => [k, estado[k]]));
+const igual = (a, b) => !!a && !!b && Object.keys(a).every(k => Math.abs(a[k] - b[k]) < .002);
+let salvo = null, editado = null, passado = [], futuro = [], gesto = { nome: null };
+// Guarda como estava antes. Tudo o que se faz num controle até soltar, ou até sair dele pelo teclado, conta como uma mudança só.
+document.addEventListener('focusout', () => gesto.nome = null);
+function anotar(nome) {
+  const mesmo = nome && gesto.nome === nome;
+  gesto.nome = nome;
+  if (editado) { passado.push(editado); editado = null; }  // mexer no salvo começa dele, e Desfazer volta ao que estava
+  else if (mesmo) return;
+  passado.push(foto());
+  if (passado.length > 100) passado.shift();
+  futuro = [];
+}
+function aplicar(f) {
+  const mudou = Object.keys(f).filter(k => f[k] !== estado[k]);
+  const modo = mudou.includes('eqModo');
+  for (const k of Object.keys(f)) if (mudou.includes(k) || (modo && k.startsWith('eqF'))) mandar(k, f[k]);
+  mostrar();
+  return mudou;
+}
+const donoDe = k => k === 'entrada' || k === 'modelo' ? 'amp' : NA_ORDEM.find(id => k === id || k.startsWith(id)) || 'amp';
+function voltar(de, para, texto) {
+  if (!de.length || editado) return;
+  gesto.nome = null;
+  para.push(foto());
+  const mudou = aplicar(de.pop());
+  if (!mudou.length) return;
+  const id = donoDe(mudou[0]);
+  if (aberto !== id) abrir(id);
+  avisar(t(texto, aqui(NOMES[id])));
+}
+$('desfazer').onclick = () => voltar(passado, futuro, 'Desfeito: {0}.');
+$('refazer').onclick = () => voltar(futuro, passado, 'Refeito: {0}.');
+addEventListener('keydown', e => {
+  if (!estado || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.target.matches('input[type=text]') || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  $(e.shiftKey ? 'refazer' : 'desfazer').click();
+});
+$('comparar').onclick = () => {
+  gesto.nome = null;
+  if (editado) { const f = editado; editado = null; aplicar(f); }
+  else { const f = foto(); aplicar(salvo); editado = f; marcarAlterado(); }
+};
 // Envia no máximo um valor de cada campo a cada 40 ms
 const fila = new Map();
-function mandar(nome, v, reler) {
-  if (estado) estado[nome] = v;
+function mandar(nome, v) {
+  estado[nome] = v;
+  fila.delete(nome);
   fila.set(nome, v);
-  estado.alterado = 1;
-  if (reler) mostrar(); else marcarAlterado();
+  marcarAlterado();
+  pintarDepois();
 }
-function marcarAlterado() { $('alterado').textContent = t(estado.alterado ? 'Ajustes não salvos' : 'Tudo salvo'); }
+let vaiPintar = false;
+function pintarDepois() {
+  if (vaiPintar) return;
+  vaiPintar = true;
+  requestAnimationFrame(() => { vaiPintar = false; if (estado) { mostrarCadeia(); if (aberto === 'eq') desenharCurva(); } });
+}
+function marcarAlterado() {
+  estado.alterado = salvo ? !igual(foto(), salvo) : 1;
+  const mudou = estado.alterado || editado, vazio = !estado.presets[estado.preset];
+  $('alterado').textContent = editado ? t('Ouvindo a versão salva') : t(mudou ? 'Ajustes não salvos' : 'Tudo salvo');
+  $('alterado').className = mudou ? 'sim' : '';
+  $('desfazer').disabled = !passado.length || !!editado;
+  $('refazer').disabled = !futuro.length || !!editado;
+  $('comparar').disabled = !salvo || !mudou;
+  $('comparar').setAttribute('aria-pressed', !!editado);
+  $('comparar').textContent = t(!editado ? 'Ouvir o salvo' : largo() ? 'Voltar aos meus ajustes' : 'Voltar');
+  $('salvar').disabled = !!editado || (!mudou && !vazio);
+  $('salvarComo').disabled = !!editado;
+}
+for (const b of document.querySelectorAll('.mudo')) b.onclick = mudar_mudo;
+function mudar_mudo() { estado.mudo = estado.mudo ? 0 : 1; fila.set('mudo', estado.mudo); mostrar(); mostrarSinal(); }
+
+// ---- Afinador ----
+const NOTAS = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
+$('la').append(...Array.from({ length: 21 }, (_, i) => new Option(430 + i + ' Hz', 430 + i)));
+$('la').value = 440;
+// Guitarra e Baixo medem contra a corda mais próxima, em notas MIDI da mais grave para a mais aguda; Cromático, contra a nota mais próxima
+const AFINA = [['Guitarra', [40, 45, 50, 55, 59, 64]], ['Baixo', [23, 28, 33, 38, 43]], ['Cromático', []]];
+let modoAfina = 0;
+try { modoAfina = Math.max(0, AFINA.findIndex(m => m[0] === localStorage.getItem('crab-afinador'))); } catch {}
+const nomeNota = n => t(NOTAS[(n % 12 + 12) % 12]);
+{
+  const tipo = novo('div', 'tipo', `<span aria-hidden="true">${t('Modo')}</span>`), g = novo('div', 'modelos');
+  g.id = 'modosAfina'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', t('Modo'));
+  tipo.append(g);
+  document.querySelector('#p-afinador .cab h2').after(tipo);
+}
+function mostrarAfina() {
+  escolhas($('modosAfina'), AFINA.map(m => aqui(m[0])), modoAfina, i => {
+    modoAfina = i;
+    try { localStorage.setItem('crab-afinador', AFINA[i][0]); } catch {}
+    ouvida = { nota: null, cents: 0, vazias: 0 };
+    semNota(); mostrarAfina();
+  });
+  $('cordas').replaceChildren(...AFINA[modoAfina][1].map(n => { const s = novo('span'); s.textContent = nomeNota(n); s.dataset.n = n; return s; }));
+}
+const marcarCorda = n => { for (const s of $('cordas').children) s.classList.toggle('vale', +s.dataset.n === n); };
+let ouvida = { nota: null, cents: 0, vazias: 0 }, antesDoAfinador = 'amp';
+$('afinar').onclick = () => { if (aberto === 'afinador') abrir(antesDoAfinador); else { antesDoAfinador = aberto; abrir('afinador', true); } };
+function afinar(v) {
+  ouvida = { nota: null, cents: 0, vazias: 0 };
+  semNota();
+  if (ligado) escrever(`@afinar ${v}\n`);
+}
+function semNota() {
+  $('nota').textContent = $('hz').textContent = '–';
+  $('agulha').className = 'sem';
+  $('acerto').textContent = t('Toque uma corda.');
+  marcarCorda(null);
+}
+mostrarAfina();
+function afinacao(f) {
+  if (aberto !== 'afinador') return;
+  // uma leitura em branco no meio da nota não apaga o visor
+  if (!(f > 0)) { if (++ouvida.vazias === 5) { ouvida.nota = null; semNota(); } return; }
+  const semi = 69 + 12 * Math.log2(f / $('la').value), cordas = AFINA[modoAfina][1];
+  const corda = cordas.reduce((a, n) => Math.abs(semi - n) < Math.abs(semi - a) ? n : a, cordas[0]);
+  // a mais de 4 semitons de qualquer corda, o modo deve ser o errado: mostra a nota e não manda girar a tarraxa
+  const longe = cordas.length > 0 && Math.abs(semi - corda) > 4, nota = cordas.length && !longe ? corda : Math.round(semi), cents = 100 * (semi - nota);
+  ouvida.longe = longe;
+  ouvida.cents = nota === ouvida.nota ? ouvida.cents + (cents - ouvida.cents) * .4 : cents;
+  ouvida.nota = nota; ouvida.vazias = 0;
+  const c = ouvida.cents, nome = document.createElement('small');
+  nome.textContent = ' ' + (Math.floor(nota / 12) - 1);
+  $('nota').replaceChildren(nomeNota(nota), nome);
+  marcarCorda(longe ? null : nota);
+  $('hz').textContent = f.toFixed(1) + ' Hz';
+  $('agulha').className = longe ? 'sem' : Math.abs(c) <= 3 ? 'certa' : '';
+  $('agulha').lastElementChild.style.left = 50 + Math.max(-49, Math.min(49, c)) + '%';
+  const texto = longe ? t('Longe das cordas deste modo. Confira o modo.') : Math.abs(c) <= 3 ? t('Afinada') : c < 0 ? t('Baixa: aperte a corda') : t('Alta: solte a corda');
+  if ($('acerto').textContent !== texto) $('acerto').textContent = texto;
+}
 
 // ---- Presets ----
-let pendente = null, posicaoVista = -1;
+let pendente = null, visto = -1;
 const exportados = [];
 // Manda um pedido e espera a placa confirmar
 function pedir(texto, prazo = 3000) {
@@ -260,49 +862,255 @@ function pedir(texto, prazo = 3000) {
 }
 const limpo = s => s.replace(/[|"\\\n\r]/g, '').trim();
 async function tentar(f, sucesso) {
-  try { await f(); avisar(sucesso); } catch (e) { avisar(e.message, true); }
+  try { await f(); avisar(sucesso); return true; } catch (e) { avisar(e.message, true); }
 }
-function mostrarPresets() {
-  const p = $('posicao'), antes = p.value;
-  if ($('presets').children.length !== estado.presets.length) {
-    $('presets').replaceChildren(...estado.presets.map((_, i) => {
-      const b = document.createElement('button');
-      b.className = 'btn ghost';
-      b.onclick = () => { descarregar(); escrever(`@preset ${i}\n`); };
+// Pergunta na própria página. Devolve o número da resposta, ou -1 se a pessoa desistir.
+function perguntar(texto, respostas) {
+  const d = $('d-pergunta');
+  $('t-pergunta').textContent = texto;
+  return new Promise(ok => {
+    let r = -1;
+    $('respostas').replaceChildren(...[...respostas, t('Cancelar')].map((n, i) => {
+      const b = novo('button', i ? 'btn ghost' : 'btn');
+      b.textContent = n;
+      b.onclick = () => { if (i < respostas.length) r = i; d.close(); ok(r); };
       return b;
     }));
-    p.replaceChildren(...estado.presets.map((_, i) => new Option('', i)));
-    p.value = antes || estado.preset;
+    d.onclose = () => ok(r);
+    d.showModal();
+  });
+}
+
+// ---- Modelos e caixas de fora: TONE3000 ou arquivo ----
+// estado.meus = [onde começam os modelos da pessoa, onde começam os IRs dela, quantos cabem de cada]
+const LISTA = { m: ['modelos', 'modelo', 0], i: ['irs', 'ir', 1] }, creditos = {};
+for (const d of document.querySelectorAll('.meus')) {
+  const tipo = d.dataset.tipo, b = (texto, f) => { const x = novo('button', 'btn ghost'); x.textContent = t(texto); x.onclick = f; return x; };
+  const acoes = novo('div', 'acoes');
+  acoes.append(b('Buscar na', () => buscarTom(tipo)), b(tipo === 'm' ? 'Abrir arquivo .nam' : 'Abrir arquivo .wav', () => { $('arquivoTom').accept = tipo === 'm' ? '.nam' : '.wav,audio/wav'; $('arquivoTom').dataset.tipo = tipo; $('arquivoTom').click(); }), b('Tirar da pedaleira', () => tirarTom(tipo)));
+  const marca = novo('img', 't3k');
+  marca.src = 'img/tone3000.svg'; marca.alt = 'TONE3000'; marca.width = 210; marca.height = 32;
+  acoes.firstChild.replaceChildren(t('Buscar na'), ' ', marca);
+  const origem = novo('div', 'origem'), foto = novo('img', 'foto');
+  foto.alt = ''; foto.referrerPolicy = 'no-referrer'; foto.onerror = () => { foto.hidden = true; };
+  origem.append(foto, novo('div'));
+  origem.lastChild.append(novo('p', 'dica'), novo('div', 'de'));
+  d.append(acoes, origem);
+}
+function mostrarMeus() {
+  for (const d of document.querySelectorAll('.meus')) {
+    const [, campo, k] = LISTA[d.dataset.tipo], i = estado[campo], [buscar, abrirArq, tirar] = d.querySelectorAll('button'), p = d.querySelector('p'), foto = d.querySelector('.foto'), de = d.querySelector('.de');
+    const cabe = estado.meus && estado.meus[2], meu = !!cabe && i >= estado.meus[k];
+    buscar.hidden = !Tons.chave;
+    buscar.disabled = abrirArq.disabled = !cabe;
+    tirar.hidden = !meu;
+    const c = Tons.lerCredito(meu && creditos[d.dataset.tipo + i] || '');
+    p.textContent = estado.meus ? c.texto : t('Para trazer modelos e caixas de fora, atualize o programa da pedaleira.');
+    d.querySelector('.origem').hidden = !p.textContent;
+    if ((foto.getAttribute('src') || '') !== (c.foto || '')) { foto.hidden = !c.foto; if (c.foto) foto.src = c.foto; else foto.removeAttribute('src'); }
+    else if (!c.foto) foto.hidden = true;
+    de.hidden = !c.link;
+    if (c.link && (!de.firstChild || de.lastChild.href !== c.link)) {
+      const m = novo('img', 't3k'), a = novo('a');
+      m.src = 'img/t3k.svg'; m.alt = ''; m.width = 94; m.height = 32;
+      a.href = c.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Ver na TONE3000');
+      de.replaceChildren(m, a);
+    }
   }
+}
+const temVaga = tipo => {
+  const [lista, , k] = LISTA[tipo];
+  if (estado[lista].slice(estado.meus[k]).includes('')) return true;
+  avisar(t('Não cabe mais nada. Escolha um que você trouxe e tire da pedaleira.'), true);
+};
+let escolhido = null, enviando = false;  // o que o diálogo vai mandar: { tipo, nome, ler(), credito() }
+function fichaTom(tipo, titulo) {
+  escolhido = null;
+  $('t-tom').textContent = titulo;
+  $('tomFicha').hidden = $('tomPor').hidden = true;
+  $('tomEspera').hidden = false; $('tomParceria').hidden = $('tomSeguir').hidden = true;
+  $('tomPor').disabled = false; $('tomPor').textContent = t('Pôr na pedaleira');
+  document.querySelector('#d-tom .recado').textContent = '';
+  if (!$('d-tom').open) $('d-tom').showModal();
+}
+function mostrarFicha(x) {
+  escolhido = x;
+  $('tomFicha').hidden = $('tomPor').hidden = false;
+  $('tomEspera').hidden = true;
+  $('tomSobre').hidden = !x.tom; if (!x.tom) $('tomDescricao').hidden = true; $('tomQual').hidden = !x.modelos; $('tomMarca').hidden = !x.tom;
+  $('tomNome').value = x.nome;
+  $('tomNome').focus();
+}
+// A TONE3000 pede esta apresentação antes de a pessoa entrar na conta
+function buscarTom(tipo) {
+  if (!temVaga(tipo)) return;
+  if (Tons.entrou()) return irBuscar(tipo);
+  fichaTom(tipo, t('Sons da TONE3000'));
+  $('tomEspera').hidden = true; $('tomParceria').hidden = $('tomSeguir').hidden = $('tomMarca').hidden = false;
+  $('tomSeguir').onclick = () => irBuscar(tipo);
+  $('tomSeguir').focus();
+}
+// Chame direto no clique: Tons.buscar abre a janela
+async function irBuscar(tipo) {
+  const busca = Tons.buscar(tipo);
+  fichaTom(tipo, t('Buscar na TONE3000'));
+  $('tomMarca').hidden = false;
+  $('tomEspera').textContent = t('Escolha um som na janela da TONE3000. Na primeira vez, ela pede o seu e-mail e manda um código.');
+  try {
+    const r = await busca;
+    if (!r || !estado) return $('d-tom').close();
+    const { tom, modelos } = r, url = Tons.foto(tom), avatar = Tons.avatar(tom);
+    $('t-tom').textContent = t(tipo === 'm' ? 'Novo modelo' : 'Nova caixa');
+    $('tomFoto').hidden = !url;
+    if (url) $('tomFoto').src = url;
+    $('tomLink').textContent = tom.title; $('tomLink').href = Tons.link(tom);
+    $('tomAutor').textContent = [t('por {0}', Tons.autor(tom)), Tons.equipamento(tom), tipo === 'm' ? 'NAM' : 'IR', Tons.licenca(tom)].filter(Boolean).join(' · ');
+    if (avatar) { const a = novo('img'); a.id = 'tomAvatar'; a.alt = ''; a.referrerPolicy = 'no-referrer'; a.onerror = () => a.remove(); a.src = avatar; $('tomAutor').prepend(a); }
+    $('tomDescricao').hidden = !tom.description; $('tomDescricao').open = false; $('tomTexto').textContent = tom.description || '';
+    $('tomModelo').replaceChildren(...modelos.map((m, i) => new Option(m.name, i)));
+    const nome = () => modelos.length > 1 ? modelos[$('tomModelo').value].name : tom.title;
+    $('tomModelo').onchange = () => $('tomNome').value = nome().slice(0, 39);
+    mostrarFicha({ tipo, tom, modelos, nome: nome().slice(0, 39), ler: () => Tons.baixar(tipo, tom, modelos[$('tomModelo').value]), credito: () => Tons.credito(tom, tipo) });
+  } catch (e) { $('tomEspera').hidden = true; avisar(e.message, true); }
+}
+$('arquivoTom').onchange = async () => {
+  const f = $('arquivoTom').files[0], tipo = $('arquivoTom').dataset.tipo;
+  $('arquivoTom').value = '';
+  if (!f || !temVaga(tipo)) return;
+  try {
+    if (f.size > 20e6) throw new Error(t('Este arquivo é grande demais.'));
+    const x = tipo === 'm' ? Tons.lerNam(await f.text()) : await Tons.lerIr(await f.arrayBuffer());
+    fichaTom(tipo, t(tipo === 'm' ? 'Novo modelo' : 'Nova caixa'));
+    mostrarFicha({ tipo, nome: f.name.replace(/\.\w+$/, '').slice(0, 39), ler: () => x, credito: () => x.credito });
+  } catch (e) { avisar(e.message, true); }
+};
+$('tomFicha').onsubmit = async e => {
+  e.preventDefault();
+  if (enviando || !escolhido) return;
+  const x = escolhido, [lista, campo] = LISTA[x.tipo], nome = Tons.nome($('tomNome').value, estado[lista]);
+  if (!nome) { $('tomNome').focus(); return avisar(t('Dê um nome antes de continuar.'), true); }
+  enviando = true;
+  document.querySelector('#d-tom .recado').textContent = '';
+  $('tomPor').disabled = $('tomSair').disabled = true;
+  $('tomPor').textContent = t('Baixando…');
+  try {
+    const linhas = Tons.linhas(x.tipo, nome, await x.ler(), x.credito());
+    voltarDoSalvo();
+    for (let i = 0; i < linhas.length; i++) {
+      $('tomPor').textContent = t('Enviando: {0}%', Math.round(100 * i / linhas.length));
+      await pedir(linhas[i], 8000);
+    }
+    const i = estado[lista].indexOf(nome);
+    if (i < 0) throw new Error(t('A placa não conseguiu fazer isso.'));
+    lerCreditos();
+    anotar(null); mandar(campo, i);
+    $('d-tom').close();
+    mostrar();
+    avisar(t('"{0}" está na pedaleira e já está escolhido. Salve o preset para guardar a escolha.', nome));
+  } catch (e) { if (estado) avisar(e.message, true); }
+  enviando = false;
+  $('tomPor').disabled = $('tomSair').disabled = false; $('tomPor').textContent = t('Pôr na pedaleira');
+};
+$('tomSair').onclick = () => $('d-tom').close();
+$('d-tom').oncancel = e => { if (enviando) e.preventDefault(); };
+$('d-tom').onclose = () => Tons.cancelar();
+function lerCreditos() { for (const k in creditos) delete creditos[k]; if (estado.meus) escrever('@creditos 1\n'); }
+async function tirarTom(tipo) {
+  const [lista, campo] = LISTA[tipo], i = estado[campo], n = estado[lista][i], vazio = tipo === 'm' ? 0 : -1;
+  if (await perguntar(t(tipo === 'm' ? 'Tirar "{0}" da pedaleira? Os presets que usam este modelo passam para o primeiro da lista.' : 'Tirar "{0}" da pedaleira? Os presets que usam esta caixa ficam sem caixa.', n), [t('Tirar')]) !== 0) return;
+  if (!await tentar(() => pedir(`@tirar ${tipo} ${i}`, 8000), t('"{0}" saiu da pedaleira.', n))) return;
+  // Desfazer e Ouvir o salvo não podem voltar para um lugar vazio
+  for (const f of [...passado, ...futuro, salvo, editado]) if (f && f[campo] === i) f[campo] = vazio;
+  lerCreditos();
+  mostrar();
+}
+
+const nomePosicao = i => `${i + 1}. ${estado.presets[i] || t('Vazio')}`;
+async function trocar(i) {
+  let salvou = false;
+  if (!estado.presets[i]) return salvarComo(i);
+  if (i === estado.preset && !estado.alterado && !editado) return;
+  if (estado.alterado || editado) {
+    const n = estado.presets[estado.preset];
+    if (i === estado.preset) { if (await perguntar(t('Voltar "{0}" ao que está salvo?', n), [t('Voltar ao salvo')]) !== 0) return; }
+    else {
+      const r = await perguntar(t('Os ajustes de "{0}" não foram salvos.', n || t('Vazio')), n ? [t('Salvar e trocar'), t('Trocar sem salvar')] : [t('Trocar sem salvar')]);
+      if (r < 0) return;
+      if (n && r === 0) { voltarDoSalvo(); if (!await tentar(() => pedir(`@salvar ${estado.preset} ${n}`), t('"{0}" salvo.', n))) return; salvou = true; }
+    }
+  }
+  const tinha = !salvou && (estado.alterado || editado) ? { i: estado.preset, n: estado.presets[estado.preset], f: editado || foto() } : null;
+  descarregar(); editado = null; visto = -1;
+  escrever(`@preset ${i}\n`);
+  // quem trocou sem salvar ainda pode voltar atrás
+  if (tinha && tinha.n) avisar(t('"{0}" voltou ao que estava salvo.', tinha.n), false, t('Recuperar os ajustes'), () => {
+    aoChegar = () => { anotar(null); aplicar(tinha.f); avisar(t('Ajustes de "{0}" recuperados. Salve para guardar.', tinha.n)); };
+    descarregar(); editado = null; visto = -1;
+    escrever(`@preset ${tinha.i}\n`);
+  });
+}
+let aoChegar = null;
+function voltarDoSalvo() { if (editado) { const f = editado; editado = null; aplicar(f); } }
+function mostrarPresets() {
+  if ($('presets').children.length !== estado.presets.length)
+    $('presets').replaceChildren(...estado.presets.map((_, i) => { const b = novo('button', '', '<b></b><span></span>'); b.onclick = () => trocar(i); return b; }));
   estado.presets.forEach((n, i) => {
     const b = $('presets').children[i];
-    b.textContent = `${i + 1}. ${n || t('Vazio')}`;
-    b.disabled = !n;
+    b.firstChild.textContent = i + 1;
+    b.lastChild.textContent = n || (largo() ? t('Salvar aqui') : '+');
+    b.className = n ? '' : 'vazio';
     b.setAttribute('aria-pressed', i === estado.preset && !!n);
-    p.options[i].textContent = `${i + 1}. ${n || t('Vazio')}`;
+    if (n) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t('Posição {0} vazia: salvar o som atual aqui', i + 1));
   });
-  if (posicaoVista !== estado.preset) { posicaoVista = estado.preset; p.value = estado.preset; nomeDaPosicao(); }
-  botoesPreset();
+  if (!$('presets').contains(document.activeElement)) pararPreset($('presets').children[estado.preset]);
+  $('atual').textContent = estado.presets[estado.preset] || t('Som sem nome');
   marcarAlterado();
 }
-function nomeDaPosicao() { $('nome').value = estado.presets[$('posicao').value]; }
-function botoesPreset() { const v = !estado.presets[$('posicao').value]; $('renomear').disabled = $('apagar').disabled = v; }
-$('posicao').onchange = () => { nomeDaPosicao(); botoesPreset(); };
+const preencher = (sel, i) => { sel.replaceChildren(...estado.presets.map((_, k) => new Option(nomePosicao(k), k))); sel.value = i; };
+function salvarComo(i) {
+  if (i === undefined) { i = estado.presets.indexOf(''); if (i < 0) i = estado.preset; }
+  preencher($('posicao'), i);
+  $('nome').value = estado.presets[i];
+  document.querySelector('#d-salvar .recado').textContent = '';
+  $('d-salvar').showModal();
+  $('nome').focus();
+}
+$('posicao').onchange = () => { if (!$('nome').value) $('nome').value = estado.presets[$('posicao').value]; };
+const menu = v => { $('menu').hidden = !v; $('mais').setAttribute('aria-expanded', v); };
+$('mais').onclick = () => { menu($('menu').hidden); if (!$('menu').hidden) $('menu').querySelector('button:not([disabled])').focus(); };
+document.addEventListener('click', e => { if (!e.target.closest('.menu-mais') || e.target.closest('#menu')) menu(false); });
+$('menu').onkeydown = e => { if (e.key === 'Escape') { menu(false); $('mais').focus(); } };
+$('menu').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.menu-mais')) menu(false); });
+$('salvarComo').onclick = () => { menu(false); $('mais').focus(); salvarComo(); };
 $('salvar').onclick = () => {
+  const i = estado.preset, n = estado.presets[i];
+  if (!n) return salvarComo(i);
+  tentar(() => pedir(`@salvar ${i} ${n}`), t('"{0}" salvo.', n));
+};
+document.querySelector('#d-salvar form').onsubmit = async e => {
+  e.preventDefault();
   const i = +$('posicao').value, n = limpo($('nome').value), velho = estado.presets[i];
   if (!n) { $('nome').focus(); return avisar(t('Dê um nome ao preset antes de salvar.'), true); }
-  if (velho && i !== estado.preset && !confirm(t('A posição {0} já tem "{1}". Trocar por "{2}"?', i + 1, velho, n))) return;
-  tentar(() => pedir(`@salvar ${i} ${n}`), t('"{0}" salvo na posição {1}.', n, i + 1));
+  if (velho && i !== estado.preset && await perguntar(t('A posição {0} já tem "{1}". Trocar por "{2}"?', i + 1, velho, n), [t('Trocar')]) !== 0) return;
+  if (await tentar(() => pedir(`@salvar ${i} ${n}`), t('"{0}" salvo na posição {1}.', n, i + 1))) $('d-salvar').close();
 };
-$('renomear').onclick = () => {
-  const i = +$('posicao').value, n = limpo($('nome').value);
-  if (!n) { $('nome').focus(); return avisar(t('Escreva o novo nome.'), true); }
-  tentar(() => pedir(`@renomear ${i} ${n}`), t('Posição {0} agora se chama "{1}".', i + 1, n));
+for (const b of document.querySelectorAll('.fechar')) b.onclick = () => b.closest('dialog').close();
+function posicaoGerenciada() {
+  const n = estado.presets[$('gPosicao').value];
+  $('gNome').value = n; $('gNome').disabled = $('renomear').disabled = $('apagar').disabled = !n;
+}
+function atualizarGerenciar(i) { preencher($('gPosicao'), i); posicaoGerenciada(); }
+$('gPosicao').onchange = posicaoGerenciada;
+$('gerenciar').onclick = () => { menu(false); $('mais').focus(); atualizarGerenciar(estado.preset); document.querySelector('#d-gerenciar .recado').textContent = ''; $('d-gerenciar').showModal(); };
+$('renomear').onclick = async () => {
+  const i = +$('gPosicao').value, n = limpo($('gNome').value);
+  if (!n) { $('gNome').focus(); return avisar(t('Escreva o novo nome.'), true); }
+  if (await tentar(() => pedir(`@renomear ${i} ${n}`), t('Posição {0} agora se chama "{1}".', i + 1, n))) setTimeout(() => atualizarGerenciar(i), 60);
 };
-$('apagar').onclick = () => {
-  const i = +$('posicao').value, n = estado.presets[i];
-  if (!confirm(t('Apagar "{0}" da placa? Não dá para desfazer.', n))) return;
-  tentar(async () => { await pedir(`@apagar ${i}`); nomeDaPosicao(); }, t('"{0}" apagado.', n));
+$('apagar').onclick = async () => {
+  const i = +$('gPosicao').value, n = estado.presets[i];
+  if (await perguntar(t('Apagar "{0}" da placa? Não dá para desfazer.', n), [t('Apagar')]) !== 0) return;
+  if (await tentar(() => pedir(`@apagar ${i}`), t('"{0}" apagado.', n))) setTimeout(() => atualizarGerenciar(i), 60);
 };
 $('exportar').onclick = () => tentar(async () => {
   exportados.length = 0;
@@ -322,22 +1130,24 @@ $('arquivo').onchange = async () => {
   let lista;
   try {
     const j = JSON.parse(await f.text());
-    lista = j.tipo === 'pedaleira-presets' && j.presets.filter(p => Number.isInteger(p.posicao) && p.posicao >= 0 && p.posicao < estado.presets.length && typeof p.dados === 'string' && p.dados.length < 600 && !/[\r\n]/.test(p.dados));
+    lista = j.tipo === 'pedaleira-presets' && j.presets.filter(p => Number.isInteger(p.posicao) && p.posicao >= 0 && p.posicao < estado.presets.length && typeof p.dados === 'string' && p.dados.length < 1270 && !/[\r\n]/.test(p.dados));
   } catch {}
   if (!lista || !lista.length) return avisar(t('Este arquivo não tem presets da pedaleira.'), true);
   const perde = lista.filter(p => estado.presets[p.posicao]).length;
-  if (perde && !confirm(t('Importar {0} presets? {1} dos que estão na placa serão trocados.', lista.length, perde))) return;
-  tentar(async () => { for (const p of lista) await pedir(`@gravar ${p.posicao} ${p.dados}`); nomeDaPosicao(); }, t('{0} presets importados.', lista.length));
+  if (perde && await perguntar(t('Importar {0} presets? {1} dos que estão na placa serão trocados.', lista.length, perde), [t('Importar')]) !== 0) return;
+  if (await tentar(async () => { for (const p of lista) await pedir(`@gravar ${p.posicao} ${p.dados}`); }, t('{0} presets importados.', lista.length))) $('d-gerenciar').close();
 };
-// Ajustes que a versão anterior da página guardava só no navegador
+// Ajustes que uma versão antiga da página guardava só no navegador
 function antigos() { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } }
 $('antigos').onclick = () => {
   const g = antigos();
   if (!g) return;
-  for (const k of [...Object.keys(campos), ...Object.keys(chaves)]) if (Number.isFinite(g[k])) mandar(k, g[k]);
+  voltarDoSalvo(); anotar('antigos');
+  for (const k of [...Object.keys(campos), ...Object.keys(chaves)]) if (k in estado && Number.isFinite(g[k])) mandar(k, g[k]);
   const m = estado.modelos.indexOf(g.modeloNome);
   if (m >= 0) mandar('modelo', m);
   mostrar();
+  $('d-gerenciar').close();
   avisar(t('Ajustes de antes aplicados. Escolha uma posição e salve como preset.'));
 };
 function descarregar() {
@@ -349,84 +1159,107 @@ function descarregar() {
 setInterval(descarregar, 40);
 
 function mostrar() {
-  pintar($('amp'), estado.amp);
-  pintar($('mudo'), estado.mudo);
-  for (const k in campos) if (document.activeElement !== campos[k].i || !campos[k].i.matches(':active')) campos[k].mostrar(estado[k]);
-  for (const k in chaves) pintar(chaves[k], estado[k]);
+  for (const b of document.querySelectorAll('.mudo')) { b.setAttribute('aria-pressed', !!estado.mudo); b.textContent = t(estado.mudo ? 'Mudo ligado' : 'Mudo'); }
+  for (const k in campos) if (k in estado && !campos[k].i.matches(':active')) campos[k].mostrar(estado[k]);
+  for (const k in chaves) for (const b of chaves[k]) { b.setAttribute('aria-pressed', !!estado[k]); if (!b.classList.contains('pisar')) b.textContent = t(estado[k] ? 'Ligado' : 'Desligado'); }
+  $('afinar').hidden = !('comp' in estado);
   mostrarTipos();
   campos.delayTempo.i.max = estado.delayMax;
-  if ($('irs').children.length !== estado.irs.length + 1) {
-    $('irs').replaceChildren(...[t('Sem caixa'), ...estado.irs].map((n, i) => {
-      const b = document.createElement('button');
-      b.className = 'btn ghost';
-      b.textContent = n;
-      b.onclick = () => mandar('ir', i - 1, true);
-      return b;
-    }));
-  }
-  const temCaixa = estado.caixas[estado.modelo];
-  [...$('irs').children].forEach((b, i) => { b.disabled = !!temCaixa; b.setAttribute('aria-pressed', !temCaixa && i - 1 === estado.ir); });
-  $('dica-ir').textContent = temCaixa ? t('Esta captura já inclui a caixa.') : estado.ir < 0 ? t('Esta captura é só do amplificador. Escolha uma caixa, senão o som fica áspero.') : '';
-  if ($('modelos').children.length !== estado.modelos.length) {
-    $('modelos').replaceChildren(...estado.modelos.map((n, i) => {
-      const b = document.createElement('button');
-      b.className = 'btn ghost';
-      b.textContent = n;
-      b.onclick = () => mandar('modelo', i, true);
-      return b;
-    }));
-  }
+  trilho(campos.delayTempo.i);
+  const mudar = campo => i => { anotar(campo + i); mandar(campo, i); mostrar(); };
+  escolhas($('modelos'), estado.modelos, estado.modelo, mudar('modelo'));
+  const temCaixa = estado.caixas[estado.modelo], trocarIr = mudar('ir');
+  escolhas($('irs'), [t('Sem caixa'), ...estado.irs], temCaixa ? -1 : estado.ir + 1, i => trocarIr(i - 1));
+  for (const b of $('irs').children) b.disabled = !!temCaixa;
+  $('dica-ir').textContent = temCaixa ? t('O amplificador escolhido já foi capturado com a caixa.') : estado.ir < 0 ? t('Este amplificador foi capturado sem caixa. Escolha uma, senão o som fica áspero.') : t('A caixa muda muito o timbre. Compare com calma, no mesmo volume.');
+  mostrarMeus();
   mostrarPresets();
-  [...$('modelos').children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado.modelo));
+  mostrarCadeia();
+  if (aberto === 'eq') desenharCurva();
 }
 function medir(id, v) {
-  const p = Math.max(0, Math.min(100, (v + 60) / 60 * 100));
-  $('b' + id).firstElementChild.style.width = p + '%';
+  const p = Math.max(0, Math.min(100, (v + 60) / 60 * 100)), vu = nos[id === 'E' ? 'guitarra' : 'saida'].querySelector('.vu');
+  $('b' + id).firstElementChild.style.width = vu.firstChild.style.height = p + '%';
   $('b' + id).classList.toggle('alta', v > -1);
+  vu.classList.toggle('alta', v > -1);
   $('v' + id).textContent = v < -99 ? t('silêncio') : v.toFixed(0) + ' dB';
+}
+// Diz por que não sai som. Guarda o mais alto dos últimos 4 segundos, porque a corda morre rápido.
+let ouvidos = [], sobrecarga = false;
+function mostrarSinal() {
+  if (!estado || !ouvidos.length) return;
+  const e = Math.max(...ouvidos.map(x => x[1])), s = Math.max(...ouvidos.map(x => x[2]));
+  if (estado.amp) sobrecarga = false;
+  const [texto, botao, acao] = sobrecarga ? ['A pedaleira não deu conta e desligou o amplificador. Desligue um efeito e ligue de novo.', 'Ligar o amplificador', () => { sobrecarga = false; if (!estado.amp) alternar('amp'); mostrarSinal(); }]
+    : estado.mudo ? ['Mudo ligado: nada sai no fone.', 'Desligar o mudo', mudar_mudo]
+    : e > -1 ? ['A guitarra está chegando forte demais. Abaixe um pouco o volume dela.']
+    : e < -45 ? ['Toque uma corda. Se a barra Guitarra não subir, confira o cabo e o volume da guitarra.']
+    : s < -50 ? ['A guitarra chega, mas quase nada sai. Confira o volume na Saída e o limiar do Noise gate.']
+    : ['A guitarra chega e o som está saindo.'];
+  const p = $('sinal');
+  if (p.dataset.texto === texto) return;
+  p.dataset.texto = texto;
+  p.className = botao || e > -1 || (e >= -45 && s < -50) ? 'alerta' : '';
+  p.textContent = t(texto);
+  // só os problemas são falados, para não interromper a cada pausa
+  $('falado').textContent = botao || e > -1 ? t(texto) : '';
+  if (botao) { const b = novo('button'); b.textContent = t(botao); b.onclick = () => { acao(); focarPedal(); }; p.append(b); }
 }
 function linha(l) {
   if (l.startsWith('@n ')) {
     const [e, s, a, b, f] = l.slice(3).split(' ').map(Number);
     medir('E', e); medir('S', s);
+    const agora = Date.now();
+    ouvidos = [...ouvidos.filter(x => agora - x[0] < 4000), [agora, e, s]];
+    mostrarSinal();
     $('cpu').textContent = t('Processador: {0}% e {1}% (pico de cada núcleo). Falhas de áudio: {2}.', a, b, f);
-  } else if (l.startsWith('@estado ')) {
-    let novo;
-    try { novo = JSON.parse(l.slice(8)); } catch { return; }
-    estado = novo;
+  } else if (l.startsWith('@a ')) afinacao(+l.slice(3));
+  else if (l.startsWith('@estado ')) {
+    let e;
+    try { e = JSON.parse(l.slice(8)); } catch { return; }
+    estado = e;
+    // chegou um preset inteiro: é ele que Ouvir o salvo e Desfazer usam como ponto de partida
+    if (!e.alterado) salvo = foto();
+    if (e.preset !== visto) { visto = e.preset; passado = []; futuro = []; editado = null; if (e.alterado) salvo = null; }
+    if (aoChegar) { const f = aoChegar; aoChegar = null; f(); }
     if (primeira) {
       primeira = false;
       $('antigos').hidden = !antigos();
-      posicaoVista = -1;
-      escrever('@medir 1\n');
-      $('tudo').disabled = false;
+      escrever('@medir 1\n@afinar 0\n');
+      lerCreditos();
+      $('entrada').hidden = true; $('tudo').hidden = false;
+      abrir('amp');
       avisar(demo ? t('Demonstração: nada aqui vai para uma pedaleira.') : t('Conectado. Suba o fone aos poucos.'));
     }
     mostrar();
   } else if (l.startsWith('@p ')) exportados.push(l.slice(3));
   else if (l === '@pfim' || l.startsWith('@ok ')) { if (pendente) pendente.fim(true); }
   else if (l.startsWith('@erro ')) { if (pendente) pendente.fim(false); }
-  else if (l.startsWith('SOBRECARGA')) avisar(t('A placa não deu conta desse modelo e desligou o amplificador. Escolha outro ou desligue um efeito.'), true);
+  else if (l.startsWith('@c ')) { const [, tipo, i, ...texto] = l.split(' '); creditos[tipo + i] = texto.join(' '); if (estado) mostrarMeus(); }
+  else if (l.startsWith('SOBRECARGA')) { sobrecarga = true; if (estado) { estado.amp = 0; mostrar(); mostrarSinal(); } }
 }
 async function escrever(s) {
   if (demo) return simular(s);
-  try { await escritor.write(new TextEncoder().encode(s)); } catch { fim(t('A conexão caiu.')); }
+  try { await escritor.write(new TextEncoder().encode(s)); } catch { fim(t('A conexão caiu.'), true); }
 }
-function fim(s) {
-  ligado = false; estado = null; $('tudo').disabled = true; $('conectar').textContent = t('Conectar pelo USB');
-  avisar(s, true);
+function fim(s, erro) {
+  ligado = false; estado = null; salvo = editado = null; passado = []; futuro = []; visto = -1;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  $('tudo').hidden = true; $('entrada').hidden = false; $('conectar').disabled = false; $('conectar').textContent = t('Conectar pelo USB');
+  aberto = 'amp'; ouvidos = []; sobrecarga = false; aoChegar = null; $('sinal').dataset.texto = '';
+  avisar(s, erro);
+  $('conectar').focus();
 }
-async function desconectar() {
-  await escrever('@medir 0\n');
+$('desconectar').onclick = async () => {
+  if (demo) return location.assign(location.pathname);
+  descarregar();
+  await escrever('@medir 0\n@afinar 0\n');
   ligado = false;
   try { await leitor.cancel(); } catch {}
   try { escritor.releaseLock(); await porta.close(); } catch {}
   fim(t('Desconectado. A placa continua com os ajustes atuais.'));
-  $('aviso').className = '';
-}
+};
 $('conectar').onclick = async () => {
-  if (ligado) return desconectar();
-  if (!demo && !navigator.serial) return avisar(t('Este navegador não fala com a placa pelo USB. Abra a página no Chrome ou no Edge.'), true);
   try {
     if (!demo) {
       porta = await navigator.serial.requestPort();
@@ -436,14 +1269,19 @@ $('conectar').onclick = async () => {
       ler();
     }
   } catch (e) {
-    if (e.name === 'NotFoundError') return avisar(t('Nenhuma porta escolhida.'));
+    if (e.name === 'NotFoundError') return avisar(t('Nenhuma porta escolhida. Se a lista estava vazia, confira se o cabo passa dados e tente a outra entrada USB da pedaleira.'));
     return avisar(t('Não consegui abrir a porta. Feche outros programas que usam a placa e tente de novo.'), true);
   }
   ligado = true; primeira = true; estado = null; fila.clear();
-  $('conectar').textContent = t('Desconectar');
+  $('conectar').disabled = true;
   avisar(t('Conectando…'));
   for (let i = 0; i < 20 && ligado && !estado; i++) { await escrever('@?\n'); await new Promise(r => setTimeout(r, 400)); }
-  if (ligado && !estado) avisar(t('A placa não respondeu. Confira se escolheu a porta certa.'), true);
+  if (ligado && !estado) {
+    ligado = false;
+    try { await leitor.cancel(); } catch {}
+    try { escritor.releaseLock(); await porta.close(); } catch {}
+    fim(t('A placa não respondeu. Confira se escolheu a porta certa.'), true);
+  }
 };
 async function ler() {
   const d = new TextDecoder();
@@ -457,28 +1295,53 @@ async function ler() {
       resto = p.pop();
       p.forEach(l => linha(l.trim()));
     }
-  } catch { if (ligado) fim(t('A conexão caiu. Confira o cabo e conecte de novo.')); }
+  } catch { if (ligado) fim(t('A conexão caiu. Confira o cabo e conecte de novo.'), true); }
   try { leitor.releaseLock(); } catch {}
 }
 // ?demo: testa a página sem a placa
-const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], choruses: ['Clássico', 'Três vozes'], chorusTipo: 0, chorusDetune: 7, reverbs: ['Câmara', 'Sala', 'Plate', 'Hall', 'Modulado', 'Shimmer'], reverbTipo: 0, reverbInt: .5, ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
+const falso = { presets: ['Limpo', 'Base', 'Solo', 'Ambiente', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B', '', '', ''], caixas: [0, 1, 0, 0, 0], irs: ['Caixa A', 'Caixa B', '', '', ''], meus: [2, 2, 3], comp: 0, compLimiar: -30, compRazao: 4, compAtaque: 10, compRetorno: 200, compNivel: 6, compMix: 1, wahs: ['Abre', 'Fecha'], wah: 0, wahTipo: 0, wahSens: .5, wahFreq: 300, wahRes: .5, wahMix: 1, eqs: ['Guitarra', 'Baixo'], eqFaixas: [[[60, 300, 120], [150, 1000, 400], [700, 5000, 2000], [2500, 10000, 5000]], [[30, 150, 60], [80, 600, 250], [400, 3000, 900], [1500, 7000, 3500]]], eq: 0, eqModo: 0, eqF1: 120, eqG1: 3, eqF2: 400, eqG2: -4, eqF3: 2000, eqG3: 2, eqF4: 5000, eqG4: 0, choruses: ['Clássico', 'Três vozes'], chorusTipo: 0, chorusDetune: 7, reverbs: ['Câmara', 'Sala', 'Plate', 'Hall', 'Modulado', 'Shimmer'], reverbTipo: 0, reverbInt: .5, ir: 0, modelo: 0, amp: 1, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 1, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 1, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 1, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
+let falsoAfinador, falsoNovo;
+const falsosCreditos = {};
 window.recebidos = [];
 const eco = () => linha('@estado ' + JSON.stringify(falso));
+const guardado = {};
 function simular(s) {
   for (const l of s.trim().split('\n')) {
     recebidos.push(l);
     const [k, v] = l.slice(1).split(' ');
     if (k === '?') linha('@estado ' + JSON.stringify(falso));
-    else if (k === 'medir') linha('@n -8.0 -14.0 74 77 0');
-    else if (k === 'preset') { falso.preset = +v; falso.alterado = 0; eco(); }
-    else if (k === 'salvar' || k === 'renomear') { falso.presets[+v] = l.split(' ').slice(2).join(' '); if (k === 'salvar') { falso.preset = +v; falso.alterado = 0; } linha('@ok ' + k + ' ' + v); eco(); }
+    else if (k === 'afinar') { clearInterval(falsoAfinador); let n = 0; if (+v) falsoAfinador = setInterval(() => linha('@a ' + (82.41 * 2 ** (-.25 * .9 ** n++ / 12)).toFixed(3)), 100); }
+    else if (k === 'medir') setInterval(() => linha(`@n -8.0 ${falso.mudo ? -100 : -14}.0 74 77 0`), 250);
+    else if (k === 'preset') { Object.assign(falso, guardado[v] || {}); falso.preset = +v; falso.alterado = 0; eco(); }
+    else if (k === 'salvar' || k === 'renomear') { falso.presets[+v] = l.split(' ').slice(2).join(' '); if (k === 'salvar') { falso.preset = +v; falso.alterado = 0; guardado[v] = foto(); } linha('@ok ' + k + ' ' + v); eco(); }
     else if (k === 'apagar') { falso.presets[+v] = ''; linha('@ok apagar ' + v); eco(); }
     else if (k === 'gravar') { falso.presets[+v] = l.split(' ').slice(2).join(' ').split('|')[0]; linha('@ok gravar ' + v); eco(); }
     else if (k === 'exportar') { falso.presets.forEach((n, i) => n && linha(`@p ${i} ${n}|Modelo A|1|gate=1`)); linha('@pfim'); }
+    else if (k === 'novo') { const [tipo, , , caixa, nome, credito] = l.slice(6).split('|'); falsoNovo = { tipo, caixa: +caixa, nome, credito }; linha('@ok novo'); }
+    else if (k === 'parte') linha('@ok parte');
+    else if (k === 'fim') { const x = falsoNovo, nomes = falso[LISTA[x.tipo][0]], i = nomes.indexOf(''); nomes[i] = x.nome; if (x.tipo === 'm') falso.caixas[i] = x.caixa; falsosCreditos[x.tipo + ' ' + i] = x.credito; eco(); linha('@ok fim'); }
+    else if (k === 'tirar') { const i = +l.split(' ')[2], [lista, campo] = LISTA[v]; falso[lista][i] = ''; delete falsosCreditos[v + ' ' + i]; if (falso[campo] === i) falso[campo] = v === 'm' ? 0 : -1; eco(); linha('@ok tirar'); }
+    else if (k === 'creditos') { for (const c in falsosCreditos) if (falsosCreditos[c]) linha(`@c ${c} ${falsosCreditos[c]}`); }
     else { falso[k] = +v; falso.alterado = 1; }
   }
 }
-if (demo) { $('ver').hidden = true; $('conectar').hidden = true; $('conectar').click(); }
+if (demo) {
+  // cada preset da demonstração volta ao que era ao ser escolhido de novo
+  estado = { ...falso };
+  const base = foto();
+  guardado[0] = { ...base, delay: 0 };
+  guardado[1] = { ...base, delay: 0, eq: 1 };
+  guardado[2] = { ...base, comp: 1, eq: 1 };
+  guardado[3] = { ...base, chorus: 1, chorusTipo: 1, reverbTipo: 5, reverbDur: 4, reverbMix: .4 };
+  Object.assign(falso, guardado[0]);
+  estado = null;
+  $('desconectar').textContent = t('Sair da demonstração');
+  $('conectar').click();
+} else if (!navigator.serial) {
+  $('conectar').disabled = true;
+  avisar(t('Este navegador não fala com a placa pelo USB. Abra a página no Chrome ou no Edge, em um computador, ou no Chrome atualizado de um celular Android. No iPhone não funciona.'), true);
+}
 </script>
+<script src="pedal-celular.js?v=36905b44"></script>
 </body>
 </html>
