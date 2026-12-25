@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<!--HEAD-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="i18n-en.js?v=d208382c"></script>
+<script src="i18n.js?v=7f431d4a"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css?v=cf79c1b1">
+<!--/HEAD-->
+<title>Editor da pedaleira de estudo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Presets, amplificadores e efeitos da pedaleira de estudo, pelo cabo USB, direto no navegador.">
+<style>
+main.pe{--fraca:var(--mute);--linha:var(--line);--acento:var(--ac);--alerta:var(--ac);--trilho:var(--bg2);--tinta:var(--fg);}
+body.wide main.pe{max-width:1128px;margin:auto;padding:28px 24px 72px}
+.pe h1{margin:0}.pe h2{font-size:1.1rem;margin:0}.pe h3{font-size:1rem;margin:0 0 8px}
+.pe .abre{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pe .acoes{display:flex;flex-wrap:wrap;gap:10px}
+.pe .btn{min-height:44px;padding:8px 18px}
+.pe .btn[aria-pressed=true]{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.pe .placa{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.pe input:focus-visible,.pe select:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+#aviso{margin:0 0 16px;min-height:1.5em;color:var(--fraca)}#aviso.erro{color:var(--alerta);font-weight:600}
+.topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:16px}
+.efeitos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.modelos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.linha{margin-top:12px}.linha label{display:flex;justify-content:space-between;gap:8px}
+output{font-variant-numeric:tabular-nums;color:var(--fraca)}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acento)}
+.medidor{margin-top:8px}.medidor div:first-child{display:flex;justify-content:space-between}
+.barra{position:relative;height:16px;background:var(--trilho);border-radius:4px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;width:0;background:var(--acento)}
+.barra.alta i{background:var(--alerta)}
+.barra b{position:absolute;top:0;bottom:0;left:80%;width:15%;border:2px dashed var(--tinta);border-width:0 2px}
+.dica{font-size:.9rem;color:var(--fraca);margin:6px 0 0}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#presets button{text-align:left;overflow-wrap:anywhere}
+#lista-presets{margin-bottom:16px}
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.form label{display:block}.form select,.form input[type=text]{font:inherit;min-height:44px;padding:8px;border-radius:8px;border:2px solid var(--fraca);background:var(--card);color:var(--fg);max-width:100%}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+</style>
+</head>
+<body class="wide">
+<!--SPRITE-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48">
+    <g id="crab-half" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 27.5L5 25.5M11.5 30.5L3.5 31.5M12.5 33.5L5.5 37.5M15.5 35.5L10.5 41.5"/>
+      <path d="M15 21.5Q11 20 9.5 14.5"/>
+      <path d="M8 10.5L6.4 4.8A5.6 5.6 0 1 1 2.6 8.8Z" fill="var(--ac)" stroke="none"/>
+    </g>
+    <use href="#crab-half" transform="translate(48 0) scale(-1 1)"/>
+    <path d="M24 19C32 19 38.5 21.5 38.5 27.5C38.5 33 32 36.5 24 36.5S9.5 33 9.5 27.5C9.5 21.5 16 19 24 19Z" fill="var(--ac)"/>
+    <path d="M21 19.5L20 14.5M27 19.5L28 14.5" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="20" cy="13.5" r="2.5" fill="#fff"/><circle cx="28" cy="13.5" r="2.5" fill="#fff"/>
+    <circle cx="20" cy="13.5" r="1.2" fill="#2b1b17"/><circle cx="28" cy="13.5" r="1.2" fill="#2b1b17"/>
+  </symbol>
+  <symbol id="modular" viewBox="0 0 420 200">
+    <g fill="#9aa0ad"><rect x="128" y="88" width="26" height="10" rx="3"/><rect x="266" y="88" width="26" height="10" rx="3"/></g>
+    <rect x="8" y="20" width="124" height="160" rx="14" fill="#24252c"/>
+    <rect x="150" y="20" width="120" height="160" rx="14" fill="#24252c"/>
+    <rect x="288" y="20" width="124" height="160" rx="14" fill="#24252c"/>
+    <g stroke="#3b3d48" stroke-width="4" stroke-linecap="round"><path d="M34 40v120M60 40v120M86 40v120M112 40v120"/></g>
+    <g fill="#e9e9ee"><rect x="24" y="112" width="20" height="12" rx="3"/><rect x="50" y="70" width="20" height="12" rx="3"/><rect x="76" y="96" width="20" height="12" rx="3"/><rect x="102" y="128" width="20" height="12" rx="3"/></g>
+    <g fill="#3b3d48"><circle cx="180" cy="62" r="17"/><circle cx="222" cy="62" r="17"/><circle cx="180" cy="114" r="17"/><circle cx="222" cy="114" r="17"/></g>
+    <g stroke="#ff8a5c" stroke-width="3.5" stroke-linecap="round"><path d="M180 62l-8-10M222 62l9-8M180 114l10-7M222 114l-2-13"/></g>
+    <g fill="#3b3d48"><rect x="166" y="146" width="28" height="14" rx="4"/><rect x="208" y="146" width="28" height="14" rx="4"/></g>
+    <g fill="#3b3d48"><rect x="302" y="36" width="44" height="40" rx="6"/><rect x="354" y="36" width="44" height="40" rx="6"/><rect x="302" y="84" width="44" height="40" rx="6"/><rect x="354" y="84" width="44" height="40" rx="6"/><rect x="302" y="132" width="44" height="34" rx="6"/><rect x="354" y="132" width="44" height="34" rx="6"/></g>
+    <rect x="354" y="36" width="44" height="40" rx="6" fill="#ff8a5c"/><rect x="302" y="132" width="44" height="34" rx="6" fill="#e0533a"/>
+  </symbol>
+  <symbol id="pedal" viewBox="0 0 260 280">
+    <rect x="0" y="70" width="22" height="30" rx="4" fill="#9aa0ad"/><rect x="238" y="70" width="22" height="30" rx="4" fill="#9aa0ad"/>
+    <rect x="16" y="10" width="228" height="262" rx="22" fill="#e0533a"/>
+    <rect x="16" y="10" width="228" height="262" rx="22" fill="none" stroke="#b63c26" stroke-width="3"/>
+    <g fill="#24252c"><circle cx="68" cy="66" r="24"/><circle cx="130" cy="66" r="24"/><circle cx="192" cy="66" r="24"/></g>
+    <g stroke="#f2f2f4" stroke-width="4" stroke-linecap="round"><path d="M68 66l-12-14M130 66l2-18M192 66l14-10"/></g>
+    <rect x="44" y="114" width="172" height="34" rx="8" fill="#24252c"/>
+    <g fill="#5ccf98"><rect x="54" y="124" width="10" height="14" rx="2"/><rect x="68" y="124" width="10" height="14" rx="2"/><rect x="82" y="124" width="10" height="14" rx="2"/><rect x="96" y="124" width="10" height="14" rx="2" opacity=".35"/></g>
+    <circle cx="130" cy="174" r="6" fill="#ffe14d"/>
+    <circle cx="130" cy="226" r="30" fill="#c9ccd4"/><circle cx="130" cy="226" r="22" fill="#e9eaee" stroke="#9aa0ad" stroke-width="3"/>
+  </symbol>
+</svg>
+<!--/SPRITE-->
+<!--HEADER:-->
+<header class="site">
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav class="nav" aria-label="Site"><a href="products.html">Produtos</a><a href="owners.html">Já comprei</a></nav>
+</header>
+<!--/HEADER-->
+
+<main class="pe">
+<div class="abre"><h1>Editor da pedaleira</h1><div class="acoes"><a class="btn ghost" id="ver" href="?demo">Ver sem a pedaleira</a><button id="conectar" class="btn">Conectar pelo USB</button></div></div>
+<p class="lead">Escolha presets, amplificadores e efeitos no computador. As mudanças vão na hora para a pedaleira, pelo cabo USB. Use o Chrome ou o Edge.</p>
+<p id="aviso" role="status">Abaixe o volume do fone antes de conectar.</p>
+<fieldset id="tudo" disabled>
+<legend hidden>Controles da pedaleira</legend>
+<section class="placa" id="lista-presets" aria-labelledby="t-presets">
+  <div class="cab"><h2 id="t-presets">Presets</h2><span id="alterado"></span></div>
+  <div id="presets" role="group" aria-label="Escolher preset"></div>
+  <div class="form">
+    <div><label for="posicao">Posição</label><select id="posicao"></select></div>
+    <div><label for="nome">Nome</label><input type="text" id="nome" maxlength="24" autocomplete="off"></div>
+    <button id="salvar" class="btn">Salvar aqui</button>
+    <button class="btn ghost" id="renomear">Só renomear</button>
+    <button class="btn ghost" id="apagar">Apagar</button>
+    <button class="btn ghost" id="exportar">Exportar todos</button>
+    <button class="btn ghost" id="importar">Importar</button>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden aria-label="Arquivo de presets">
+    <button class="btn ghost" id="antigos" hidden>Trazer meus ajustes de antes</button>
+  </div>
+  <p class="dica">Salvar guarda na pedaleira, com uma pausa curta no som. Nela, um toque no botão BOOT passa de preset, e segurar liga ou desliga o amplificador.</p>
+</section>
+<div class="topo">
+<section class="placa" aria-labelledby="t-amp">
+  <div class="cab"><h2 id="t-amp">Amplificador</h2><button class="btn ghost" id="amp" aria-pressed="false">Desligado</button></div>
+  <div class="modelos" id="modelos" role="group" aria-label="Modelo"></div>
+  <h3 id="t-ir">Caixa (IR)</h3>
+  <div class="modelos" id="irs" role="group" aria-labelledby="t-ir"></div>
+  <p class="dica" id="dica-ir"></p>
+  <div id="niveis"></div>
+</section>
+<section class="placa" aria-labelledby="t-nivel">
+  <div class="cab"><h2 id="t-nivel">Níveis</h2><button class="btn ghost" id="mudo" aria-pressed="false">Mudo</button></div>
+  <div class="medidor"><div><span>Guitarra</span><output id="vE">–</output></div><div class="barra" id="bE"><i></i><b></b></div>
+  <p class="dica">Nos toques fortes, a barra deve chegar entre as duas marcas (−12 a −3 dB).</p></div>
+  <div class="medidor"><div><span>Saída</span><output id="vS">–</output></div><div class="barra" id="bS"><i></i></div></div>
+  <p class="dica" id="cpu">Processador: –</p>
+</section>
+</div>
+<div class="efeitos" id="efeitos"></div>
+</fieldset>
+</main>
+
+<!--FOOTER-->
+<footer class="site">
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="touch.html">Crab Touch</a><a href="snap.html">Crab Snap</a><a href="pedal.html">Pedaleira de estudo</a></nav>
+  <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
+  <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
+</footer>
+<!--/FOOTER-->
+
+<script>I18N.apply()</script>
+<script>
+const pct = v => Math.round(v * 100) + '%', dB = v => (v > 0 ? '+' : '') + Math.round(v) + ' dB';
+const NIVEIS = [['entrada', 'Ganho de entrada', -20, 30, 1, dB], ['saida', 'Volume de saída', -40, 12, 1, dB]];
+const EFEITOS = [
+  ['gate', 'Noise gate', [['gateLimiar', 'Limiar', -90, -30, 1, dB]], 'Suba o limiar até o chiado sumir com as cordas paradas.'],
+  ['chorus', 'Chorus', [['chorusVel', 'Velocidade', .1, 5, .1, v => v.toFixed(1) + ' Hz'], ['chorusProf', 'Profundidade', 0, 1, .01, pct], ['chorusMix', 'Mistura', 0, 1, .01, pct]]],
+  ['delay', 'Delay', [['delayTempo', 'Tempo', 20, 1200, 10, v => Math.round(v) + ' ms'], ['delayRep', 'Repetições', 0, .9, .01, pct], ['delayMix', 'Mistura', 0, 1, .01, pct]]],
+  ['reverb', 'Reverb', [['reverbDur', 'Duração', .2, 6, .1, v => v.toFixed(1) + ' s'], ['reverbBrilho', 'Brilho', 0, 1, .01, pct], ['reverbMix', 'Mistura', 0, 1, .01, pct]]],
+];
+const $ = id => document.getElementById(id), demo = new URLSearchParams(location.search).has('demo');
+const CHAVE = 'pedaleira-ajustes' + (demo ? '-demo' : '');
+let porta, leitor, escritor, estado = null, ligado = false, primeira = true;
+const campos = {}, chaves = {};
+
+function avisar(s, erro) { $('aviso').textContent = s; $('aviso').className = erro ? 'erro' : ''; }
+
+function controle([nome, rotulo, min, max, passo, texto]) {
+  const d = document.createElement('div');
+  d.className = 'linha';
+  d.innerHTML = `<label for="c-${nome}"><span>${t(rotulo)}</span><output for="c-${nome}"></output></label><input type="range" id="c-${nome}" min="${min}" max="${max}" step="${passo}">`;
+  const i = d.querySelector('input'), o = d.querySelector('output');
+  const mostrar = v => { i.value = v; o.textContent = texto(+i.value); i.setAttribute('aria-valuetext', texto(+i.value)); };
+  i.oninput = () => { mostrar(i.value); mandar(nome, +i.value); };
+  campos[nome] = { i, mostrar };
+  return d;
+}
+NIVEIS.forEach(c => $('niveis').append(controle(c)));
+for (const [id, nome, lista, dica] of EFEITOS) {
+  const s = document.createElement('section');
+  s.className = 'placa';
+  s.setAttribute('aria-labelledby', 't-' + id);
+  s.innerHTML = `<div class="cab"><h2 id="t-${id}">${t(nome)}</h2><button class="btn ghost" aria-pressed="false" aria-label="${t(nome)}">${t('Desligado')}</button></div>`;
+  const b = s.querySelector('button');
+  b.onclick = () => { const v = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; pintar(b, v); mandar(id, v); };
+  chaves[id] = b;
+  lista.forEach(c => s.append(controle(c)));
+  if (dica) s.insertAdjacentHTML('beforeend', `<p class="dica">${t(dica)}</p>`);
+  $('efeitos').append(s);
+}
+function pintar(b, v) { b.setAttribute('aria-pressed', !!v); if (b !== $('mudo')) b.textContent = t(v ? 'Ligado' : 'Desligado'); }
+$('amp').onclick = () => mandar('amp', estado.amp ? 0 : 1, true);
+$('mudo').onclick = () => mandar('mudo', estado.mudo ? 0 : 1, true);
+
+// Envia no máximo um valor de cada campo a cada 40 ms
+const fila = new Map();
+function mandar(nome, v, reler) {
+  if (estado) estado[nome] = v;
+  fila.set(nome, v);
+  estado.alterado = 1;
+  if (reler) mostrar(); else marcarAlterado();
+}
+function marcarAlterado() { $('alterado').textContent = t(estado.alterado ? 'Ajustes não salvos' : 'Tudo salvo'); }
+
+// ---- Presets ----
+let pendente = null, posicaoVista = -1;
+const exportados = [];
+// Manda um pedido e espera a placa confirmar
+function pedir(texto, prazo = 3000) {
+  if (pendente) return Promise.reject(new Error(t('A placa ainda está terminando o pedido anterior.')));
+  return new Promise((ok, erro) => {
+    const prazoFim = setTimeout(() => { pendente = null; erro(new Error(t('A placa não confirmou. Tente de novo.'))); }, prazo);
+    pendente = { fim(deu) { clearTimeout(prazoFim); pendente = null; deu ? ok() : erro(new Error(t('A placa não conseguiu fazer isso.'))); } };
+    descarregar();
+    escrever(texto + '\n');
+  });
+}
+const limpo = s => s.replace(/[|"\\\n\r]/g, '').trim();
+async function tentar(f, sucesso) {
+  try { await f(); avisar(sucesso); } catch (e) { avisar(e.message, true); }
+}
+function mostrarPresets() {
+  const p = $('posicao'), antes = p.value;
+  if ($('presets').children.length !== estado.presets.length) {
+    $('presets').replaceChildren(...estado.presets.map((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn ghost';
+      b.onclick = () => { descarregar(); escrever(`@preset ${i}\n`); };
+      return b;
+    }));
+    p.replaceChildren(...estado.presets.map((_, i) => new Option('', i)));
+    p.value = antes || estado.preset;
+  }
+  estado.presets.forEach((n, i) => {
+    const b = $('presets').children[i];
+    b.textContent = `${i + 1}. ${n || t('Vazio')}`;
+    b.disabled = !n;
+    b.setAttribute('aria-pressed', i === estado.preset && !!n);
+    p.options[i].textContent = `${i + 1}. ${n || t('Vazio')}`;
+  });
+  if (posicaoVista !== estado.preset) { posicaoVista = estado.preset; p.value = estado.preset; nomeDaPosicao(); }
+  botoesPreset();
+  marcarAlterado();
+}
+function nomeDaPosicao() { $('nome').value = estado.presets[$('posicao').value]; }
+function botoesPreset() { const v = !estado.presets[$('posicao').value]; $('renomear').disabled = $('apagar').disabled = v; }
+$('posicao').onchange = () => { nomeDaPosicao(); botoesPreset(); };
+$('salvar').onclick = () => {
+  const i = +$('posicao').value, n = limpo($('nome').value), velho = estado.presets[i];
+  if (!n) { $('nome').focus(); return avisar(t('Dê um nome ao preset antes de salvar.'), true); }
+  if (velho && i !== estado.preset && !confirm(t('A posição {0} já tem "{1}". Trocar por "{2}"?', i + 1, velho, n))) return;
+  tentar(() => pedir(`@salvar ${i} ${n}`), t('"{0}" salvo na posição {1}.', n, i + 1));
+};
+$('renomear').onclick = () => {
+  const i = +$('posicao').value, n = limpo($('nome').value);
+  if (!n) { $('nome').focus(); return avisar(t('Escreva o novo nome.'), true); }
+  tentar(() => pedir(`@renomear ${i} ${n}`), t('Posição {0} agora se chama "{1}".', i + 1, n));
+};
+$('apagar').onclick = () => {
+  const i = +$('posicao').value, n = estado.presets[i];
+  if (!confirm(t('Apagar "{0}" da placa? Não dá para desfazer.', n))) return;
+  tentar(async () => { await pedir(`@apagar ${i}`); nomeDaPosicao(); }, t('"{0}" apagado.', n));
+};
+$('exportar').onclick = () => tentar(async () => {
+  exportados.length = 0;
+  await pedir('@exportar 1');
+  const presets = exportados.map(l => { const e = l.indexOf(' '); return { posicao: +l.slice(0, e), dados: l.slice(e + 1) }; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tipo: 'pedaleira-presets', versao: 1, presets }, null, 2)], { type: 'application/json' }));
+  a.download = 'presets-pedaleira.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}, t('Presets exportados para a pasta de downloads.'));
+$('importar').onclick = () => $('arquivo').click();
+$('arquivo').onchange = async () => {
+  const f = $('arquivo').files[0];
+  $('arquivo').value = '';
+  if (!f) return;
+  let lista;
+  try {
+    const j = JSON.parse(await f.text());
+    lista = j.tipo === 'pedaleira-presets' && j.presets.filter(p => Number.isInteger(p.posicao) && p.posicao >= 0 && p.posicao < estado.presets.length && typeof p.dados === 'string' && p.dados.length < 600 && !/[\r\n]/.test(p.dados));
+  } catch {}
+  if (!lista || !lista.length) return avisar(t('Este arquivo não tem presets da pedaleira.'), true);
+  const perde = lista.filter(p => estado.presets[p.posicao]).length;
+  if (perde && !confirm(t('Importar {0} presets? {1} dos que estão na placa serão trocados.', lista.length, perde))) return;
+  tentar(async () => { for (const p of lista) await pedir(`@gravar ${p.posicao} ${p.dados}`); nomeDaPosicao(); }, t('{0} presets importados.', lista.length));
+};
+// Ajustes que a versão anterior da página guardava só no navegador
+function antigos() { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } }
+$('antigos').onclick = () => {
+  const g = antigos();
+  if (!g) return;
+  for (const k of [...Object.keys(campos), ...Object.keys(chaves)]) if (Number.isFinite(g[k])) mandar(k, g[k]);
+  const m = estado.modelos.indexOf(g.modeloNome);
+  if (m >= 0) mandar('modelo', m);
+  mostrar();
+  avisar(t('Ajustes de antes aplicados. Escolha uma posição e salve como preset.'));
+};
+function descarregar() {
+  if (!ligado || !fila.size) return;
+  const linhas = [...fila].map(([k, v]) => `@${k} ${v}\n`).join('');
+  fila.clear();
+  escrever(linhas);
+}
+setInterval(descarregar, 40);
+
+function mostrar() {
+  pintar($('amp'), estado.amp);
+  pintar($('mudo'), estado.mudo);
+  for (const k in campos) if (document.activeElement !== campos[k].i || !campos[k].i.matches(':active')) campos[k].mostrar(estado[k]);
+  for (const k in chaves) pintar(chaves[k], estado[k]);
+  campos.delayTempo.i.max = estado.delayMax;
+  if ($('irs').children.length !== estado.irs.length + 1) {
+    $('irs').replaceChildren(...[t('Sem caixa'), ...estado.irs].map((n, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn ghost';
+      b.textContent = n;
+      b.onclick = () => mandar('ir', i - 1, true);
+      return b;
+    }));
+  }
+  const temCaixa = estado.caixas[estado.modelo];
+  [...$('irs').children].forEach((b, i) => { b.disabled = !!temCaixa; b.setAttribute('aria-pressed', !temCaixa && i - 1 === estado.ir); });
+  $('dica-ir').textContent = temCaixa ? t('Esta captura já inclui a caixa.') : estado.ir < 0 ? t('Esta captura é só do amplificador. Escolha uma caixa, senão o som fica áspero.') : '';
+  if ($('modelos').children.length !== estado.modelos.length) {
+    $('modelos').replaceChildren(...estado.modelos.map((n, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn ghost';
+      b.textContent = n;
+      b.onclick = () => mandar('modelo', i, true);
+      return b;
+    }));
+  }
+  mostrarPresets();
+  [...$('modelos').children].forEach((b, i) => b.setAttribute('aria-pressed', i === estado.modelo));
+}
+function medir(id, v) {
+  const p = Math.max(0, Math.min(100, (v + 60) / 60 * 100));
+  $('b' + id).firstElementChild.style.width = p + '%';
+  $('b' + id).classList.toggle('alta', v > -1);
+  $('v' + id).textContent = v < -99 ? t('silêncio') : v.toFixed(0) + ' dB';
+}
+function linha(l) {
+  if (l.startsWith('@n ')) {
+    const [e, s, a, b, f] = l.slice(3).split(' ').map(Number);
+    medir('E', e); medir('S', s);
+    $('cpu').textContent = t('Processador: {0}% e {1}% (pico de cada núcleo). Falhas de áudio: {2}.', a, b, f);
+  } else if (l.startsWith('@estado ')) {
+    let novo;
+    try { novo = JSON.parse(l.slice(8)); } catch { return; }
+    estado = novo;
+    if (primeira) {
+      primeira = false;
+      $('antigos').hidden = !antigos();
+      posicaoVista = -1;
+      escrever('@medir 1\n');
+      $('tudo').disabled = false;
+      avisar(demo ? t('Demonstração: nada aqui vai para uma pedaleira.') : t('Conectado. Suba o fone aos poucos.'));
+    }
+    mostrar();
+  } else if (l.startsWith('@p ')) exportados.push(l.slice(3));
+  else if (l === '@pfim' || l.startsWith('@ok ')) { if (pendente) pendente.fim(true); }
+  else if (l.startsWith('@erro ')) { if (pendente) pendente.fim(false); }
+  else if (l.startsWith('SOBRECARGA')) avisar(t('A placa não deu conta desse modelo e desligou o amplificador. Escolha outro ou desligue um efeito.'), true);
+}
+async function escrever(s) {
+  if (demo) return simular(s);
+  try { await escritor.write(new TextEncoder().encode(s)); } catch { fim(t('A conexão caiu.')); }
+}
+function fim(s) {
+  ligado = false; estado = null; $('tudo').disabled = true; $('conectar').textContent = t('Conectar pelo USB');
+  avisar(s, true);
+}
+async function desconectar() {
+  await escrever('@medir 0\n');
+  ligado = false;
+  try { await leitor.cancel(); } catch {}
+  try { escritor.releaseLock(); await porta.close(); } catch {}
+  fim(t('Desconectado. A placa continua com os ajustes atuais.'));
+  $('aviso').className = '';
+}
+$('conectar').onclick = async () => {
+  if (ligado) return desconectar();
+  if (!demo && !navigator.serial) return avisar(t('Este navegador não fala com a placa pelo USB. Abra a página no Chrome ou no Edge.'), true);
+  try {
+    if (!demo) {
+      porta = await navigator.serial.requestPort();
+      await porta.open({ baudRate: 115200, bufferSize: 4096 });
+      try { await porta.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch {}
+      escritor = porta.writable.getWriter();
+      ler();
+    }
+  } catch (e) {
+    if (e.name === 'NotFoundError') return avisar(t('Nenhuma porta escolhida.'));
+    return avisar(t('Não consegui abrir a porta. Feche outros programas que usam a placa e tente de novo.'), true);
+  }
+  ligado = true; primeira = true; estado = null; fila.clear();
+  $('conectar').textContent = t('Desconectar');
+  avisar(t('Conectando…'));
+  for (let i = 0; i < 20 && ligado && !estado; i++) { await escrever('@?\n'); await new Promise(r => setTimeout(r, 400)); }
+  if (ligado && !estado) avisar(t('A placa não respondeu. Confira se escolheu a porta certa.'), true);
+};
+async function ler() {
+  const d = new TextDecoder();
+  let resto = '';
+  leitor = porta.readable.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await leitor.read();
+      if (done) break;
+      const p = (resto + d.decode(value, { stream: true })).split('\n');
+      resto = p.pop();
+      p.forEach(l => linha(l.trim()));
+    }
+  } catch { if (ligado) fim(t('A conexão caiu. Confira o cabo e conecte de novo.')); }
+  try { leitor.releaseLock(); } catch {}
+}
+// ?demo: testa a página sem a placa
+const falso = { presets: ['Limpo', 'Solo', '', '', '', '', '', ''], preset: 0, alterado: 0, modelos: ['Modelo A', 'Modelo B'], caixas: [1, 0], irs: ['Caixa A', 'Caixa B'], ir: -1, modelo: 0, amp: 0, mudo: 0, delayMax: 1200, entrada: 0, saida: 0, gate: 0, gateLimiar: -65, chorus: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 0, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25 };
+window.recebidos = [];
+const eco = () => linha('@estado ' + JSON.stringify(falso));
+function simular(s) {
+  for (const l of s.trim().split('\n')) {
+    recebidos.push(l);
+    const [k, v] = l.slice(1).split(' ');
+    if (k === '?') linha('@estado ' + JSON.stringify(falso));
+    else if (k === 'medir') linha('@n -8.0 -14.0 74 77 0');
+    else if (k === 'preset') { falso.preset = +v; falso.alterado = 0; eco(); }
+    else if (k === 'salvar' || k === 'renomear') { falso.presets[+v] = l.split(' ').slice(2).join(' '); if (k === 'salvar') { falso.preset = +v; falso.alterado = 0; } linha('@ok ' + k + ' ' + v); eco(); }
+    else if (k === 'apagar') { falso.presets[+v] = ''; linha('@ok apagar ' + v); eco(); }
+    else if (k === 'gravar') { falso.presets[+v] = l.split(' ').slice(2).join(' ').split('|')[0]; linha('@ok gravar ' + v); eco(); }
+    else if (k === 'exportar') { falso.presets.forEach((n, i) => n && linha(`@p ${i} ${n}|Modelo A|1|gate=1`)); linha('@pfim'); }
+    else { falso[k] = +v; falso.alterado = 1; }
+  }
+}
+if (demo) { $('ver').hidden = true; $('conectar').hidden = true; $('conectar').click(); }
+</script>
+</body>
+</html>
