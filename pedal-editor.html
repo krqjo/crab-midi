@@ -392,6 +392,7 @@ if (new URLSearchParams(location.search).has('celular') || matchMedia('(pointer:
 
 <script>I18N.apply()</script>
 <script src="pedal-tons.js?v=cc3b42cb"></script>
+<script src="pedal-usb.js?v=08f6d6c7"></script>
 <script>
 const pct = v => Math.round(v * 100) + '%', dB = v => (v > 0 ? '+' : '') + Math.round(v) + ' dB';
 const ms = v => Math.round(v) + ' ms', hz = v => v < 1000 ? Math.round(v) + ' Hz' : (v / 1000).toFixed(1) + ' kHz', dB1 = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
@@ -1262,7 +1263,7 @@ $('desconectar').onclick = async () => {
 $('conectar').onclick = async () => {
   try {
     if (!demo) {
-      porta = await navigator.serial.requestPort();
+      porta = PortaUsb.usar ? await PortaUsb.escolher() : await navigator.serial.requestPort();
       await porta.open({ baudRate: 115200, bufferSize: 4096 });
       try { await porta.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch {}
       escritor = porta.writable.getWriter();
@@ -1270,7 +1271,7 @@ $('conectar').onclick = async () => {
     }
   } catch (e) {
     if (e.name === 'NotFoundError') return avisar(t('Nenhuma porta escolhida. Se a lista estava vazia, confira se o cabo passa dados e tente a outra entrada USB da pedaleira.'));
-    return avisar(t('Não consegui abrir a porta. Feche outros programas que usam a placa e tente de novo.'), true);
+    return avisar(t('Não consegui abrir a porta. Feche outros programas que usam a placa e tente de novo.') + (PortaUsb.usar ? ` (${e.message})` : ''), true);
   }
   ligado = true; primeira = true; estado = null; fila.clear();
   $('conectar').disabled = true;
@@ -1337,7 +1338,7 @@ if (demo) {
   estado = null;
   $('desconectar').textContent = t('Sair da demonstração');
   $('conectar').click();
-} else if (!navigator.serial) {
+} else if (!navigator.serial && !PortaUsb.usar) {
   $('conectar').disabled = true;
   avisar(t('Este navegador não fala com a placa pelo USB. Abra a página no Chrome ou no Edge, em um computador, ou no Chrome atualizado de um celular Android. No iPhone não funciona.'), true);
 }
