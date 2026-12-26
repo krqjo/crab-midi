@@ -160,12 +160,13 @@ const EFEITOS = [
 ];
 const EQ_FAIXAS = [[[60, 300, 120], [150, 1000, 400], [700, 5000, 2000], [2500, 10000, 5000]], [[30, 150, 60], [80, 600, 250], [400, 3000, 900], [1500, 7000, 3500]]];
 const VOLUMES = [['entrada', 'Nível do microfone', -20, 9, 1, dB, 'Em 0, os picos chegam à placa em −9 dBFS. Muda como o compressor, o wah e o gate reagem.'], ['banda', 'Volume da banda', -30, 12, 1, dB, 'Só vale em "Com a banda".'], ['fone', 'Volume no computador', -40, 12, 1, dB, 'Só para ouvir aqui. Não existe na placa.']];
+// Preset "natural", ajustado de ouvido pelo usuário nesta gravação. Os efeitos começam desligados.
 const PADRAO = {
-  entrada: 0, banda: 0, fone: 6, comp: 0, compLimiar: -30, compRazao: 4, compAtaque: 10, compRetorno: 200, compNivel: 6, compMix: 1,
-  wah: 0, wahTipo: 0, wahSens: .5, wahFreq: 300, wahRes: .5, wahMix: 1, gate: 0, gateLimiar: -65,
-  eq: 0, eqModo: 0, eqF1: 120, eqF2: 400, eqF3: 2000, eqF4: 5000, eqG1: 0, eqG2: 0, eqG3: 0, eqG4: 0,
-  chorus: 0, chorusTipo: 0, chorusVel: .8, chorusProf: .5, chorusMix: .5, chorusDetune: 7,
-  delay: 0, delayTempo: 380, delayRep: .35, delayMix: .3, reverb: 1, reverbTipo: 2, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .25, reverbInt: .5,
+  entrada: 2, banda: 0, fone: 6, comp: 0, compLimiar: -15, compRazao: 4, compAtaque: 10, compRetorno: 200, compNivel: 6, compMix: 1,
+  wah: 0, wahTipo: 0, wahSens: .62, wahFreq: 190, wahRes: .5, wahMix: 1, gate: 0, gateLimiar: -65,
+  eq: 0, eqModo: 0, eqF1: 120, eqF2: 400, eqF3: 1746, eqF4: 5000, eqG1: 0, eqG2: 0, eqG3: 6.5, eqG4: 2,
+  chorus: 0, chorusTipo: 1, chorusVel: .9, chorusProf: .64, chorusMix: 1, chorusDetune: 10,
+  delay: 0, delayTempo: 260, delayRep: .35, delayMix: .16, reverb: 0, reverbTipo: 2, reverbDur: 1.8, reverbBrilho: .5, reverbMix: .39, reverbInt: .5,
 };
 const estado = { ...PADRAO };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); for (const k in PADRAO) if (Number.isFinite(g && g[k])) estado[k] = g[k]; } catch {}
