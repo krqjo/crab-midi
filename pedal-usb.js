@@ -2,7 +2,9 @@
 // portas USB. Aqui a mesma conversa vai por WebUSB. O objeto devolvido imita uma SerialPort, só com o que
 // pedal-editor.html usa. Serve para placas com USB serial padrão (CDC-ACM), como a porta nativa do ESP32-S3 e o CH343.
 const PortaUsb = (() => {
-  const android = navigator.userAgentData ? navigator.userAgentData.platform === 'Android' : /Android/.test(navigator.userAgent);
+  // Com "Site para computador" ligado, o Chrome do Android diz que é Linux: aí o que o denuncia é a tela de toque.
+  const sistema = navigator.userAgentData ? navigator.userAgentData.platform : navigator.userAgent;
+  const android = /Android/.test(sistema) || (/Linux/.test(sistema) && navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   const NA_FILA = 8;  // leituras pedidas de uma vez, para não perder dados entre uma e outra
   class Porta {
     constructor(d) { this.d = d; }
@@ -57,6 +59,7 @@ const PortaUsb = (() => {
   }
   return {
     usar: android && !!navigator.usb,
-    escolher: async () => new Porta(await navigator.usb.requestDevice({ filters: [{ classCode: 2 }, { vendorId: 0x303a }] })),
+    // sem filtro: se a lista vier vazia, é porque o Android não enxerga a placa
+    escolher: async () => new Porta(await navigator.usb.requestDevice({ filters: [] })),
   };
 })();
