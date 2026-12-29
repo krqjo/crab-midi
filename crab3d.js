@@ -6,7 +6,7 @@ uniform mat4 V, M; uniform vec3 eye; out vec3 wp, wn, lp; flat out float c;
 void main(){ vec4 w = M*vec4(p.xyz*.01, 1.); wp = w.xyz; wn = mat3(M)*n; lp = p.xyz*.01; c = p.w; gl_Position = V*w; }`;
 const FS = `#version 300 es
 precision highp float; in vec3 wp, wn, lp; flat in float c; out vec4 o;
-uniform vec3 eye, base, accent; uniform float rough, coat; uniform int kind; uniform sampler2D ui;
+uniform vec3 eye, base, accent; uniform float rough, coat; uniform int kind; uniform sampler2D ui; uniform vec4 lit4;
 float box(vec3 d, vec3 dir, float w, float s){ return smoothstep(w-s, w+s, dot(d, normalize(dir))); }
 vec3 env(vec3 d, float r){               // estúdio: céu suave, luz grande de cima e duas laterais
   float s = .03+r*.45;
@@ -17,7 +17,7 @@ void main(){
   vec3 N = normalize(wn), E = normalize(eye-wp); if(dot(N,E) < 0.) N = -N;
   vec3 col = c > .5 ? accent : base; float ro = rough, co = coat;
   if(kind == 1 && c > .5){               // imagem da tela acesa, atrás do vidro
-    vec2 uv = vec2((lp.x+77.44)/154.88, 1.-(lp.y+44.38)/86.72); vec3 em = pow(texture(ui, uv).rgb, vec3(2.2));
+    vec2 uv = vec2((lp.x-lit4.x)/lit4.z, 1.-(lp.y-lit4.y)/lit4.w); vec3 em = pow(texture(ui, uv).rgb, vec3(2.2));
     float fr = .04+.96*pow(1.-max(dot(N,E),0.), 5.); col = em*1.05+env(reflect(-E,N), .04)*fr*.8; o = vec4(pow(col/(col*.25+.85), vec3(1./2.2)), 1.); return;
   }
   col = pow(col, vec3(2.2));
@@ -50,12 +50,14 @@ const MATS = {
   apoios: ['#24262a', '#24262a', .9, .4], tela: ['#0b0c0e', '#0b0c0e', .05, 1], placa: ['#1f4f86', '#1f4f86', .5, .6], botao: ['#e0492f', '#33363c', .3, 1], knob: ['#3a3c42', '#ff6a4a', .42, 1],
 };
 
+export {VS, FS, FVS, FFS, mul, move, rotZ, persp, look, hex};   // também usados por pedal3d.js
+
 export async function crab3d(canvas, url, {screens = [], onfoot} = {}) {
   const gl = canvas.getContext('webgl2', {antialias: true, alpha: true, premultipliedAlpha: false}); if (!gl) throw new Error('sem WebGL');
   const buf = await (await fetch(url)).arrayBuffer(), hl = new DataView(buf).getUint32(0, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; };
   const P = prog(VS, FS), F = prog(FVS, FFS), u = (p, n) => gl.getUniformLocation(p, n);
-  const U = Object.fromEntries(['V', 'M', 'eye', 'base', 'accent', 'rough', 'coat', 'kind'].map(n => [n, u(P, n)])), UF = {V: u(F, 'V'), r: u(F, 'r'), lift: u(F, 'lift')};
+  const U = Object.fromEntries(['V', 'M', 'eye', 'base', 'accent', 'rough', 'coat', 'kind', 'lit4'].map(n => [n, u(P, n)])), UF = {V: u(F, 'V'), r: u(F, 'r'), lift: u(F, 'lift')};
   let off = 4+hl; const parts = {};
   for (const m of meta.parts) {
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -85,7 +87,7 @@ export async function crab3d(canvas, url, {screens = [], onfoot} = {}) {
     const a = S.foot*meta.open*rad, tilt = tiltFor(a), asp = w/h, f = 4.2, far = Math.max(1, 1.36/asp)*500*S.dist, az = S.az*rad, el = S.el*rad, c = [0, 0, 24+tilt*50];
     const eye = [c[0]+far*Math.sin(az)*Math.cos(el), c[1]-far*Math.cos(az)*Math.cos(el), c[2]+far*Math.sin(el)], V = mul(persp(f, asp, 50, 4000), look(eye, c));
     const body = mul(move(0, fy-16, 0), mul(rotX(tilt), move(0, -fy, -fz)));
-    gl.useProgram(P); gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.eye, eye);
+    gl.useProgram(P); gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.eye, eye); gl.uniform4f(U.lit4, -77.44, -44.38, 154.88, 86.72);   // área acesa da tela: canto e tamanho
     const put = (n, M) => { const p = parts[n]; if (!p) return; gl.uniformMatrix4fv(U.M, false, M); gl.uniform3fv(U.base, p.mat[0]); gl.uniform3fv(U.accent, p.mat[1]); gl.uniform1f(U.rough, p.mat[2]); gl.uniform1f(U.coat, p.mat[3]); gl.uniform1i(U.kind, n === 'tela' ? 1 : 0); gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0); };
     gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const n of ['moldura', 'tampa', 'tela', 'placa', 'apoios']) put(n, body);
