@@ -299,7 +299,7 @@ html:has(.subnav){scroll-padding-top:calc(var(--head) + 68px)}
 .v3d .ctl .btn{padding:9px 16px}
 .v3d .cap{text-align:center;margin:14px 0 0}
 @media(max-width:820px){.product.with3d{gap:24px}}
-/* fotos do Crab Snap: a do encaixe na largura toda e duas embaixo */
+/* fotos do Crab Snap: a do encaixe na largura toda e as outras em pares */
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--plate)}
 .photos img:first-child{grid-column:1/-1;aspect-ratio:2/1}
