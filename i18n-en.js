@@ -505,7 +505,7 @@ window.I18N_EN = {
 "Duas opções de módulo principal: tela de 4,3 polegadas com teclas, ou só uma tela de toque de 7 polegadas em pé": "Two main module options: a 4.3-inch screen with keys, or just a 7-inch portrait touch screen",
 "USB-C e entrada para fonte de 9 V, para as filas maiores": "USB-C plus a 9 V power input for larger setups",
 "Pensada para Logic, Ableton e outras DAWs": "Designed for Logic, Ableton and other DAWs",
-"Seis módulos do Crab Snap encaixados numa fila, em preto fosco com laterais coral: encoders com telinhas, transporte com volante, knobs, dois canais com fader e o módulo principal com tela e teclas": "Six Crab Snap modules connected in a row, in matte black with coral side panels: encoders with small screens, transport with a jog wheel, knobs, two fader channels and the main module with a screen and keys",
+"Seis módulos do Crab Snap encaixados numa fila, em off-white com laterais coral: encoders com telinhas, transporte com volante, knobs, dois canais com fader e o módulo principal com tela e teclas": "Six Crab Snap modules connected in a row, in off-white with coral side panels: encoders with small screens, transport with a jog wheel, knobs, two fader channels and the main module with a screen and keys",
 "Todos os módulos do Crab Snap lado a lado, em grafite, com teclas, knobs, faders, volante e telas se mexendo no ritmo": "All Crab Snap modules side by side, in graphite, with keys, knobs, faders, jog wheel and screens moving to the beat",
 "Todos os módulos do Crab Snap lado a lado, em off-white, com teclas, knobs, faders, volante e telas se mexendo no ritmo": "All Crab Snap modules side by side, in off-white, with keys, knobs, faders, jog wheel and screens moving to the beat",
 "Cor do Crab Snap": "Crab Snap color",
