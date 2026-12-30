@@ -1,6 +1,6 @@
 // Estado do criador de tela: a tela que está sendo montada, a seleção e o histórico (desfazer e refazer).
 // Aqui não há nada de interface: editor.js desenha a partir de S e muda a tela só por change() ou begin()/end().
-import {PRESETS, THEMES, clone, ascii, dims, viewDims, rotate, encOf, ENC_DEFAULT} from './crab.js?v=f5b70ceb';
+import {PRESETS, THEMES, clone, ascii, dims, viewDims, rotate, encOf, ENC_DEFAULT} from './crab.js?v=c8d4f917';
 const t = window.t;
 const KEY = 'crab', LIMIT = 100, JOIN_MS = 900;
 

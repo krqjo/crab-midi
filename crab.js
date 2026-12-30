@@ -402,7 +402,7 @@ export class Board {
     await this.port.setSignals({dataTerminalReady: native, requestToSend: native}).catch(() => {});
     this.lines = [];
     this.buf = '';
-    this.reader = this.port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    this.reader = this.port.readable.getReader();   // direto na porta: com pipeThrough ela continuava presa ao fechar
     this.reading = this.readLoop();
     // a placa pode reiniciar ao abrir a porta: insiste no PING por alguns segundos
     for (let i = 0; i < 12; i++) {
@@ -410,16 +410,16 @@ export class Board {
       const r = await this.waitLine(l => /^CRAB \d+$/.test(l), 500);
       if (r) { this.version = +r.slice(5); return this; }
     }
-    await this.close();
     throw new Error(T('A Crab Touch não respondeu. Desligue e ligue o cabo USB e tente de novo.'));
   }
 
   async readLoop() {
+    const dec = new TextDecoder();
     try {
       for (;;) {
         const {value, done} = await this.reader.read();
         if (done) break;
-        this.buf += value;
+        this.buf += dec.decode(value, {stream: true});
         let i;
         while ((i = this.buf.indexOf('\n')) >= 0) {
           this.lines.push(this.buf.slice(0, i).replace(/\r$/, ''));
@@ -441,8 +441,7 @@ export class Board {
 
   async send(text) {
     const w = this.port.writable.getWriter();
-    await w.write(new TextEncoder().encode(text + '\n'));
-    w.releaseLock();
+    try { await w.write(new TextEncoder().encode(text + '\n')); } finally { w.releaseLock(); }
   }
 
   // placa com firmware antigo (uma tela só, sem Mackie): pede para atualizar
@@ -554,6 +553,7 @@ export class Board {
   async close() {
     try { await this.reader?.cancel(); } catch (e) {}
     await this.reading;
+    try { this.reader?.releaseLock(); } catch (e) {}   // sem soltar a leitura, a porta não fecha e a próxima ação a encontra ocupada
     try { await this.port?.close(); } catch (e) {}
   }
 }
@@ -561,6 +561,5 @@ export class Board {
 // Abre, executa e fecha: a porta fica livre para outros programas entre um uso e outro.
 export async function withBoard(fn) {
   const b = new Board();
-  await b.open();
-  try { return await fn(b); } finally { await b.close(); }
+  try { await b.open(); return await fn(b); } finally { await b.close(); }
 }

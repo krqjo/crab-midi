@@ -1,6 +1,6 @@
 // Funções prontas do criador de tela: o que um botão, slider ou encoder pode fazer em cada programa, pelo nome.
 // Logic e Ableton usam o Mackie Control; os plugins vêm dos presets de crab.js, com o canal e o número de cada um.
-import {PRESETS, ascii, encOf, NO_CLICK, MK_BOTH, MK_LOGIC, MK_ABLETON} from './crab.js?v=f5b70ceb';
+import {PRESETS, ascii, encOf, NO_CLICK, MK_BOTH, MK_LOGIC, MK_ABLETON} from './crab.js?v=c8d4f917';
 const T = (s, ...a) => globalThis.t ? globalThis.t(s, ...a) : s;
 
 // Função: {id, src: filtro, sub: título do grupo, from: programa, name, l: rótulo, i: ícone, kind: 'button'|'value'|'pan'|'jog', m, n, ch, p, pl, learn}

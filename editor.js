@@ -1,8 +1,8 @@
 // Interface do criador de tela (editor.html): barra, palco, painel e gavetas.
 // Os dados e o histórico ficam em editor-estado.js; o desenho da tela e a conversa com a placa, em crab.js.
-import {PRESETS, THEMES, ICONS, ascii, previewSVG, iconSVG, dims, styleOf, themeOf, Board, withBoard, mackieName, usesMackie, encOf, NO_CLICK} from './crab.js?v=f5b70ceb';
-import {SOURCES, functionsFor, functionOf, assign, encPart, isMackie, pluginsOf, midiMaps, restore} from './funcoes.js?v=95f9b948';
-import {S, MAX, picked, pick, start, onChange, change, begin, end, undo, redo, canUndo, canRedo, fit, usePreset, useLayout, turn, add, remove, clear, spin, canSpin, groupStep, setEnc} from './editor-estado.js?v=0adfdff7';
+import {PRESETS, THEMES, ICONS, ascii, previewSVG, iconSVG, dims, styleOf, themeOf, Board, withBoard, mackieName, usesMackie, encOf, NO_CLICK} from './crab.js?v=c8d4f917';
+import {SOURCES, functionsFor, functionOf, assign, encPart, isMackie, pluginsOf, midiMaps, restore} from './funcoes.js?v=690e4491';
+import {S, MAX, picked, pick, start, onChange, change, begin, end, undo, redo, canUndo, canRedo, fit, usePreset, useLayout, turn, add, remove, clear, spin, canSpin, groupStep, setEnc} from './editor-estado.js?v=7481c364';
 const $ = i => document.getElementById(i);
 const t = window.t;
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
