@@ -1,10 +1,10 @@
 // Vídeo do Crab Snap dançando (home e snap.html): dois vídeos sobrepostos, um por cor, sempre no mesmo quadro.
-// A cor troca sozinha a cada data-troca milissegundos, até a pessoa escolher uma. Fora da tela ou num slide escondido, tudo para.
+// Começa pela cor do primeiro vídeo da página. A cor troca sozinha a cada data-troca milissegundos, até a pessoa escolher uma. Fora da tela ou num slide escondido, tudo para.
 // Quem pede menos movimento no sistema vê a imagem parada e pode ligar pelo botão.
 for (const caixa of document.querySelectorAll('.pano')) {
   const videos = [...caixa.querySelectorAll('video')], cores = [...caixa.querySelectorAll('button[data-cor]')], mover = caixa.querySelector('.mover');
   const troca = +caixa.dataset.troca;
-  let cor = 'grafite', alternar = true, ligado = !matchMedia('(prefers-reduced-motion: reduce)').matches, perto = false, passou = 0, antes = 0;
+  let cor = videos[0].dataset.cor, alternar = true, ligado = !matchMedia('(prefers-reduced-motion: reduce)').matches, perto = false, passou = 0, antes = 0;
   const daCor = c => videos.find(v => v.dataset.cor === c);
   const mostrar = c => {
     cor = c; passou = 0;
