@@ -4,7 +4,7 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=e3a227db"></script>
+<script src="i18n-en.js?v=aac64401"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@
     </ul>
   </div>
   <div class="v3d" id="v3d">
-    <div class="view"><canvas tabindex="0" role="img" aria-label="Modelo 3D da pedaleira: caixa grafite com painel coral, tela, knob grande de volume, três encoders e um footswitch com o caranguejo. Use as setas para girar."></canvas><div class="msg" role="status">Carregando o modelo 3D…</div></div>
+    <div class="view"><canvas tabindex="0" role="img" aria-label="Modelo 3D da pedaleira: caixa off-white, tela, knob grande de volume, três encoders e dois footswitches com o caranguejo. Use as setas para girar."></canvas><div class="msg" role="status">Carregando o modelo 3D…</div></div>
     <div class="ctl" hidden>
       <button class="btn ghost" type="button" data-a="press">Pisar no footswitch</button>
       <button class="btn ghost" type="button" data-a="knobs">Girar os knobs</button>
@@ -103,8 +103,8 @@
 <section class="section" aria-labelledby="hFicha">
   <h2 id="hFicha">Ficha técnica</h2>
   <dl class="sheet">
-    <div><dt>Tela</dt><dd>Colorida, de 2 polegadas (320 × 240)</dd></div>
-    <div><dt>Controles</dt><dd>Três encoders, volume e um footswitch</dd></div>
+    <div><dt>Tela</dt><dd>Colorida, de 2,4 polegadas (320 × 240)</dd></div>
+    <div><dt>Controles</dt><dd>Três encoders, volume e dois footswitches</dd></div>
     <div><dt>Entrada</dt><dd>P10 mono, para a guitarra</dd></div>
     <div><dt>Saídas</dt><dd>P10 mono e P2 estéreo, para fone</dd></div>
     <div><dt>Conexão</dt><dd>USB-C</dd></div>
@@ -124,10 +124,10 @@
 
 <script>I18N.apply()</script>
 <script type="module">
-import {pedal3d} from './pedal3d.js?v=b97959b1';
+import {pedal3d} from './pedal3d.js?v=fe369484';
 const box = document.getElementById('v3d'), cv = box.querySelector('canvas'), msg = box.querySelector('.msg'), b = a => box.querySelector(`[data-a=${a}]`);
 try {
-  const v = await pedal3d(cv, 'img/pedal-3d.bin?v=ce8f6a2a');
+  const v = await pedal3d(cv, 'img/pedal-3d.bin?v=a3307f34');
   cv.classList.add('on'); msg.hidden = true; box.querySelector('.ctl').hidden = false; window.v3d = v;
   b('press').onclick = () => { v.view(); v.press(); };
   b('knobs').onclick = () => { v.view(); v.knobs(); };

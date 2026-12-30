@@ -2,10 +2,10 @@
 // pedal3d(canvas, url) devolve {knobs, press, view}; o giro é com arrastar ou com as setas.
 import {VS, FS, FVS, FFS, mul, move, rotZ, persp, look, hex} from './crab3d.js?v=6cdf518d';
 const MATS = {   // cor, cor de destaque, aspereza, brilho
-  corpo: ['#3d3e43', '#3d3e43', .62, .8], coral: ['#e0492f', '#e0492f', .55, .8], knob: ['#2f3035', '#ff6a4a', .5, .9],
+  corpo: ['#bdb4a4', '#bdb4a4', .62, .6], texto: ['#2f3035', '#2f3035', .6, .8], coral: ['#e0492f', '#e0492f', .55, .8], knob: ['#2f3035', '#ff6a4a', .5, .9],
   metal: ['#b9bdc2', '#b9bdc2', .3, 1], borracha: ['#24262a', '#24262a', .9, .4], tela: ['#0b0c0e', '#0b0c0e', .05, 1],
 };
-const SONS = ['CLEAN 01', 'CRUNCH 02', 'LEAD 03'], ACESA = [-20.4, -15.3, 40.8, 30.6];   // mm, nos eixos da tela
+const SONS = ['CLEAN 01', 'CRUNCH 02', 'LEAD 03'], ACESA = [-24.48, -18.36, 48.96, 36.72];   // mm, nos eixos da tela
 
 export async function pedal3d(canvas, url) {
   const gl = canvas.getContext('webgl2', {antialias: true, alpha: true, premultipliedAlpha: false}); if (!gl) throw new Error('sem WebGL');
@@ -23,7 +23,8 @@ export async function pedal3d(canvas, url) {
     return {vao, n: m.i};
   });
   const up = move(0, 0, meta.z); let kn = 0;   // apoia os pés na mesa
-  const items = meta.items.map(i => ({...i, k: i.mov === 'knob' ? kn++ : i.mov === 'volume' ? 3 : -1, M: mul(up, new Float32Array(i.M)), mat: MATS[i.mat].map(x => typeof x === 'string' ? hex(x) : x)}));
+  // o botão da página pisa só no footswitch esquerdo; a função do direito ainda não foi definida
+  const items = meta.items.map(i => ({...i, k: i.mov === 'knob' ? kn++ : i.mov === 'volume' ? 3 : -1, pisa: i.mov === 'pisa' && i.M[12] < 0, M: mul(up, new Float32Array(i.M)), mat: MATS[i.mat].map(x => typeof x === 'string' ? hex(x) : x)}));
   const fv = gl.createVertexArray(); gl.bindVertexArray(fv); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-400,-400, 400,-400, -400,500, 400,500]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   const rad = Math.PI/180, V0 = {az: -24, el: 44}, D = {...V0, press: 0, k: [.55, .7, .35, .3]}, S = {...V0, press: 0, k: [...D.k]};
@@ -44,7 +45,7 @@ export async function pedal3d(canvas, url) {
     const eye = [c[0]+far*Math.sin(az)*Math.cos(el), c[1]-far*Math.cos(az)*Math.cos(el), c[2]+far*Math.sin(el)], V = mul(persp(4.2, asp, 50, 4000), look(eye, c));
     gl.useProgram(P); gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.eye, eye); gl.uniform4f(U.lit4, ...ACESA); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const i of items) {
-      const M = i.k >= 0 ? mul(i.M, rotZ((i.k === 3 ? 90-S.k[3]*300 : 135-S.k[i.k]*270)*rad)) : i.mov === 'pisa' ? mul(i.M, move(0, 0, -2.5*S.press)) : i.M;
+      const M = i.k >= 0 ? mul(i.M, rotZ((i.k === 3 ? 90-S.k[3]*300 : 135-S.k[i.k]*270)*rad)) : i.pisa ? mul(i.M, move(0, 0, -2.5*S.press)) : i.M;
       gl.uniformMatrix4fv(U.M, false, M); gl.uniform3fv(U.base, i.mat[0]); gl.uniform3fv(U.accent, i.mat[1]); gl.uniform1f(U.rough, i.mat[2]); gl.uniform1f(U.coat, i.mat[3]); gl.uniform1i(U.kind, i.n === 'tela' ? 1 : 0);
       gl.bindVertexArray(meshes[i.m].vao); gl.drawElements(gl.TRIANGLES, meshes[i.m].n, gl.UNSIGNED_SHORT, 0);
     }
