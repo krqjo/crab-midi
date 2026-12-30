@@ -209,6 +209,7 @@ footer.site .legal{grid-column:1/-1;border-top:1px solid var(--stage-line);paddi
 .picker{position:absolute;left:var(--gut);right:var(--gut);bottom:24px;display:flex;align-items:center;gap:20px}
 .picker button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:120px;padding:10px 0;font-size:15px;font-weight:500;color:var(--mute)}
 .picker button:hover,.picker button[aria-current]{color:var(--fg)}
+@media(max-width:560px){.picker{gap:12px}.picker button:not(.pause){min-width:0;flex:1 1 auto;font-size:14px;white-space:nowrap}}
 .picker button:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
 .picker button:not(.pause)::before,.picker i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
 .picker i{background:var(--ac);transform:scaleX(0);transform-origin:left}
