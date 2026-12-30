@@ -310,9 +310,10 @@ html:has(.subnav){scroll-padding-top:calc(var(--head) + 68px)}
 .pano .pilha{display:grid}
 .pano .pilha video{grid-area:1/1;display:block;width:100%;height:auto;aspect-ratio:20/9;object-fit:cover;border-radius:6px;background:var(--plate);opacity:0;transition:opacity .8s}
 .pano .pilha video.on,.pano .pilha video:first-child{opacity:1}   /* a de baixo fica: só a de cima aparece e some */
+.pano.uma .pilha video{aspect-ratio:4/3;border-radius:10px}
 .pano .cores{display:flex;justify-content:center;gap:8px;margin-top:12px}
 .pano button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--mute);cursor:pointer}
-.pano .mover{margin-left:12px}
+.pano .mover:not(:first-child){margin-left:12px}
 .pano button[aria-pressed=true]{color:var(--fg);border-color:var(--fg)}
 @media(prefers-reduced-motion:reduce){.pano .pilha video{transition:none}}
 .list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}

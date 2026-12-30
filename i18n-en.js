@@ -506,6 +506,8 @@ window.I18N_EN = {
 "USB-C e entrada para fonte de 9 V, para as filas maiores": "USB-C plus a 9 V power input for larger setups",
 "Pensada para Logic, Ableton e outras DAWs": "Designed for Logic, Ableton and other DAWs",
 "Seis módulos do Crab Snap encaixados numa fila, em off-white com laterais coral: encoders com telinhas, transporte com volante, knobs, dois canais com fader e o módulo principal com tela e teclas": "Six Crab Snap modules connected in a row, in off-white with coral side panels: encoders with small screens, transport with a jog wheel, knobs, two fader channels and the main module with a screen and keys",
+"Crab Touch em preto fosco, inclinada sobre a mesa: três encoders girando acima de uma tela de 7 polegadas, com os faders do mixer se mexendo no ritmo": "Crab Touch in matte black, tilted on a desk: three encoders turning above a 7-inch screen, with the mixer faders moving to the beat",
+"Pedaleira off-white inclinada sobre a mesa: os knobs giram, os footswitches descem e a tela acompanha o som": "Off-white pedalboard at an angle on a table: the knobs turn, the footswitches go down and the screen follows the sound",
 "Todos os módulos do Crab Snap lado a lado, em grafite, com teclas, knobs, faders, volante e telas se mexendo no ritmo": "All Crab Snap modules side by side, in graphite, with keys, knobs, faders, jog wheel and screens moving to the beat",
 "Todos os módulos do Crab Snap lado a lado, em off-white, com teclas, knobs, faders, volante e telas se mexendo no ritmo": "All Crab Snap modules side by side, in off-white, with keys, knobs, faders, jog wheel and screens moving to the beat",
 "Cor do Crab Snap": "Crab Snap color",

@@ -1,4 +1,4 @@
-// Vídeo do Crab Snap dançando (home e snap.html): dois vídeos sobrepostos, um por cor, sempre no mesmo quadro.
+// Vídeos dos produtos em movimento (home e snap.html). O do Crab Snap são dois sobrepostos, um por cor, sempre no mesmo quadro; Crab Touch e pedaleira têm um só.
 // Começa pela cor do primeiro vídeo da página, também quando o bloco volta a aparecer. A cor troca sozinha a cada data-troca milissegundos, até a pessoa escolher uma. Fora da tela ou num slide escondido, tudo para.
 // Quem pede menos movimento no sistema vê a imagem parada e pode ligar pelo botão.
 for (const caixa of document.querySelectorAll('.pano')) {
@@ -14,10 +14,10 @@ for (const caixa of document.querySelectorAll('.pano')) {
   const passo = () => {
     const agora = performance.now(), dt = agora - antes; antes = agora;
     const aVista = perto && !document.hidden && getComputedStyle(caixa).visibility === 'visible', andar = ligado && aVista;
-    if (aVista && !estava && alternar) mostrar(videos[0].dataset.cor);      // sempre que volta a aparecer, recomeça pela primeira cor
+    if (aVista && !estava && alternar && videos.length > 1) mostrar(videos[0].dataset.cor);      // sempre que volta a aparecer, recomeça pela primeira cor
     estava = aVista;
     videos.forEach(v => { if (andar && v.paused) v.play().catch(() => {}); else if (!andar && !v.paused) v.pause(); });
-    if (!andar || videos.some(v => v.readyState < 3)) return;
+    if (!andar || videos.length < 2 || videos.some(v => v.readyState < 3)) return;
     const fora = daCor(cor === 'claro' ? 'grafite' : 'claro'), d = Math.abs(videos[0].currentTime - videos[1].currentTime);
     if (d > .06 && d < videos[0].duration - .06) fora.currentTime = daCor(cor).currentTime;      // acerta o que está escondido
     if (alternar && (passou += Math.min(dt, 1000)) > troca - 125) mostrar(fora.dataset.cor);
