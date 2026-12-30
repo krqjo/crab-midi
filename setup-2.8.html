@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Transforme a sua placa num controlador MIDI por Bluetooth, direto pelo navegador.">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-<script src="i18n-en.js?v=4366aaac"></script>
+<script src="i18n-en.js?v=9a377b2f"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -118,7 +118,7 @@
     <ol class="howto">
       <li><div><b>Ligue a placa no computador com o cabo USB</b><p>A tela pode acender com outra imagem. É normal.</p></div></li>
       <li><div><b>Clique em “Instalar Crab MIDI”</b><p>Uma janela do navegador vai listar as portas USB.</p></div></li>
-      <li><div><b>Escolha a placa na lista e clique em <span class="menu">Conectar</span></b><p>O nome costuma ter <i>USB</i>, <i>serial</i> ou <i>CH340</i>. Depois confirme a instalação.</p></div></li>
+      <li><div><b>Escolha a placa na lista e clique em <span class="menu">Conectar</span></b><p><b>No Mac:</b> escolha <b>USB Serial (cu.usbserial-…)</b>. O número no fim muda de um computador para outro.</p><p><b>No Windows:</b> escolha <b>USB-SERIAL CH340 (COM…)</b> ou outro nome com <i>USB</i> e <i>serial</i>.</p><p><b>Não escolha</b> <i>Bluetooth-Incoming-Port</i> nem <i>debug-console</i>: são do próprio Mac, não da placa.</p><p>Se aparecer <b>pareado</b> ao lado do nome, tudo bem: o navegador já usou essa porta antes. Pode escolher.</p><p>Depois confirme a instalação.</p></div></li>
       <li><div><b>Espere a barra chegar ao fim</b><p>Leva cerca de 1 minuto. Não desligue o cabo nesse meio tempo.</p></div></li>
     </ol>
     <div class="install-box">
@@ -187,6 +187,7 @@
     </div>
     <p class="status" id="screenStatus" role="status"></p>
     <p class="cap">A placa continua ligada no cabo USB. Se a janela de instalação ainda estiver aberta, feche-a antes de enviar.</p>
+    <p class="cap">Se o navegador mostrar uma lista, escolha a mesma porta da instalação: <b>USB Serial</b> no Mac ou <b>USB-SERIAL CH340</b> no Windows. Depois clique em <span class="menu">Conectar</span>.</p>
   </div>
   <nav class="foot"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-next id="screenNext">Manter a tela Bateria</button></nav>
 </section>
