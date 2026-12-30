@@ -302,8 +302,17 @@ html:has(.subnav){scroll-padding-top:calc(var(--head) + 68px)}
 /* fotos do Crab Snap: a do encaixe na largura toda e as outras em pares */
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--plate)}
-.photos img:first-child{grid-column:1/-1;aspect-ratio:2/1}
-@media(max-width:560px){.photos{grid-template-columns:1fr}.photos img:first-child{aspect-ratio:4/3}}
+.photos>.pano{grid-column:1/-1;margin:0}
+.photos .pano+img{grid-column:1/-1;aspect-ratio:2/1}
+@media(max-width:560px){.photos{grid-template-columns:1fr}.photos .pano+img{aspect-ratio:4/3}}
+/* a fila inteira em duas cores, uma sobre a outra */
+.pano .pilha{display:grid}
+.pano .pilha img{grid-area:1/1;aspect-ratio:20/9;opacity:0;transition:opacity 1.2s}
+.pano .pilha img.on,.pano .pilha img:first-child{opacity:1}   /* a de baixo fica: só a de cima aparece e some */
+.pano figcaption{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.pano button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--mute);cursor:pointer}
+.pano button[aria-pressed=true]{color:var(--fg);border-color:var(--fg)}
+@media(prefers-reduced-motion:reduce){.pano .pilha img{transition:none}}
 .list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
 .list li{padding:11px 0;border-bottom:1px solid var(--line)}
 .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:0}
