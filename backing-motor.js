@@ -172,13 +172,20 @@ class Motor {
     this.pans = {}; this.soando = { harm: [], harm2: [], baixo: [] }; this.vozes = {}; this.media = {}; this.ult = {}; this.grave = 36; this.virada = false; this.meta = null;
   }
   // guitarra com drive: distorce o acorde inteiro, depois tira o chiado como um falante
-  drive(canal) {
+  drive(canal, gravada) {
+    if (gravada) return this.cola(canal);
     if (this.distorce[canal]) return this.distorce[canal];
     const ctx = this.ctx, d = ctx.createWaveShaper(), curva = new Float32Array(1025), corta = ctx.createBiquadFilter(), grave = ctx.createBiquadFilter(), meio = ctx.createBiquadFilter(), v = ctx.createGain();
     for (let i = 0; i < 1025; i++) { const x = (i - 512) / 512; curva[i] = Math.tanh(7 * x + .25) - Math.tanh(.25); }
     d.curve = curva; d.oversample = '4x'; corta.type = 'lowpass'; corta.frequency.value = 3600; grave.type = 'highpass'; grave.frequency.value = 95; meio.type = 'peaking'; meio.frequency.value = 850; meio.gain.value = -3; v.gain.value = .3;
     d.connect(grave).connect(meio).connect(corta).connect(v).connect(this.canal[canal]);
     return this.distorce[canal] = d;
+  }
+  // a guitarra gravada já vem do amplificador, nota por nota: aqui as notas do acorde só se misturam um pouco
+  cola(canal) {
+    const k = canal + 'g'; if (this.distorce[k]) return this.distorce[k];
+    const d = this.ctx.createWaveShaper(), curva = new Float32Array(1025); for (let i = 0; i < 1025; i++) curva[i] = Math.tanh(1.8 * (i - 512) / 512) / 1.8;
+    d.curve = curva; d.oversample = '4x'; d.connect(this.canal[canal]); return this.distorce[k] = d;
   }
   volumes(e) {
     const t = this.ctx.currentTime, solo = Object.values(e.solo).some(Boolean);
@@ -190,9 +197,10 @@ class Motor {
     const P = Percussao[som], n = P.naipe || 1;
     if (!this.pans[som]) this.pans[som] = Array.from({ length: n }, (_, i) => { const p = this.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, (PAN[som] || 0) + (i - (n - 1) / 2) * .35)); p.connect(this.canal[P.perc ? 'perc' : 'bat']); return p; });
     for (let i = 0; i < n; i++) {
+      const p = percussao(this.ctx, som, kit); if (!p) return;
       const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-      s.buffer = percussao(this.ctx, som, kit); s.playbackRate.value = (1 + (i - (n - 1) / 2) * .035) * (1 + (Math.random() - .5) * .02);
-      g.gain.value = P.v * forca * (.88 + Math.random() * .2) / Math.pow(n, .6);
+      s.buffer = p.buffer; s.playbackRate.value = (1 + (i - (n - 1) / 2) * .035) * (1 + (Math.random() - .5) * .02);
+      g.gain.value = p.v * forca * (.88 + Math.random() * .2) / Math.pow(n, .6);
       // batida fraca também soa mais escura
       if (forca < .5) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5200; s.connect(f).connect(g); } else s.connect(g);
       g.connect(this.pans[som][i]); s.start(t + (i ? .002 + Math.random() * .011 : 0));
@@ -201,11 +209,12 @@ class Motor {
   }
   calar(canal, t, rapido = .025) { for (const v of this.soando[canal]) { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, rapido); v.s.stop(t + .3); } this.soando[canal] = []; }
   tocarNota(canal, inst, midi, forca, t, dur) {
-    const I = Instrumentos[inst], { buffer, vel } = nota(this.ctx, inst, midi), s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-    s.buffer = buffer; s.playbackRate.value = vel; s.loop = !!I.laco;
-    s.connect(g).connect(I.drive ? this.drive(canal) : this.canal[canal]); s.start(t);
-    const pico = I.v * forca;
-    if (I.laco) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pico, t + .018); } else g.gain.setValueAtTime(pico, t);
+    const I = Instrumentos[inst], som = nota(this.ctx, inst, midi); if (!som) return;
+    const { buffer, vel, v, laco, gravada } = som, s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    s.buffer = buffer; s.playbackRate.value = vel; s.loop = !!laco; if (laco?.length) [s.loopStart, s.loopEnd] = laco;
+    s.connect(g).connect(I.drive ? this.drive(canal, gravada) : this.canal[canal]); s.start(t);
+    const pico = v * forca;
+    if (laco) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pico, t + .018); } else g.gain.setValueAtTime(pico, t);
     if (dur) { g.gain.setTargetAtTime(0, t + dur, .03); s.stop(t + dur + .3); } else this.soando[canal].push({ s, g });
   }
   // posição do acorde mais perto da anterior, para a harmonia andar sem saltos
@@ -312,5 +321,7 @@ function batida(estilo) {
   const E = Estilos[estilo], pc = E.tempos * E.div, l = Object.entries(E.bat), n = Math.max(...l.map(([, p]) => p.length), E.tempos === 2 ? pc * 2 : pc);
   return l.map(([s, p]) => [s, p.repeat(n / p.length)]);
 }
-raiz.Banda = { MAX_ACORDES, ENTRA, TIPOS, Estilos, Familias, Prontas, Motor, lerAcorde, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida };
+// tudo o que esta configuração pode tocar, para baixar antes: batida, viradas, contagem e instrumentos
+const sonsDe = e => { const V = VIRADA[e.estilo === 'baiao' || e.estilo === 'xote' ? 'forro' : Estilos[e.estilo].familia]; return [...e.bat.map(l => l[0]), ...(e.viradas ? [...Object.keys(V[Estilos[e.estilo].div] || {}), V.ataque] : []), e.baixo, e.harm, e.harm2].filter(Boolean); };
+raiz.Banda = { sonsDe, MAX_ACORDES, ENTRA, TIPOS, Estilos, Familias, Prontas, Motor, lerAcorde, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida };
 })(typeof window === 'undefined' ? globalThis : window);

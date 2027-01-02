@@ -64,6 +64,7 @@ function audio() {
 const passos = () => Estilos[e.estilo].tempos * Estilos[e.estilo].div;
 // Calcula antes os sons que vão tocar. Um por vez, com pausas, para não travar a página nem a música.
 async function aquecer(e) {
+  await Sons.carregar(ctx, Banda.sonsDe(e));
   const l = [], m = new Motor(ctx); m.saida.disconnect();
   for (const [som] of e.bat) for (let v = 0; v < 3; v++) l.push(() => Sons.percussao(ctx, som, e.kit, v));
   for (const canal of ['harm', 'harm2']) if (Instrumentos[e[canal]]) for (const n of new Set(e.comp.flatMap((x, i) => efetivo(e.comp, i)).flatMap(a => m.montar(a, e, canal)))) l.push(() => Sons.nota(ctx, e[canal], n));
@@ -139,10 +140,11 @@ function quadro() {
   for (const [k] of CANAIS) musicos[k].nivel(motor.nivel(k));
   requestAnimationFrame(quadro);
 }
-function ouvir(f) { audio(); if (!previa) previa = new Motor(ctx); previa.volumes({ vol: e.vol, pan: e.pan, mudo: {}, solo: {} }); f(previa, ctx.currentTime + .02); }
+let ouvido = 0;   // só a última prévia toca, se várias esperam o som baixar
+async function ouvir(f, sons) { const meu = ++ouvido; audio(); await Sons.carregar(ctx, sons); if (meu !== ouvido || motor) return; if (!previa) previa = new Motor(ctx); previa.volumes({ vol: e.vol, pan: e.pan, mudo: {}, solo: {} }); f(previa, ctx.currentTime + .02); }
 function ouvirAcorde(a, canal = Instrumentos[e.harm] ? 'harm' : 'harm2') {
   if (!a || motor) return;
-  ouvir((m, t) => { if (Instrumentos[e[canal]]) m.acorde(a, e, t, .8, 1.1, canal); m.calar('baixo', t); if (Instrumentos[e.baixo]) m.tocarNota('baixo', e.baixo, m.grau(a, 'R'), .7, t, 1.1); });
+  ouvir((m, t) => { if (Instrumentos[e[canal]]) m.acorde(a, e, t, .8, 1.1, canal); m.calar('baixo', t); if (Instrumentos[e.baixo]) m.tocarNota('baixo', e.baixo, m.grau(a, 'R'), .7, t, 1.1); }, [e[canal], e.baixo]);
 }
 
 // ---------- Desenhar ----------
@@ -271,13 +273,13 @@ function mostrarGrade() {
     $('grade').replaceChildren(conta, ...e.bat.map(([som], li) => {
       const d = novo('div', 'linha'), n = novo('button', 'som', t_(Percussao[som].nome)), x = novo('button', 'tira', '×');
       d.setAttribute('role', 'group'); d.setAttribute('aria-label', t_(Percussao[som].nome));
-      n.onclick = () => ouvir((m, t) => m.bater(som, 1, t, e.kit)); n.title = t_('Ouvir');
+      n.onclick = () => ouvir((m, t) => m.bater(som, 1, t, e.kit), [som]); n.title = t_('Ouvir');
       x.title = t_('Tirar {0}', t_(Percussao[som].nome)); x.setAttribute('aria-label', x.title);
       x.onclick = () => { mudar(null, e => { e.bat.splice(li, 1); guardarBatida(e); }); $('por').focus({ preventScroll: true }); };
       d.append(n);
       for (let i = 0; i < P; i++) {
         const b = novo('button', 'cel' + (i % E.div ? '' : ' t')); b.dataset.p = i; b.dataset.l = li; b.tabIndex = i ? -1 : 0;
-        b.onclick = () => { const v = PROXIMA[e.bat[li][1][i]]; mudar(null, e => { const p = e.bat[li][1]; e.bat[li][1] = p.slice(0, i) + v + p.slice(i + 1); guardarBatida(e); }); if (v !== '.' && !motor) ouvir((m, t) => m.bater(som, { x: .7, X: 1, o: .32 }[v], t, e.kit)); };
+        b.onclick = () => { const v = PROXIMA[e.bat[li][1][i]]; mudar(null, e => { const p = e.bat[li][1]; e.bat[li][1] = p.slice(0, i) + v + p.slice(i + 1); guardarBatida(e); }); if (v !== '.' && !motor) ouvir((m, t) => m.bater(som, { x: .7, X: 1, o: .32 }[v], t, e.kit), [som]); };
         d.append(b);
       }
       d.append(x); return d;
@@ -367,7 +369,7 @@ $('tira-ac').onclick = () => mudar(null, e => { e.comp[sel].splice(qual, 1); qua
 $('igual').onclick = () => mudar(null, e => { e.comp[sel] = []; });
 $('inserir').onclick = () => mudar(null, e => { e.comp.splice(sel + 1, 0, []); sel++; qual = 0; });
 $('apagar').onclick = () => mudar(null, e => { e.comp.splice(sel, 1); qual = 0; });
-$('por').onchange = () => { const som = $('por').value; if (!som) return; mudar(null, e => { const E = Estilos[e.estilo]; e.bat.push([som, '.'.repeat(E.tempos * E.div * (E.tempos === 2 ? 2 : 1))]); guardarBatida(e); }); ouvir((m, t) => m.bater(som, 1, t, e.kit)); };
+$('por').onchange = () => { const som = $('por').value; if (!som) return; mudar(null, e => { const E = Estilos[e.estilo]; e.bat.push([som, '.'.repeat(E.tempos * E.div * (E.tempos === 2 ? 2 : 1))]); guardarBatida(e); }); ouvir((m, t) => m.bater(som, 1, t, e.kit), [som]); };
 $('original').onclick = () => mudar(null, e => { delete e.batidas[e.estilo]; e.bat = batida(e.estilo); });
 $('limpar').onclick = () => mudar(null, e => { e.bat = e.bat.map(([s, p]) => [s, '.'.repeat(p.length)]); guardarBatida(e); });
 
