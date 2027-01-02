@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<!--HEAD-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="i18n-en.js?v=42c83c04"></script>
+<script src="i18n.js?v=7f431d4a"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css?v=25b4cc27">
+<!--/HEAD-->
+<title>Backing track</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Monte uma progressão de acordes e toque junto com uma banda de rock, jazz, ritmos brasileiros ou funk.">
+<style>
+/* A cifra é a peça principal: pauta com barras de compasso e as batidas marcadas embaixo de cada acorde.
+   O resto é a mesa grafite do site (ritmos e transporte) e painéis simples. */
+main.bt{max-width:none;padding:0}
+.bt :is(button,input,select,summary,a):focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.bt h2{font-size:22px;margin:0}
+.bt .btn{min-height:44px;padding:8px 16px}
+.bt select,.bt input[type=text]{font:inherit;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid var(--mute);background:var(--card);color:var(--fg);max-width:100%}
+.fila{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.dica{max-width:90ch;margin:0;color:var(--mute);font-size:15px}
+.campo{display:flex;align-items:center;gap:8px;font-weight:500}
+
+#topo{padding:26px var(--gut) 20px;display:grid;gap:18px}
+#topo h1{margin:0}
+#topo p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+#recado{color:var(--mute);font-size:15px}#recado.ruim{color:var(--ac2);font-weight:600}
+#estilos{display:flex;flex-wrap:wrap;gap:16px 30px}
+#estilos h2{font-size:15px;font-stretch:100%;color:var(--mute);margin:0 0 8px}
+#estilos .ops{display:flex;flex-wrap:wrap;gap:4px}
+#estilos button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:8px 14px;border-radius:6px;display:flex;align-items:center;font-weight:600;font-size:15px;background:rgba(0,0,0,.28);color:var(--fg)}
+#estilos button:hover{background:rgba(0,0,0,.5)}
+#estilos button[aria-pressed=true]{background:var(--fg);color:var(--stage)}
+#estilos button:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+
+#barra{position:sticky;top:var(--head);z-index:10;padding:10px var(--gut);background:var(--stage);border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+#tocar{min-width:104px}
+.passo{display:flex;align-items:center;gap:4px}
+.passo button{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;border-radius:6px;display:grid;place-items:center;font-size:22px;font-weight:600;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}
+.passo button:hover:not([disabled]){background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.passo button[disabled]{opacity:.35;cursor:not-allowed}
+.passo output,.passo input[type=number]{font:600 24px var(--wide);font-stretch:118%;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.passo input[type=number]{width:72px;height:44px;border:0;background:none;color:inherit;appearance:textfield;-moz-appearance:textfield;border-radius:6px}
+.passo input::-webkit-inner-spin-button{display:none}
+#barra .regua{width:clamp(120px,16vw,220px)}
+#onde{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.bt input[type=range]{--t:color-mix(in srgb,var(--fg) 24%,transparent);appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;border-radius:6px}
+.bt input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ac) var(--b,0%),var(--t) var(--b,0%))}
+.bt input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ac) var(--b,0%),var(--t) var(--b,0%))}
+.bt input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--card);border:2px solid var(--fg)}
+.bt input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--fg)}
+#barra input[type=range]{--card:var(--stage)}
+
+#corpo{padding:30px var(--gut) 64px;display:grid;gap:48px}
+#musica{display:grid;grid-template-columns:minmax(0,1fr) 348px;grid-template-rows:auto auto 1fr;gap:20px 36px;align-items:start}
+#musica>.cab{grid-column:1/-1;display:grid;gap:14px}
+.entre{justify-content:space-between}
+
+/* ---- a cifra ---- */
+#cifra{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px}
+#cifra li{position:relative;border-right:2px solid var(--fg)}
+#cifra li:nth-child(4n+1){border-left:2px solid var(--fg)}
+#cifra li:first-child{border-left-width:7px}
+#cifra li:last-child{border-right-width:7px}
+#cifra li:first-child::before,#cifra li:last-child::after{content:"";position:absolute;top:50%;width:6px;height:24px;margin-top:-12px;background:radial-gradient(circle,var(--fg) 2.6px,transparent 3.2px) 0 0/6px 12px;pointer-events:none}
+#cifra li:first-child::before{left:5px}#cifra li:last-child::after{right:5px}
+.comp{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:92px;padding:6px 15px 10px;display:flex;flex-direction:column;justify-content:space-between;container-type:inline-size}
+#cifra li:first-child .comp{padding-left:22px}#cifra li:last-child .comp{padding-right:22px}
+.comp:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.comp[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--mute)}
+.comp.toca{background:color-mix(in srgb,var(--ac) 17%,var(--bg))}
+.comp .n{font-size:12px;line-height:1;color:var(--mute)}
+.comp .ac{display:grid;align-items:baseline;white-space:nowrap;font-weight:600;font-stretch:112%;line-height:1;letter-spacing:-.02em;font-size:min(30px,calc(var(--k)*1cqw))}
+.comp .ac small{font-size:.68em;font-weight:500}
+.comp .rep{color:var(--mute);font-weight:500}
+.comp .tp{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.comp .tp i{width:3px;height:13px;border-radius:2px;background:var(--fg);opacity:.35;transform:skewX(-24deg)}
+.comp .tp i.ja{background:var(--ac);opacity:1;width:5px}
+.digita,.digita:hover{cursor:text;background:var(--card);box-shadow:inset 0 0 0 2px var(--ac)}
+.bt .digita input[type=text]{all:unset;box-sizing:border-box;width:100%;height:36px;font:600 max(16px,min(22px,11cqw)) var(--wide);font-stretch:112%;letter-spacing:-.02em}
+.bt .digita input[type=text]:focus-visible{outline:0}
+.nao{min-height:13px;font-size:13px;line-height:1;font-weight:600;color:var(--ac)}
+
+/* ---- editor do compasso ---- */
+#editor{grid-column:2;grid-row:2/span 2;position:sticky;top:calc(var(--head) + 84px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px}
+#acordes{display:flex;flex-wrap:wrap;gap:6px}
+.op{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:44px;padding:4px 8px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:15px;background:var(--bg2);white-space:nowrap}
+.op:hover{background:color-mix(in srgb,var(--fg) 18%,var(--card))}
+.op[aria-pressed=true]{background:var(--fg);color:var(--card)}
+#acordes .op{padding-inline:14px;font-size:17px}
+#acordes .mais{background:none;border:1px dashed var(--mute)}
+.grade6,.grade4{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.grade4{grid-template-columns:repeat(4,1fr)}
+#editor h3{font-size:15px;margin:0 0 6px;font-weight:600}
+#editor details{margin:8px 0 0;padding:0;border:0}#editor summary{min-height:32px;font-size:15px}
+#editor .fila .btn{padding:8px 12px;font-size:14px}
+
+/* ---- máquina de ritmos ---- */
+.bloco{display:grid;gap:16px;min-width:0}
+#rolo{overflow-x:auto;padding:3px;margin:-3px}
+#grade{display:grid;gap:5px;min-width:max-content}
+.linha{display:grid;grid-template-columns:168px repeat(var(--p),minmax(36px,1fr)) 44px;gap:4px;align-items:center}
+.linha>.som{all:unset;box-sizing:border-box;cursor:pointer;position:sticky;left:0;z-index:2;min-height:44px;display:flex;align-items:center;padding:2px 10px 2px 0;font-weight:500;font-size:15px;line-height:1.2;background:var(--bg)}
+.linha>.som:hover{text-decoration:underline;text-underline-offset:4px}
+.cel{all:unset;box-sizing:border-box;cursor:pointer;height:44px;border-radius:5px;background:var(--bg2);position:relative;overflow:hidden}
+.cel.t{background:color-mix(in srgb,var(--fg) 15%,var(--bg2))}
+.cel::after{content:"";position:absolute;inset:auto 0 0;height:0;background:var(--ac)}
+.cel[data-v=x]::after{height:62%}.cel[data-v=X]::after{height:100%}.cel[data-v=o]::after{height:26%}
+.cel:hover{box-shadow:inset 0 0 0 2px var(--mute)}
+.cel.ja{box-shadow:inset 0 0 0 2px var(--fg)}
+.tira{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--mute);border-radius:6px}
+.tira:hover{color:var(--fg);background:var(--bg2)}
+.conta{font-size:13px;color:var(--mute);font-weight:600}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legenda span{display:flex;align-items:center;gap:7px}.legenda i{width:16px;height:16px;border-radius:3px;background:linear-gradient(to top,var(--ac) var(--a),var(--bg2) var(--a))}
+
+/* ---- mixer ---- */
+#mesa{grid-column:1;margin-top:28px;scroll-margin-top:calc(var(--head) + 84px)}
+#mixer{display:grid}
+.canal{display:grid;grid-template-columns:142px minmax(130px,1fr) minmax(150px,1.3fr) 118px auto;gap:8px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.canal:last-child{border-bottom:1px solid var(--line)}
+.canal>b{font-weight:600;font-size:15px;line-height:1.25}
+.canal select{width:100%}
+.cv,.cp{display:grid;grid-template-columns:1fr 30px;gap:0 10px;align-items:center}
+.cp{grid-template-columns:1fr 46px}
+.cv output,.cp output{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.medidor{grid-column:1;height:4px;border-radius:2px;background:var(--bg2);overflow:hidden;margin-top:-4px}
+.luz{display:block;height:100%;background:var(--ok);transform:scaleX(0);transform-origin:left}
+.bt input.pan::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--t) calc(50% - 1px),var(--fg) 0 calc(50% + 1px),var(--t) 0)}
+.bt input.pan::-moz-range-track{background:linear-gradient(to right,var(--t) calc(50% - 1px),var(--fg) 0 calc(50% + 1px),var(--t) 0)}
+.ms{display:flex;gap:5px}
+.ms .op[aria-pressed=true]{background:var(--ac);color:var(--acfg)}
+.canal.calado :is(b,select,.cv,.cp,.dica){opacity:.45}
+
+@media(max-width:1000px){#musica{grid-template-columns:minmax(0,1fr)}#editor{position:static;grid-column:1;grid-row:auto;order:1}#mesa{order:2}}
+@media(max-width:700px){
+  #cifra{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+  #cifra li:nth-child(odd){border-left:2px solid var(--fg)}#cifra li:first-child{border-left-width:7px}
+  .comp{height:84px}
+  #barra{gap:8px 12px;padding-block:8px}#barra .regua,#marcar{display:none}#onde{font-size:14px}#tocar{min-width:84px}
+  .canal{grid-template-columns:minmax(0,1fr) auto}.canal>b{grid-row:1}.canal .ms{grid-row:1;grid-column:2}.canal>:is(select,.dica,.cv,.cp){grid-column:1/-1}
+  .linha{grid-template-columns:96px repeat(var(--p),38px) 44px}.linha>.som{font-size:13px}
+}
+@media(max-height:560px){#barra{position:static}}
+</style>
+</head>
+<body class="wide">
+<!--SPRITE-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48">
+    <path fill="none" stroke="var(--ac)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M1.7 6.3V16.5M3.9 8.7V19.7M6.1 16.3V20.8M8.4 15.4V19.9M10.6 9.7V18M10.6 27.5V32.3M12.8 26.1V34.2M15.1 25.2V35.3M17.3 24.6V36.1M19.5 21.3V36.6M21.8 24V36.9M24 23.9V37M26.2 24V36.9M28.5 21.3V36.6M30.7 24.6V36.1M32.9 25.2V35.3M35.2 26.1V34.2M37.4 9.7V18M37.4 27.5V32.3M39.6 15.4V19.9M41.9 16.3V20.8M44.1 8.7V19.7M46.3 6.3V16.5M7.5 27.2L4.1 27L1.2 30.5M40.5 27.2L44 27L46.8 30.5M8 31L4.6 32.4L2.7 36.7M40 31L43.4 32.4L45.3 36.7M10.1 34.6L7.1 37.1L6.3 41.9M37.9 34.6L40.9 37.1L41.7 41.9"/>
+    <g fill="var(--ac)"><circle cx="19.5" cy="17.5" r="1.5"/><circle cx="28.5" cy="17.5" r="1.5"/></g>
+  </symbol>
+  <symbol id="modular" viewBox="0 0 420 200">
+    <g fill="#9aa0ad"><rect x="128" y="88" width="26" height="10" rx="3"/><rect x="266" y="88" width="26" height="10" rx="3"/></g>
+    <rect x="8" y="20" width="124" height="160" rx="14" fill="#24252c"/>
+    <rect x="150" y="20" width="120" height="160" rx="14" fill="#24252c"/>
+    <rect x="288" y="20" width="124" height="160" rx="14" fill="#24252c"/>
+    <g stroke="#3b3d48" stroke-width="4" stroke-linecap="round"><path d="M34 40v120M60 40v120M86 40v120M112 40v120"/></g>
+    <g fill="#e9e9ee"><rect x="24" y="112" width="20" height="12" rx="3"/><rect x="50" y="70" width="20" height="12" rx="3"/><rect x="76" y="96" width="20" height="12" rx="3"/><rect x="102" y="128" width="20" height="12" rx="3"/></g>
+    <g fill="#3b3d48"><circle cx="180" cy="62" r="17"/><circle cx="222" cy="62" r="17"/><circle cx="180" cy="114" r="17"/><circle cx="222" cy="114" r="17"/></g>
+    <g stroke="#ff8a5c" stroke-width="3.5" stroke-linecap="round"><path d="M180 62l-8-10M222 62l9-8M180 114l10-7M222 114l-2-13"/></g>
+    <g fill="#3b3d48"><rect x="166" y="146" width="28" height="14" rx="4"/><rect x="208" y="146" width="28" height="14" rx="4"/></g>
+    <g fill="#3b3d48"><rect x="302" y="36" width="44" height="40" rx="6"/><rect x="354" y="36" width="44" height="40" rx="6"/><rect x="302" y="84" width="44" height="40" rx="6"/><rect x="354" y="84" width="44" height="40" rx="6"/><rect x="302" y="132" width="44" height="34" rx="6"/><rect x="354" y="132" width="44" height="34" rx="6"/></g>
+    <rect x="354" y="36" width="44" height="40" rx="6" fill="#ff8a5c"/><rect x="302" y="132" width="44" height="34" rx="6" fill="#e0533a"/>
+  </symbol>
+  <symbol id="pedal" viewBox="0 0 260 280">
+    <rect x="0" y="70" width="22" height="30" rx="4" fill="#9aa0ad"/><rect x="238" y="70" width="22" height="30" rx="4" fill="#9aa0ad"/>
+    <rect x="16" y="10" width="228" height="262" rx="22" fill="#e0533a"/>
+    <rect x="16" y="10" width="228" height="262" rx="22" fill="none" stroke="#b63c26" stroke-width="3"/>
+    <g fill="#24252c"><circle cx="68" cy="66" r="24"/><circle cx="130" cy="66" r="24"/><circle cx="192" cy="66" r="24"/></g>
+    <g stroke="#f2f2f4" stroke-width="4" stroke-linecap="round"><path d="M68 66l-12-14M130 66l2-18M192 66l14-10"/></g>
+    <rect x="44" y="114" width="172" height="34" rx="8" fill="#24252c"/>
+    <g fill="#5ccf98"><rect x="54" y="124" width="10" height="14" rx="2"/><rect x="68" y="124" width="10" height="14" rx="2"/><rect x="82" y="124" width="10" height="14" rx="2"/><rect x="96" y="124" width="10" height="14" rx="2" opacity=".35"/></g>
+    <circle cx="130" cy="174" r="6" fill="#ffe14d"/>
+    <circle cx="130" cy="226" r="30" fill="#c9ccd4"/><circle cx="130" cy="226" r="22" fill="#e9eaee" stroke="#9aa0ad" stroke-width="3"/>
+  </symbol>
+</svg>
+<!--/SPRITE-->
+<!--HEADER:-->
+<header class="site">
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav class="nav" aria-label="Site"><a href="products.html">Produtos</a><a href="owners.html">Já comprei</a></nav>
+</header>
+<!--/HEADER-->
+<main class="bt">
+<section id="topo" class="stage">
+  <div><h1>Backing track</h1><p>Escolha o ritmo, escreva os acordes e toque junto com a banda.</p></div>
+  <div class="fila"><button id="salvar" class="btn ghost">Salvar arquivo</button><button id="abrir" class="btn ghost">Abrir arquivo</button><button id="link" class="btn ghost">Copiar link</button><input id="arquivo" type="file" accept=".json,application/json" hidden><span id="recado" role="status"></span></div>
+  <div id="estilos"></div>
+</section>
+<section id="barra" class="stage" aria-label="Tocador">
+  <button id="tocar" class="btn">Tocar</button>
+  <div class="passo" role="group" aria-label="Andamento"><button id="menos" aria-label="Mais lento">−</button><input id="bpm" type="number" min="40" max="240" inputmode="numeric" aria-label="Batidas por minuto"><span>bpm</span><button id="mais" aria-label="Mais rápido">+</button></div>
+  <input id="regua" class="regua" type="range" min="40" max="240" aria-label="Batidas por minuto">
+  <button id="marcar" class="btn ghost" title="Clique algumas vezes no tempo da música">Marcar o tempo</button>
+  <label class="campo"><input id="contagem" type="checkbox"> <span>Contagem</span></label>
+  <a href="#mesa" class="btn ghost">Mixer</a>
+  <span id="onde"></span>
+</section>
+<div id="corpo">
+  <section id="musica" aria-labelledby="t-cifra">
+    <div class="cab">
+      <div class="fila entre"><h2 id="t-cifra">Progressão</h2>
+        <div class="fila"><label class="campo"><span>Tom</span><select id="tom" title="Mudar o tom transpõe todos os acordes."></select></label>
+          <div class="passo" role="group" aria-label="Quantidade de compassos"><button id="c-menos" aria-label="Tirar o último compasso">−</button><output id="c-n"></output><span id="c-rotulo">compassos</span><button id="c-mais" aria-label="Pôr um compasso no fim">+</button></div></div></div>
+      <div class="fila">
+        <select id="prontas" aria-label="Progressões prontas"></select>
+        <button id="s-maior" class="btn ghost">Sortear em maior</button><button id="s-menor" class="btn ghost">Sortear em menor</button>
+        <button id="dobrar" class="btn ghost">Duplicar tudo</button><button id="desfazer" class="btn ghost">Desfazer</button>
+      </div>
+      <p class="dica" id="d-cifra">Escolha um compasso e digite os acordes, como Am7 D7/F#. Espaço separa os acordes e Enter passa para o próximo compasso. No celular, toque de novo no compasso escolhido.</p>
+    </div>
+    <ol id="cifra" aria-label="Compassos" aria-describedby="d-cifra"></ol>
+    <section id="mesa" class="bloco" aria-labelledby="t-mixer">
+      <div class="fila entre"><h2 id="t-mixer">Mixer</h2><button id="padrao" class="btn ghost">Voltar os volumes ao padrão</button></div>
+      <div id="mixer"></div>
+    </section>
+    <aside id="editor" aria-labelledby="t-ed">
+      <h2 id="t-ed"></h2>
+      <div id="acordes" role="group" aria-label="Acordes do compasso"></div>
+      <div><h3>Fundamental</h3><div id="notas" class="grade6" role="group" aria-label="Fundamental"></div></div>
+      <div><h3>Tipo de acorde</h3><div id="tipos" class="grade4" role="group" aria-label="Tipo de acorde"></div>
+        <details><summary>Mais tipos</summary><div id="tipos2" class="grade4" role="group" aria-label="Mais tipos"></div></details></div>
+      <label class="campo"><span>Nota no baixo</span><select id="baixo"></select></label>
+      <div class="fila"><button id="daqui" class="btn ghost">Tocar daqui</button><button id="tira-ac" class="btn ghost">Tirar este acorde</button><button id="igual" class="btn ghost">Repetir o anterior</button><button id="inserir" class="btn ghost">Inserir depois</button><button id="apagar" class="btn ghost">Apagar compasso</button></div>
+    </aside>
+  </section>
+  <section class="bloco" aria-labelledby="t-rit">
+    <div class="fila entre"><h2 id="t-rit">Máquina de ritmos</h2>
+      <div class="fila"><label class="campo"><span>Viradas</span><select id="viradas"><option value="0">Sem viradas</option><option value="4">A cada 4 compassos</option><option value="8">A cada 8 compassos</option></select></label></div></div>
+    <p class="dica">Clique num quadrado para mudar a força da batida. Clique no nome para ouvir o som.</p>
+    <div id="rolo"><div id="grade"></div></div>
+    <div class="legenda" aria-hidden="true"><span><i style="--a:62%"></i><span>Normal</span></span><span><i style="--a:100%"></i><span>Forte</span></span><span><i style="--a:26%"></i><span>Fraco</span></span></div>
+    <div class="fila"><select id="por" aria-label="Adicionar um som"></select><button id="original" class="btn ghost">Voltar ao ritmo original</button><button id="limpar" class="btn ghost">Limpar as batidas</button></div>
+  </section>
+  <p class="dica">Tudo fica guardado neste navegador.</p>
+</div>
+</main>
+<!--FOOTER-->
+<footer class="site">
+  <a class="brand" href="index.html"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Crab Devices</b></a>
+  <nav aria-label="Produtos"><b class="t">Produtos</b><a href="touch.html">Crab Touch</a><a href="snap.html">Crab Snap</a><a href="pedal.html">Pedaleira de estudo</a></nav>
+  <nav aria-label="Suporte"><b class="t">Suporte</b><a href="setup.html">Configurar uma placa</a><a href="editor.html">Criador de tela</a><a href="owners.html#faq">Dúvidas comuns</a></nav>
+  <div class="legal">Crab Devices · Crab Touch 0.1 (pré-lançamento)</div>
+</footer>
+<!--/FOOTER-->
+<script>I18N.apply()</script>
+<script src="backing-sons.js?v=5aa87fc5"></script>
+<script src="backing-motor.js?v=423747a0"></script>
+<script src="backing-track.js?v=5741d40c"></script>
+</body>
+</html>
