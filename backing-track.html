@@ -4,7 +4,7 @@
 <!--HEAD-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="i18n-en.js?v=42c83c04"></script>
+<script src="i18n-en.js?v=bd1181f5"></script>
 <script src="i18n.js?v=7f431d4a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,13 +69,14 @@ main.bt{max-width:none;padding:0}
 #cifra li:last-child{border-right-width:7px}
 #cifra li:first-child::before,#cifra li:last-child::after{content:"";position:absolute;top:50%;width:6px;height:24px;margin-top:-12px;background:radial-gradient(circle,var(--fg) 2.6px,transparent 3.2px) 0 0/6px 12px;pointer-events:none}
 #cifra li:first-child::before{left:5px}#cifra li:last-child::after{right:5px}
-.comp{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:92px;padding:6px 15px 10px;display:flex;flex-direction:column;justify-content:space-between;container-type:inline-size}
+.comp{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:92px;height:100%;gap:7px;padding:6px 15px 10px;display:flex;flex-direction:column;justify-content:space-between;container-type:inline-size}
 #cifra li:first-child .comp{padding-left:22px}#cifra li:last-child .comp{padding-right:22px}
 .comp:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
 .comp[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--mute)}
 .comp.toca{background:color-mix(in srgb,var(--ac) 17%,var(--bg))}
 .comp .n{font-size:12px;line-height:1;color:var(--mute)}
-.comp .ac{display:grid;align-items:baseline;white-space:nowrap;font-weight:600;font-stretch:112%;line-height:1;letter-spacing:-.02em;font-size:min(30px,calc(var(--k)*1cqw))}
+.comp .lin{display:grid;align-items:baseline}
+.comp .ac{display:grid;gap:5px;white-space:nowrap;font-weight:600;font-stretch:112%;line-height:1;letter-spacing:-.02em;font-size:min(30px,calc(var(--k)*1cqw))}
 .comp .ac small{font-size:.68em;font-weight:500}
 .comp .rep{color:var(--mute);font-weight:500}
 .comp .tp{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
@@ -141,7 +142,7 @@ main.bt{max-width:none;padding:0}
 @media(max-width:700px){
   #cifra{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
   #cifra li:nth-child(odd){border-left:2px solid var(--fg)}#cifra li:first-child{border-left-width:7px}
-  .comp{height:84px}
+  .comp{min-height:84px}
   #barra{gap:8px 12px;padding-block:8px}#barra .regua,#marcar{display:none}#onde{font-size:14px}#tocar{min-width:84px}
   .canal{grid-template-columns:minmax(0,1fr) auto}.canal>b{grid-row:1}.canal .ms{grid-row:1;grid-column:2}.canal>:is(select,.dica,.cv,.cp){grid-column:1/-1}
   .linha{grid-template-columns:96px repeat(var(--p),38px) 44px}.linha>.som{font-size:13px}
@@ -214,7 +215,7 @@ main.bt{max-width:none;padding:0}
         <button id="s-maior" class="btn ghost">Sortear em maior</button><button id="s-menor" class="btn ghost">Sortear em menor</button>
         <button id="dobrar" class="btn ghost">Duplicar tudo</button><button id="desfazer" class="btn ghost">Desfazer</button>
       </div>
-      <p class="dica" id="d-cifra">Escolha um compasso e digite os acordes, como Am7 D7/F#. Espaço separa os acordes e Enter passa para o próximo compasso. No celular, toque de novo no compasso escolhido.</p>
+      <p class="dica" id="d-cifra">Escolha um compasso e digite até 8 acordes, como Am7 D7/F#. Espaço separa os acordes e Enter passa para o próximo compasso. No celular, toque de novo no compasso escolhido.</p>
     </div>
     <ol id="cifra" aria-label="Compassos" aria-describedby="d-cifra"></ol>
     <section id="mesa" class="bloco" aria-labelledby="t-mixer">
@@ -252,7 +253,7 @@ main.bt{max-width:none;padding:0}
 <!--/FOOTER-->
 <script>I18N.apply()</script>
 <script src="backing-sons.js?v=5aa87fc5"></script>
-<script src="backing-motor.js?v=423747a0"></script>
-<script src="backing-track.js?v=5741d40c"></script>
+<script src="backing-motor.js?v=93a17b52"></script>
+<script src="backing-track.js?v=b57ab1a3"></script>
 </body>
 </html>

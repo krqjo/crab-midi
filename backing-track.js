@@ -2,7 +2,7 @@
 // Toda mudança do usuário passa por mudar(): é o que faz desfazer e salvar funcionarem.
 (() => {
 'use strict';
-const { TIPOS, Estilos, Familias, Prontas, Motor, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida } = Banda;
+const { MAX_ACORDES, TIPOS, Estilos, Familias, Prontas, Motor, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida } = Banda;
 const { Percussao, Instrumentos } = Sons;
 const $ = id => document.getElementById(id), CHAVE = 'backing-track', ING = I18N.lang === 'en', MAX = 32;
 const novo = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
@@ -27,7 +27,7 @@ function conferir(g) {
     const exige = x => { if (!x) throw 0; }, sinal = x => x === '#' || x === 'b' ? x : undefined;
     const linhas = (b, k) => { const E = Estilos[k], pc = E.tempos * E.div * (E.tempos === 2 ? 2 : 1); exige(Array.isArray(b) && b.length <= 60); return b.map(([s, p]) => { exige(tem(Percussao, s) && typeof p === 'string' && p.length === pc && /^[Xxo.]+$/.test(p)); return [s, p]; }); };
     exige(tem(Estilos, g.estilo) && Array.isArray(g.comp) && entre(g.comp.length, 1, MAX) && nota(g.tom) && entre(g.bpm, 40, 240));
-    const comp = g.comp.map(c => { exige(Array.isArray(c) && c.length <= 4); return c.map(a => { exige(nota(a.r) && tem(TIPOS, a.q) && (a.b === null || nota(a.b))); return { r: a.r, q: a.q, b: a.b, s: sinal(a.s), sb: sinal(a.sb) }; }); });
+    const comp = g.comp.map(c => { exige(Array.isArray(c) && c.length <= MAX_ACORDES); return c.map(a => { exige(nota(a.r) && tem(TIPOS, a.q) && (a.b === null || nota(a.b))); return { r: a.r, q: a.q, b: a.b, s: sinal(a.s), sb: sinal(a.sb) }; }); });
     const batidas = {}; for (const k of Object.keys(g.batidas || {})) { exige(tem(Estilos, k)); batidas[k] = linhas(g.batidas[k], k); }
     const base = comEstilo({ comp, tom: g.tom, menor: g.menor ? 1 : 0, batidas, viradas: [0, 4, 8].includes(g.viradas) ? g.viradas : 8, contagem: !!g.contagem, ...mesa() }, g.estilo);
     base.bpm = Math.round(g.bpm);
@@ -154,8 +154,18 @@ function desenharCompasso(cs, i) {
   b.setAttribute('aria-label', t_('Compasso {0}: {1}', i + 1, cs.length ? cs.map(nome).join(', ') : t_('repete o anterior')));
   if (cs.length) {
     const larg = cs.map(a => partes(a, e.tom, e.menor, ING)[0].length + .72 * (nome(a).length - 1) + .5);
-    ac.style.gridTemplateColumns = cs.length > 1 ? larg.map(l => `minmax(max-content,${l}fr)`).join(' ') : '';
-    ac.style.setProperty('--k', 138 / larg.reduce((x, y) => x + y)); ac.append(...cs.map(desenharAcorde));
+    // em linhas com letra legível: a menor quantidade de linhas em que cabe
+    let porLinha = cs.length, linhas;
+    for (let q = 1; ; q++) {
+      porLinha = Math.ceil(cs.length / q); linhas = Array.from({ length: q }, (_, k) => larg.slice(k * porLinha, (k + 1) * porLinha).reduce((x, y) => x + y, 0));
+      if (q === cs.length || Math.max(...linhas) <= 13) break;
+    }
+    for (let k = 0; k < cs.length; k += porLinha) {
+      const l = novo('span', 'lin'), parte = cs.slice(k, k + porLinha);
+      if (parte.length > 1) l.style.gridTemplateColumns = larg.slice(k, k + porLinha).map(x => `minmax(max-content,${x}fr)`).join(' ');
+      l.append(...parte.map(desenharAcorde)); ac.append(l);
+    }
+    ac.style.setProperty('--k', 138 / Math.max(...linhas));
   } else { ac.style.setProperty('--k', 40); ac.append(novo('span', 'rep', '%')); }
   for (let k = 0; k < Estilos[e.estilo].tempos; k++) tp.append(novo('i'));
   b.append(novo('span', 'n', i + 1), ac, tp);
@@ -174,6 +184,7 @@ function mostrarCifra() {
 // ---------- Digitar no próprio compasso ----------
 // O texto vale na hora em que faz sentido; o que foi digitado num compasso é um passo só de desfazer.
 let campo = null;
+const motivo = txt => txt.trim().split(/[\s,]+/).length > MAX_ACORDES ? t_('No máximo {0} acordes', MAX_ACORDES) : t_('Não entendi');
 function digitar(texto) {
   if (campo) return;
   const i = sel, li = $('cifra').children[i], caixa = novo('div', 'comp digita'), erro = novo('span', 'nao');
@@ -183,13 +194,13 @@ function digitar(texto) {
   x.setAttribute('aria-label', t_('Acordes do compasso {0}', i + 1)); erro.setAttribute('role', 'alert');
   caixa.append(novo('span', 'n', i + 1), x, erro); li.replaceChildren(caixa);
   const por = f => { mudar('digita', f); mudou = true; };
-  const recusar = () => { erro.textContent = t_('Não entendi'); x.setAttribute('aria-invalid', 'true'); return false; };
+  const recusar = () => { erro.textContent = motivo(x.value); x.setAttribute('aria-invalid', 'true'); return false; };
   const fechar = foco => {
     if (campo !== x) return;
     campo = null; aceso = {};
     const ruim = !lerCompasso(x.value), novoLi = desenharCompasso(e.comp[i], i);
     li.replaceWith(novoLi);   // só este compasso: um clique em outro lugar não pode perder o alvo
-    if (ruim) { const n = novo('span', 'nao', t_('Não entendi')); n.setAttribute('role', 'alert'); novoLi.querySelector('.tp').replaceWith(n); }
+    if (ruim) { const n = novo('span', 'nao', motivo(x.value)); n.setAttribute('role', 'alert'); novoLi.querySelector('.tp').replaceWith(n); }
     if (foco) novoLi.firstChild.focus({ preventScroll: true });
   };
   const ir = (d, cria) => {
@@ -236,7 +247,7 @@ function mostrarEditor() {
   $('t-ed').textContent = t_('Compasso {0}', sel + 1);
   const l = cs.map((x, i) => botao(nome(x), i === qual, () => { qual = i; mostrarEditor(); ouvirAcorde(x); }));
   if (!l.length) l.push(novo('p', 'dica', t_('Repete o compasso anterior. Escolha uma nota para mudar.')));
-  else if (l.length < 4) { const b = botao('+', undefined, () => { mudar(null, e => { e.comp[sel].splice(qual + 1, 0, { ...a }); qual++; }); }, t_('Pôr outro acorde neste compasso')); b.classList.add('mais'); b.title = t_('Pôr outro acorde neste compasso'); l.push(b); }
+  else if (l.length < MAX_ACORDES) { const b = botao('+', undefined, () => { mudar(null, e => { e.comp[sel].splice(qual + 1, 0, { ...a }); qual++; }); }, t_('Pôr outro acorde neste compasso')); b.classList.add('mais'); b.title = t_('Pôr outro acorde neste compasso'); l.push(b); }
   trocar($('acordes'), l);
   const trocarAc = m => { mudar(null, e => { const x = { ...a, ...m }; if (x.b === x.r) x.b = null; if (e.comp[sel].length) e.comp[sel][qual] = x; else e.comp[sel] = [x]; }); ouvirAcorde(e.comp[sel][qual]); };
   trocar($('notas'), Array.from({ length: 12 }, (_, r) => botao(nomeNota(r, e.tom, e.menor), a.r === r, () => trocarAc({ r, b: null, s: undefined }))));

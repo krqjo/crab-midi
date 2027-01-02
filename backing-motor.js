@@ -48,11 +48,12 @@ function lerAcorde(s) {
   const q = GRAFIA[resto];
   return q === undefined ? null : { r, q, b: b === r ? null : b, s: sinal(m[1]), sb };
 }
+const MAX_ACORDES = 8;   // por compasso
 // "Dm7 G7 | C7M | %" -> compassos; compasso vazio repete o anterior
 function lerCompasso(s) {
   s = s.trim(); if (!s || s === '%') return [];
   const l = s.split(/[\s,]+/).map(lerAcorde);
-  return l.includes(null) || l.length > 4 ? null : l;
+  return l.includes(null) || l.length > MAX_ACORDES ? null : l;
 }
 const lerCifra = s => s.split('|').map(lerCompasso);
 
@@ -70,8 +71,14 @@ function partes(ac, tom, menor, ing) {
   return [ac.s ? ESCRITA[ac.s][ac.r] : nomeNota(ac.r, tom, menor, ac.q === 'dim' || ac.q === 'm7b5'), TIPOS[ac.q][ing ? 2 : 1], ac.b === null ? '' : '/' + (ac.sb ? ESCRITA[ac.sb][ac.b] : nomeNota(ac.b, tom, menor))];
 }
 const transpor = (comp, n) => comp.map(c => c.map(a => ({ r: (a.r + n + 12) % 12, q: a.q, b: a.b === null ? null : (a.b + n + 12) % 12 })));
-// em que tempo entra cada acorde do compasso
-const ENTRA = { 2: [[0], [0, 1], [0, 1, 1.5], [0, .5, 1, 1.5]], 3: [[0], [0, 2], [0, 1, 2], [0, 1, 2, 2.5]], 4: [[0], [0, 2], [0, 2, 3], [0, 1, 2, 3]] };
+// Em que tempo entra cada acorde do compasso. Os últimos é que se apertam: 3 acordes em 4/4 entram nos
+// tempos 1, 3 e 4. Meio tempo, nos ritmos de 3 passos por tempo, cai na colcheia suingada.
+const T3 = 1 / 3;
+const ENTRA = {
+  2: [[0], [0, 1], [0, 1, 1.5], [0, .5, 1, 1.5], [0, .5, 1, 1.5, 1.75], [0, .5, 1, 1.25, 1.5, 1.75], [0, .5, .75, 1, 1.25, 1.5, 1.75], [0, .25, .5, .75, 1, 1.25, 1.5, 1.75]],
+  3: [[0], [0, 2], [0, 1, 2], [0, 1, 2, 2.5], [0, 1, 1.5, 2, 2.5], [0, .5, 1, 1.5, 2, 2.5], [0, .5, 1, 1.5, 2, 2 + T3, 2 + 2 * T3], [0, .5, 1, 1 + T3, 1 + 2 * T3, 2, 2 + T3, 2 + 2 * T3]],
+  4: [[0], [0, 2], [0, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 3.5], [0, 1, 2, 2.5, 3, 3.5], [0, 1, 1.5, 2, 2.5, 3, 3.5], [0, .5, 1, 1.5, 2, 2.5, 3, 3.5]],
+};
 function efetivo(comp, i) { for (let k = 0; k < comp.length; k++) { const c = comp[(i - k + comp.length) % comp.length]; if (c.length) return c; } return []; }
 
 // ---------- Ritmos ----------
@@ -243,11 +250,11 @@ class Motor {
     const i = g === '3' ? iv.find(x => x >= 3 && x <= 5) ?? 12 : g === '5' ? iv.find(x => x >= 6 && x <= 8) ?? 7 : g === '6' ? 9 : iv.find(x => x === 10 || x === 11) ?? 12;
     const m = 28 + (ac.r - 4 + 12) % 12 + i; return m > 45 ? m - 12 : m;
   }
-  andar(ac, prox, tempo, total) {   // walking bass: fundamental, notas do acorde, e um semitom antes do próximo
+  andar(ac, prox, primeira, ultima) {   // walking bass: fundamental, notas do acorde, e um semitom antes do próximo
     const raizM = this.grau(ac, 'R'), ult = this.grave;
     let m;
-    if (tempo === 0) m = Math.abs(raizM + 12 - ult) < Math.abs(raizM - ult) && raizM + 12 <= 45 ? raizM + 12 : raizM;
-    else if (tempo === total - 1) { const a = this.grau(prox, 'R'), alvo = Math.abs(a + 12 - ult) < Math.abs(a - ult) && a + 12 <= 45 ? a + 12 : a; m = alvo + (Math.random() < .2 ? 7 : ult > alvo ? 1 : -1); if (m === ult) m = alvo + (ult > alvo ? -1 : 1); }
+    if (primeira) m = Math.abs(raizM + 12 - ult) < Math.abs(raizM - ult) && raizM + 12 <= 45 ? raizM + 12 : raizM;
+    else if (ultima) { const a = this.grau(prox, 'R'), alvo = Math.abs(a + 12 - ult) < Math.abs(a - ult) && a + 12 <= 45 ? a + 12 : a; m = alvo + (Math.random() < .2 ? 7 : ult > alvo ? 1 : -1); if (m === ult) m = alvo + (ult > alvo ? -1 : 1); }
     else {
       const notas = []; for (const i of TIPOS[ac.q][0].filter(i => i < 12)) for (const o of [-12, 0, 12]) { const x = 28 + (ac.r - 4 + 12) % 12 + i + o; if (x >= 28 && x <= 48 && x !== ult) notas.push(x); }
       notas.sort((a, b) => Math.abs(a - ult) - Math.abs(b - ult)); m = notas[Math.floor(Math.random() * Math.min(3, notas.length))] ?? raizM;
@@ -279,7 +286,7 @@ class Motor {
     let i = 0; while (i + 1 < lista.length && entra[i + 1] <= s) i++;
     const muda = entra[i] === s, ac = lista[i], fimAc = i + 1 < lista.length ? entra[i + 1] : pc;
     const prox = i + 1 < lista.length ? lista[i + 1] : efetivo(e.comp, (c + 1) % n)[0], ultimo = s === fimAc - 1;
-    const agora = E.antecipa && ultimo ? prox : ac;
+    const agora = E.antecipa && ultimo && fimAc - entra[i] >= E.div ? prox : ac;
     if (s === 0 || !this.sorte) { const um = p => Array.isArray(p) ? p[Math.floor(Math.random() * p.length)] : p; this.sorte = { ph: um(E.ph), ph2: um(E.ph2), pb: um(E.pb) }; }
     const onde = { s, pos: volta * pc + s, muda, ac, agora, dur };
     this.acompanhar('harm', this.sorte.ph, e, t, onde);
@@ -287,9 +294,9 @@ class Motor {
     // baixo
     const pb = this.sorte.pb;
     if (pb === 'anda' && Instrumentos[e.baixo]) {
-      if ((s % E.div) === 0) {
-        const tempo = (s - entra[i]) / E.div, m = this.andar(ac, prox || ac, tempo, Math.ceil((fimAc - entra[i]) / E.div));
-        this.calar('baixo', t, .02); this.tocarNota('baixo', e.baixo, m, tempo ? .82 : .95, solta());
+      if (muda || s % E.div === 0) {
+        const m = this.andar(ac, prox || ac, muda, fimAc - s <= E.div);
+        this.calar('baixo', t, .02); this.tocarNota('baixo', e.baixo, m, muda ? .95 : .82, solta());
       }
       return;
     }
@@ -305,5 +312,5 @@ function batida(estilo) {
   const E = Estilos[estilo], pc = E.tempos * E.div, l = Object.entries(E.bat), n = Math.max(...l.map(([, p]) => p.length), E.tempos === 2 ? pc * 2 : pc);
   return l.map(([s, p]) => [s, p.repeat(n / p.length)]);
 }
-raiz.Banda = { TIPOS, Estilos, Familias, Prontas, Motor, lerAcorde, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida };
+raiz.Banda = { MAX_ACORDES, ENTRA, TIPOS, Estilos, Familias, Prontas, Motor, lerAcorde, lerCompasso, lerCifra, tonica, nomeNota, partes, transpor, efetivo, sortear, batida };
 })(typeof window === 'undefined' ? globalThis : window);
